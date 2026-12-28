@@ -1,0 +1,405 @@
+{
+  "total": 34,
+  "statusCounts": {
+    "all": 34,
+    "boarding": 1,
+    "awaiting_pickup": 0,
+    "custody": 8,
+    "pending_disposal": 1,
+    "closed": 24
+  },
+  "nurseries": [
+    "BH",
+    "QS"
+  ],
+  "allIds": [
+    "QA1-LF4:custody:QS",
+    "QA1-A112:boarding:QS",
+    "QA1-AC15:custody:QS",
+    "QA1-A110R:closed:BH",
+    "QA1-A110:closed:BH",
+    "QA1-A118R:closed:QS",
+    "QA1-A108S:closed:QS",
+    "QA1-A108R:closed:QS",
+    "QA1-A107R:custody:QS",
+    "QA1-AC14R:closed:QS",
+    "QA1-A107B:custody:QS",
+    "QA1-A107P:pending_disposal:QS",
+    "QA1-A118:closed:QS",
+    "QA1-A108:closed:QS",
+    "QA1-A107:closed:QS",
+    "QA1-AC14:closed:QS",
+    "QA1-A117:closed:QS",
+    "QA1-A115:closed:QS",
+    "QA1-A109R:custody:QS",
+    "QA1-A109:closed:QS",
+    "QA1-A102:custody:QS",
+    "QA1-AC12B:custody:QS",
+    "QA1-AC12:custody:QS",
+    "QA1-AC10:closed:QS",
+    "QA1-AC6:closed:QS",
+    "QA1-A114:closed:QS",
+    "QA1-AC5L:closed:QS",
+    "QA1-AC5:closed:QS",
+    "QA1-AC4B:closed:QS",
+    "QA1-AC4:closed:QS",
+    "QA1-AC3Z:closed:QS",
+    "QA1-AC3:closed:QS",
+    "QA1-AC2:closed:QS",
+    "QA1-AC1:closed:QS"
+  ],
+  "a103": {
+    "page1": [
+      "QA1-LF4",
+      "QA1-A112",
+      "QA1-AC15",
+      "QA1-A110R",
+      "QA1-A110",
+      "QA1-A118R",
+      "QA1-A108S",
+      "QA1-A108R",
+      "QA1-A107R",
+      "QA1-AC14R",
+      "QA1-A107B",
+      "QA1-A107P",
+      "QA1-A118",
+      "QA1-A108",
+      "QA1-A107",
+      "QA1-AC14",
+      "QA1-A117",
+      "QA1-A115",
+      "QA1-A109R",
+      "QA1-A109"
+    ],
+    "selectedTab": "全部 34",
+    "totalText": [
+      "共 34 张，每页 20 张"
+    ],
+    "page2": [
+      "QA1-A102",
+      "QA1-AC12B",
+      "QA1-AC12",
+      "QA1-AC10",
+      "QA1-AC6",
+      "QA1-A114",
+      "QA1-AC5L",
+      "QA1-AC5",
+      "QA1-AC4B",
+      "QA1-AC4",
+      "QA1-AC3Z",
+      "QA1-AC3",
+      "QA1-AC2",
+      "QA1-AC1"
+    ],
+    "page2Url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders?page=2",
+    "tabs": [
+      "全部 34",
+      "在养 1",
+      "待取 0",
+      "代管 8",
+      "待处置 1",
+      "已结束 24"
+    ]
+  },
+  "ac7": {
+    "custody": {
+      "ids": [
+        "QA1-A102",
+        "QA1-A107B",
+        "QA1-A107R",
+        "QA1-A109R",
+        "QA1-AC12",
+        "QA1-AC12B",
+        "QA1-AC15",
+        "QA1-LF4"
+      ],
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders?status=custody",
+      "statusesLastPage": []
+    },
+    "pending": {
+      "ids": [
+        "QA1-A107P"
+      ],
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders?status=pending_disposal",
+      "statusesLastPage": []
+    },
+    "expectedCustody": [
+      "QA1-A102",
+      "QA1-A107B",
+      "QA1-A107R",
+      "QA1-A109R",
+      "QA1-AC12",
+      "QA1-AC12B",
+      "QA1-AC15",
+      "QA1-LF4"
+    ],
+    "expectedPending": [
+      "QA1-A107P"
+    ],
+    "custodyOk": true,
+    "pendingOk": true,
+    "apiCustody": [
+      "QA1-A102",
+      "QA1-A107B",
+      "QA1-A107R",
+      "QA1-A109R",
+      "QA1-AC12",
+      "QA1-AC12B",
+      "QA1-AC15",
+      "QA1-LF4"
+    ],
+    "apiPending": [
+      "QA1-A107P"
+    ]
+  },
+  "a104": {
+    "options": [
+      "全部苗圃",
+      "BH",
+      "QS"
+    ],
+    "BH": [
+      "QA1-A110R",
+      "QA1-A110"
+    ],
+    "bhUrl": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders?nursery=BH",
+    "QSpage1": [
+      "QA1-LF4",
+      "QA1-A112",
+      "QA1-AC15",
+      "QA1-A118R",
+      "QA1-A108S",
+      "QA1-A108R",
+      "QA1-A107R",
+      "QA1-AC14R",
+      "QA1-A107B",
+      "QA1-A107P",
+      "QA1-A118",
+      "QA1-A108",
+      "QA1-A107",
+      "QA1-AC14",
+      "QA1-A117",
+      "QA1-A115",
+      "QA1-A109R",
+      "QA1-A109",
+      "QA1-A102",
+      "QA1-AC12B"
+    ],
+    "qsStatus": [
+      "共 32 张，每页 20 张"
+    ],
+    "apiQS": [
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS",
+      "QS"
+    ],
+    "apiBH": [
+      "QA1-A110R",
+      "QA1-A110"
+    ],
+    "fd-QA1-A110": "QA1-A110",
+    "fd-QA1-AC1": "QA1-AC1",
+    "sv-QA1-A110": "QA1-A110",
+    "sv-QA1-AC1": "QA1-AC1"
+  },
+  "a105": {
+    "full": [
+      "QA1-AC12B",
+      "QA1-AC12"
+    ],
+    "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders?q=QA1-AC12",
+    "none": [],
+    "noneText": "寄养单\n状态按今天（2027年1月17日）自动判断，不需要手动修改\n＋ 新建寄养单\n全部 0\n在养 0\n待取 0\n代管 0\n待处置 0\n已结束 0\n全部苗圃\nBH\nQS\n查找\n默认显示全部状态，新登记的在前\n🪴\n没有找到符合条件的寄养单，换个单号或苗圃试试。\n清除筛选\n共 0 张"
+  },
+  "a106": {
+    "status-bad": {
+      "alert": [
+        "筛选条件不合要求：status（必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed 之一）。"
+      ],
+      "tableRows": 0,
+      "api": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "INVALID_QUERY",
+            "message": "查询参数 status 不合要求：必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed 之一",
+            "param": "status",
+            "reason": "必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed 之一"
+          }
+        }
+      }
+    },
+    "page-0": {
+      "alert": [
+        "筛选条件不合要求：page（必须是大于等于 1 的整数）。"
+      ],
+      "tableRows": 0,
+      "api": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "INVALID_QUERY",
+            "message": "查询参数 page 不合要求：必须是大于等于 1 的整数",
+            "param": "page",
+            "reason": "必须是大于等于 1 的整数"
+          }
+        }
+      }
+    },
+    "page-decimal": {
+      "alert": [
+        "筛选条件不合要求：page（必须是大于等于 1 的整数）。"
+      ],
+      "tableRows": 0,
+      "api": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "INVALID_QUERY",
+            "message": "查询参数 page 不合要求：必须是大于等于 1 的整数",
+            "param": "page",
+            "reason": "必须是大于等于 1 的整数"
+          }
+        }
+      }
+    },
+    "status-twice": {
+      "alert": [
+        "筛选条件不合要求：status（只能出现一次）。"
+      ],
+      "tableRows": 0,
+      "api": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "INVALID_QUERY",
+            "message": "查询参数 status 不合要求：只能出现一次",
+            "param": "status",
+            "reason": "只能出现一次"
+          }
+        }
+      }
+    },
+    "unknown-param": {
+      "alert": [
+        "筛选条件不合要求：foo（不认识的参数）。"
+      ],
+      "tableRows": 0,
+      "api": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "INVALID_QUERY",
+            "message": "查询参数 foo 不合要求：不认识的参数",
+            "param": "foo",
+            "reason": "不认识的参数"
+          }
+        }
+      }
+    },
+    "status-empty": {
+      "alert": [
+        "筛选条件不合要求：status（必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed 之一）。"
+      ],
+      "tableRows": 0,
+      "api": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "INVALID_QUERY",
+            "message": "查询参数 status 不合要求：必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed 之一",
+            "param": "status",
+            "reason": "必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed 之一"
+          }
+        }
+      }
+    },
+    "pageBeyond": {
+      "items": [],
+      "total": 34,
+      "page": 99,
+      "pageSize": 20,
+      "pageCount": 2,
+      "statusCounts": {
+        "all": 34,
+        "boarding": 1,
+        "awaiting_pickup": 0,
+        "custody": 8,
+        "pending_disposal": 1,
+        "closed": 24
+      },
+      "nurseries": [
+        "BH",
+        "QS"
+      ]
+    }
+  },
+  "notFound": "🌱 盆栽寄养\n寄养单\n新建寄养单\n今天：2027年1月17日\n核验主管 主管\n退出\n🔍\n找不到寄养单 NOPE-NOT-EXIST。\n可能单号有误，请回到列表查找。\n返回列表",
+  "mobile": {
+    "list": {
+      "sw": 390,
+      "cw": 390
+    },
+    "list-custody": {
+      "sw": 390,
+      "cw": 390
+    },
+    "detail-chain-settled": {
+      "sw": 390,
+      "cw": 390
+    },
+    "detail-transfer": {
+      "sw": 390,
+      "cw": 390
+    },
+    "detail-pending": {
+      "sw": 390,
+      "cw": 390
+    },
+    "detail-settled-2pots": {
+      "sw": 390,
+      "cw": 390
+    },
+    "new": {
+      "sw": 409,
+      "cw": 390
+    },
+    "checkoutDialog": {
+      "sw": 390,
+      "cw": 390
+    },
+    "renewDialog": {
+      "sw": 390,
+      "cw": 390
+    }
+  }
+}

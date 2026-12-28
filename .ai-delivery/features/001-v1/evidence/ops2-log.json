@@ -1,0 +1,406 @@
+{
+  "a102defaultDate": "2026-12-15",
+  "a102": {
+    "items": [
+      "2026年12月15日\n核验前台",
+      "2026年12月15日\n核验主管"
+    ],
+    "buttonsInList": 0,
+    "linksInList": 0,
+    "pageButtons": [
+      "退出",
+      "续寄",
+      "登记出园",
+      "＋ 记录通知",
+      "转为待处置"
+    ],
+    "apiNotices": [
+      {
+        "id": "26",
+        "date": "2026-12-15",
+        "recordedBy": {
+          "name": "核验前台"
+        },
+        "recordedAt": "2026-12-15T02:00:00.000Z",
+        "countsForTransfer": true
+      },
+      {
+        "id": "27",
+        "date": "2026-12-15",
+        "recordedBy": {
+          "name": "核验主管"
+        },
+        "recordedAt": "2026-12-15T07:00:00.000Z",
+        "countsForTransfer": true
+      }
+    ],
+    "deleteAttempt": {
+      "status": 404,
+      "data": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "没有这个接口"
+        }
+      }
+    },
+    "putAttempt": {
+      "status": 404,
+      "data": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "没有这个接口"
+        }
+      }
+    },
+    "patchAttempt": {
+      "status": 405,
+      "data": {
+        "error": {
+          "code": "METHOD_NOT_ALLOWED",
+          "message": "不支持这个请求方法"
+        }
+      }
+    },
+    "after": [
+      "2026-12-15",
+      "2026-12-15"
+    ]
+  },
+  "a101": {
+    "2026-11-30": "记录取回通知 · QA1-AC12B\n通知日期\n默认今天；补记以前打过的电话时改成当天的日期。不能早于进园日（2026年12月1日），不能晚于今天。\n通知日期不能早于进园日\n只记日期，不记通话内容。同一天打了几次电话可以各记一条；记下后不能删除或修改。\n取消\n保存通知",
+    "2027-01-18": "记录取回通知 · QA1-AC12B\n通知日期\n默认今天；补记以前打过的电话时改成当天的日期。不能早于进园日（2026年12月1日），不能晚于今天。\n通知日期不能晚于今天\n只记日期，不记通话内容。同一天打了几次电话可以各记一条；记下后不能删除或修改。\n取消\n保存通知",
+    "apiFuture": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "通知日期不能晚于今天",
+          "problems": [
+            {
+              "field": "date",
+              "message": "通知日期不能晚于今天"
+            }
+          ]
+        }
+      }
+    },
+    "apiBefore": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "通知日期不能早于进园日",
+          "problems": [
+            {
+              "field": "date",
+              "message": "通知日期不能早于进园日"
+            }
+          ]
+        }
+      }
+    },
+    "afterNotices": [
+      "2026-12-01",
+      "2026-12-12"
+    ],
+    "closedButtons": [
+      "退出"
+    ],
+    "apiClosed": {
+      "status": 409,
+      "data": {
+        "error": {
+          "code": "ORDER_STATE_CONFLICT",
+          "message": "该单已结束，不能记录通知",
+          "status": "closed"
+        }
+      }
+    },
+    "apiRenewed": {
+      "status": 409,
+      "data": {
+        "error": {
+          "code": "ORDER_STATE_CONFLICT",
+          "message": "该单已结束，不能记录通知",
+          "status": "closed"
+        }
+      }
+    },
+    "renewedButtons": [
+      "退出"
+    ]
+  },
+  "a116": {
+    "dialogHasTotal": true,
+    "after": {
+      "status": "custody",
+      "settlement": null,
+      "checkOut": null
+    },
+    "previewApi": {
+      "status": 200,
+      "data": {
+        "total": "312.0",
+        "unroundedTotal": "312",
+        "merged": false,
+        "checkOutDate": "2027-01-17",
+        "totalCareDays": 47,
+        "minimum": {
+          "applied": false,
+          "topUpDays": 0,
+          "potAmounts": []
+        },
+        "pots": [
+          {
+            "position": 1,
+            "diameterCm": "30",
+            "dailyPrice": "4",
+            "multiplier": "1",
+            "baseDays": 16,
+            "surchargedDays": 31,
+            "amount": "312"
+          }
+        ],
+        "segments": [
+          {
+            "orderId": "QA1-AC12",
+            "checkIn": "2026-12-01",
+            "endDate": "2027-01-17",
+            "endReason": "checkout",
+            "careDays": 47,
+            "rows": [
+              {
+                "from": "2026-12-02",
+                "to": "2026-12-09",
+                "status": "boarding",
+                "days": 8,
+                "statusLabel": "在养",
+                "surcharged": false,
+                "potAmounts": [
+                  "32"
+                ]
+              },
+              {
+                "from": "2026-12-10",
+                "to": "2026-12-17",
+                "status": "awaiting_pickup",
+                "days": 8,
+                "statusLabel": "待取",
+                "surcharged": false,
+                "potAmounts": [
+                  "32"
+                ]
+              },
+              {
+                "from": "2026-12-18",
+                "to": "2027-01-17",
+                "status": "custody",
+                "days": 31,
+                "statusLabel": "代管",
+                "surcharged": true,
+                "potAmounts": [
+                  "248"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "dc0002": {
+    "dialog": "登记出园 · QA1-AC10\n出园日\n不能早于转待处置日（2027年1月17日），不能晚于今天。\n出园日不能早于转待处置日\n确认后寄养单进入“已结束”，不能撤销；养护费由前台线下收取。\n取消\n确认出园",
+    "status": "pending_disposal"
+  },
+  "ac8": {
+    "status": "closed",
+    "settlement": {
+      "pots": [
+        {
+          "amount": "336",
+          "baseDays": 16,
+          "position": 1,
+          "dailyPrice": "4",
+          "diameterCm": "30",
+          "multiplier": "1",
+          "surchargedDays": 34
+        },
+        {
+          "amount": "504",
+          "baseDays": 16,
+          "position": 2,
+          "dailyPrice": "4",
+          "diameterCm": "40",
+          "multiplier": "1.5",
+          "surchargedDays": 34
+        }
+      ],
+      "total": "840.0",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-09",
+              "days": 8,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "32",
+                "48"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            },
+            {
+              "to": "2026-12-17",
+              "days": 8,
+              "from": "2026-12-10",
+              "status": "awaiting_pickup",
+              "potAmounts": [
+                "32",
+                "48"
+              ],
+              "surcharged": false,
+              "statusLabel": "待取"
+            },
+            {
+              "to": "2027-01-16",
+              "days": 30,
+              "from": "2026-12-18",
+              "status": "custody",
+              "potAmounts": [
+                "240",
+                "360"
+              ],
+              "surcharged": true,
+              "statusLabel": "代管"
+            },
+            {
+              "to": "2027-01-20",
+              "days": 4,
+              "from": "2027-01-17",
+              "status": "pending_disposal",
+              "potAmounts": [
+                "32",
+                "48"
+              ],
+              "surcharged": true,
+              "statusLabel": "待处置"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2027-01-20",
+          "orderId": "QA1-AC10",
+          "careDays": 50,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2027-01-20",
+      "totalCareDays": 50,
+      "unroundedTotal": "840"
+    }
+  },
+  "a115": {
+    "2026-11-30": "登记出园 · QA1-A115\n出园日\n不能早于进园日（2026年12月1日），不能晚于今天。\n出园日不能早于进园日\n确认后寄养单进入“已结束”，不能撤销；养护费由前台线下收取。\n取消\n确认出园",
+    "2026-12-21": "登记出园 · QA1-A115\n出园日\n不能早于进园日（2026年12月1日），不能晚于今天。\n出园日不能晚于今天\n确认后寄养单进入“已结束”，不能撤销；养护费由前台线下收取。\n取消\n确认出园",
+    "statusAfterRejects": "custody",
+    "apiFuture": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "出园日不能晚于今天",
+          "problems": [
+            {
+              "field": "date",
+              "message": "出园日不能晚于今天"
+            }
+          ]
+        }
+      }
+    },
+    "apiBefore": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "出园日不能早于进园日",
+          "problems": [
+            {
+              "field": "date",
+              "message": "出园日不能早于进园日"
+            }
+          ]
+        }
+      }
+    },
+    "buttonsAfter": [
+      "退出"
+    ],
+    "status": "已结束",
+    "again": {
+      "status": 409,
+      "data": {
+        "error": {
+          "code": "ORDER_STATE_CONFLICT",
+          "message": "该单已结束，不能登记出园",
+          "status": "closed"
+        }
+      }
+    },
+    "renew": {
+      "status": 409,
+      "data": {
+        "error": {
+          "code": "ORDER_STATE_CONFLICT",
+          "message": "该单已结束，不能续寄",
+          "status": "closed"
+        }
+      }
+    }
+  },
+  "a117": {
+    "renewMsg": [
+      "该单已结束，不能续寄"
+    ],
+    "dlg": "续寄 · QA1-A117\n该单已结束，不能续寄\n生成一张续寄单，盆栽与原单相同（盆径、日单价不变）。原单养护日截止到续寄日（含当天）并进入“已结束”；续寄时不收费，客户最终出园时整条续寄链合并结算，续寄前已发生的加价照收。\n续寄单号\n与新建寄养单的单号填法相同，不能与已有单号重复\n续寄日\n默认今天；不早于约定取回日（2026年12月10日），不晚于今天\n新的约定取回日\n不早于续寄日，可以同一天\n苗圃、下单日期\t苗圃 QS（同原单），下单日期取续寄日\n盆栽\t30 厘米 · 4.00 元/日\n续寄后\tQA1-A117 显示“已结束”和续寄单号；续寄单显示续自 QA1-A117，按新的约定取回日重新判断在养、待取、代管；转待处置只看续寄单自己的代管日和通知。\n取消\n确认续寄",
+    "apiCheckout": {
+      "status": 409,
+      "data": {
+        "error": {
+          "code": "ORDER_STATE_CONFLICT",
+          "message": "该单已结束，不能登记出园",
+          "status": "closed"
+        }
+      }
+    },
+    "apiRenew": {
+      "status": 409,
+      "data": {
+        "error": {
+          "code": "ORDER_STATE_CONFLICT",
+          "message": "该单已结束，不能续寄",
+          "status": "closed"
+        }
+      }
+    },
+    "after": {
+      "status": "closed",
+      "checkOut": {
+        "date": "2026-12-20",
+        "by": {
+          "name": "核验前台"
+        }
+      },
+      "total": "88.0",
+      "renewal": null
+    },
+    "renewOrderExists": 404
+  }
+}
