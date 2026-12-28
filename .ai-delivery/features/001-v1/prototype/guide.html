@@ -37,10 +37,10 @@ const S = [
   ['出园结算：逐盆不取整、合计到角', 'AC4', 'detail.html', 'front', null, '', { id: 'JY26QS0113' }],
   ['出园结算：代管加价与明细', 'AC5', 'detail.html', 'front', null, '', { id: 'JY26QS0108' }],
   ['续寄：原单已结束，显示续寄单号', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26QS0110' }],
-  ['续寄：12 月 21 日续寄单在养', 'AC14', 'detail.html', 'front', '2026-12-21', '', { id: 'JY26QS0110-X1' }],
-  ['续寄链合并结算（152.0 元）', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26QS0110-X1' }],
-  ['续寄单还在养，原单有过代管', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26BH0111-X1' }],
-  ['办理续寄', 'AC14', 'detail.html', 'front', null, '点“续寄”，填新的约定取回日', { id: 'JY26QS0121' }],
+  ['续寄：12 月 21 日续寄单在养', 'AC14', 'detail.html', 'front', '2026-12-21', '', { id: 'JY26QS0135' }],
+  ['续寄链合并结算（152.0 元）', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26QS0135' }],
+  ['续寄单还在养，原单有过代管', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26BH0136' }],
+  ['办理续寄', 'AC14', 'detail.html', 'front', null, '点“续寄”，填续寄单号和新的约定取回日；单号填已有的（如 JY26QS0101）可看重复提示', { id: 'JY26QS0121' }],
 ];
 const link = ([, , page, as, today, , extra]) => {
   const p = new URLSearchParams();
@@ -57,9 +57,9 @@ document.getElementById('app').innerHTML = `
   <div class="card"><h2>场景</h2><table><thead><tr><th>场景</th><th>验收条件</th><th>账号</th><th>今天</th><th>怎么看</th></tr></thead><tbody>
   ${S.map((r) => `<tr><td><a href="${link(r)}">${r[0]}</a></td><td>${r[1]}</td><td>${r[3] ? ROLE_NAME[r[3]] : '—'}</td><td>${fd(r[4] || DEFAULT_TODAY)}</td><td class="small">${r[5]}</td></tr>`).join('')}
   </tbody></table></div>
-  <div class="card"><h2>待定规则（原型里出现、意图没有，等产品负责人决定）</h2>
+  <div class="card"><h2>原型里出现、意图没有的规则（待定的等产品负责人决定）</h2>
     <table><thead><tr><th>编号</th><th>原型里的推荐做法</th></tr></thead><tbody>
-    ${Object.entries(RULES).map(([k, v]) => `<tr><td><span class="tbd">待定 ${k}</span></td><td>${v}</td></tr>`).join('')}
+    ${Object.entries(RULES).map(([k, v]) => `<tr><td>${v.startsWith('已定') ? `<span class="small muted">${k}</span>` : `<span class="tbd">待定 ${k}</span>`}</td><td>${v}</td></tr>`).join('')}
     </tbody></table></div>`;
 </script>
 </body>

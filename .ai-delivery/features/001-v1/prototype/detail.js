@@ -160,11 +160,12 @@ function bindActions(map, o, s) {
 
   // 续寄
   $('#btn-renew')?.addEventListener('click', () => {
-    const newId = nextRenewId(map, o);
     const minRenew = o.transfer && o.transfer.d > o.pickupDate ? o.transfer.d : o.pickupDate;
     const d = openDialog(`<h2>续寄 · ${o.id}</h2>
       <div class="alert info small">生成一张续寄单，盆栽与原单相同（盆径、日单价不变）。原单养护日截止到续寄日（含当天）并进入“已结束”；
         续寄时不收费，客户最终出园时整条续寄链合并结算，续寄前已发生的加价照收。</div>
+      <div class="field"><label for="rid">续寄单号</label><input type="text" id="rid" placeholder="例如 JY26QS0135" style="width:240px">
+        <div class="hint">与新建寄养单的单号填法相同，不能与已有单号重复</div><div class="err" id="rid-err"></div></div>
       <div class="grid2">
         <div class="field"><label for="rd">续寄日</label><input type="date" id="rd" value="${TODAY}" min="${minRenew}" max="${TODAY}">
           <div class="hint">默认今天；不早于${o.transfer ? '转待处置日' : '约定取回日'}（${fd(minRenew)}），不晚于今天 ${tbd('R6')}</div><div class="err" id="rd-err"></div></div>
@@ -172,18 +173,20 @@ function bindActions(map, o, s) {
           <div class="hint">不早于续寄日，可以同一天 ${tbd('R7')}</div><div class="err" id="rp-err"></div></div>
       </div>
       <table class="small"><tbody>
-        <tr><th>续寄单号</th><td><b>${newId}</b> ${tbd('R8')}<div class="muted">系统生成；苗圃 ${o.nursery}，下单日期与进园日为续寄日</div></td></tr>
+        <tr><th>苗圃、下单日期</th><td>苗圃 ${o.nursery}（同原单），下单日期取续寄日 ${tbd('R15')}</td></tr>
         <tr><th>盆栽</th><td>${o.pots.map((p) => `${p.diameterCm} 厘米 · ${p.dailyPrice.toFixed(2)} 元/日`).join('；')}</td></tr>
-        <tr><th>续寄后</th><td>${o.id} 显示“已结束”和续寄单号；${newId} 显示续自 ${o.id}，按新的约定取回日重新判断在养、待取、代管；转待处置只看续寄单自己的代管日和通知。</td></tr>
+        <tr><th>续寄后</th><td>${o.id} 显示“已结束”和续寄单号；续寄单显示续自 ${o.id}，按新的约定取回日重新判断在养、待取、代管；转待处置只看续寄单自己的代管日和通知。</td></tr>
       </tbody></table>
       <div class="actions"><button class="btn" data-close>取消</button><button class="btn primary" id="r-ok">确认续寄</button></div>`);
     d.querySelector('#r-ok').addEventListener('click', () => {
-      const rd = d.querySelector('#rd').value, rp = d.querySelector('#rp').value;
+      const rd = d.querySelector('#rd').value, rp = d.querySelector('#rp').value, newId = d.querySelector('#rid').value.trim().toUpperCase();
+      const e0 = !newId ? '请填写续寄单号。' : map.has(newId) ? `寄养单 ${newId} 已存在` : '';
+      d.querySelector('#rid-err').textContent = e0; d.querySelector('#rid').classList.toggle('invalid', !!e0);
       const e1 = !rd ? '请选择续寄日。' : rd < minRenew ? `续寄日不能早于 ${fd(minRenew)}。` : rd > TODAY ? '续寄日不能晚于今天。' : '';
       const e2 = !rp ? '请选择新的约定取回日。' : rd && rp < rd ? '新的约定取回日不能早于续寄日。' : '';
       d.querySelector('#rd-err').textContent = e1; d.querySelector('#rp-err').textContent = e2;
       d.querySelector('#rd').classList.toggle('invalid', !!e1); d.querySelector('#rp').classList.toggle('invalid', !!e2);
-      if (e1 || e2) return;
+      if (e0 || e1 || e2) return;
       act({ t: 'renew', id: o.id, d: rd, pickup: rp, newId, by: ME.name }, 'detail.html', { id: newId, ok: 'renew' });
     });
   });

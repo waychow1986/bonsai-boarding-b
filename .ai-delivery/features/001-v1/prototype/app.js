@@ -32,13 +32,14 @@ const RULES = {
   R5: '所有账号能看、能办所有苗圃的单子，列表可按苗圃筛选',
   R6: '续寄日默认当天，可改；不早于原单约定取回日、不晚于今天；待处置的单子不早于转待处置日',
   R7: '新的约定取回日不早于续寄日（可同一天）',
-  R8: '续寄单号由系统生成：链头单号加“-X序号”；苗圃同原单，下单日期为续寄日',
+  R8: '已定：续寄单号沿用现有登记做法（前台填写，不能与已有单号重复），本次不改单号规则（第 2 轮）',
   R9: '主管也能做前台的全部操作（新建、记通知、续寄、出园）',
   R10: '转待处置只需确认，不填原因；单上记操作人和日期',
   R11: '进园日晚于今天的单子（提前登记）也显示“在养”，新建时不限制进园日',
   R12: '登录密码输错不锁定账号；连续 8 小时无操作需重新登录',
   R13: '逐盆金额按实际值显示，去掉末尾的 0，最多 3 位小数',
   R14: '同一张单同一天可以记多条通知',
+  R15: '续寄单的苗圃与原单相同，下单日期取续寄日',
 };
 function tbd(id) { return `<span class="tbd" title="待定 ${id}：${RULES[id]}">待定 ${id}</span>`; }
 
@@ -106,7 +107,7 @@ const BASE_EVENTS = [
   { t: 'xfer', id: 'JY26QS0107', d: '2026-12-12', by: '周敏' },
   { t: 'note', id: 'JY26BH0111', d: '2026-11-20', by: '陈佳' },
   { t: 'note', id: 'JY26BH0111', d: '2026-11-25', by: '陈佳' },
-  { t: 'renew', id: 'JY26BH0111', d: '2026-12-15', pickup: '2027-02-15', newId: 'JY26BH0111-X1', by: '林晓' },
+  { t: 'renew', id: 'JY26BH0111', d: '2026-12-15', pickup: '2027-02-15', newId: 'JY26BH0136', by: '林晓' },
   { t: 'note', id: 'JY26BH0106', d: '2026-12-06', by: '林晓' },
   { t: 'note', id: 'JY26QS0105', d: '2026-12-09', by: '林晓' },
   { t: 'note', id: 'JY26QS0105', d: '2026-12-12', by: '陈佳' },
@@ -116,8 +117,8 @@ const BASE_EVENTS = [
   { t: 'out', id: 'JY26QS0108', d: '2026-12-20', by: '林晓' },
   { t: 'out', id: 'JY26QS0109', d: '2026-12-02', by: '陈佳' },
   { t: 'note', id: 'JY26QS0110', d: '2026-12-11', by: '林晓' },
-  { t: 'renew', id: 'JY26QS0110', d: '2026-12-20', pickup: '2027-01-10', newId: 'JY26QS0110-X1', by: '林晓' },
-  { t: 'out', id: 'JY26QS0110-X1', d: '2027-01-05', by: '陈佳' },
+  { t: 'renew', id: 'JY26QS0110', d: '2026-12-20', pickup: '2027-01-10', newId: 'JY26QS0135', by: '林晓' },
+  { t: 'out', id: 'JY26QS0135', d: '2027-01-05', by: '陈佳' },
   { t: 'out', id: 'JY26QS0112', d: '2026-12-11', by: '林晓' },
   { t: 'out', id: 'JY26QS0113', d: '2026-12-04', by: '林晓' },
   { t: 'out', id: 'JY26QS0115', d: '2026-12-04', by: '陈佳' },
@@ -209,10 +210,6 @@ function chainOf(map, o) {
   let last = o;
   while (last.renewedTo && map.get(last.renewedTo)) { last = map.get(last.renewedTo); list.push(last); }
   return list;
-}
-function nextRenewId(map, o) {
-  const chain = chainOf(map, o);
-  return chain[0].id + '-X' + chain.length;
 }
 
 /* ---------- 结算（金额用 0.001 元为单位的整数计算，避免小数误差） ---------- */
