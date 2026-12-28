@@ -21,7 +21,7 @@
 | 步 | 文件（新增或修改） | 内容 | 对应 | 本步要通过的测试 |
 | --- | --- | --- | --- | --- |
 | 1 | `package.json`（改）、`package-lock.json`（新） | 加 `dependencies.pg`（`^8.23.1`）、`devDependencies["@playwright/test"]`（固定 `1.65.1`，见 H-2）、`engines.node: ">=22"`；`scripts`：`test` 改为 `node --test tests/orders.test.mjs tests/unit/`，新增 `test:integration`、`test:e2e`、`start` | 开发者命令 | `npm ci` 成功 |
-| 2 | `src/orders.mjs`（改） | 把 `check` 的逐条判断抽成导出函数 `orderProblems(input)`，返回 `[{ field, message }]`，**判断条件、消息原文和判断顺序都不变**（某字段缺少时不再对它报格式问题，与原来先报“缺少”一致）；`check` 改为“取第一条问题抛出”，所以 `createOrder` 对外行为不变。**不在这里加任何新的校验**：日历日期检查和 JSON 类型检查只做在接口层（第 8a 步，D-3、D-14） | FR-030、AC15、规格第八节、AS-5 | `tests/orders.test.mjs` 原有 4 个用例不改、全部通过；新增 `tests/unit/order-problems.test.mjs`（另断言 `createOrder` 对 `2026-02-30` 照旧接受，守护“对外行为不变”） |
+| 2 | `src/orders.mjs`（改） | 把 `check` 的逐条判断抽成导出函数 `orderProblems(input)`，返回 `[{ field, message }]`，**判断条件、消息原文和判断顺序都不变**（某字段缺少时不再对它报格式问题，与原来先报“缺少”一致）；`check` 改为“取第一条问题抛出”，所以 `createOrder` 对外行为不变。逐盆判断先确认这一盆是对象：`pots[i]` 为 `null`/`undefined` 时不读它的属性，直接记该盆的现有消息“每盆要有大于 0 的盆径和日单价”（D-16）。这样“缺少 id、同时某一盆为 `null`”仍先得到“缺少 id”，与原来一致，不会在 `null` 上抛 `TypeError`。**不在这里加任何新的校验**：日历日期检查和 JSON 类型检查只做在接口层（第 8a 步，D-3、D-14） | FR-030、AC15、规格第八节、AS-5 | `tests/orders.test.mjs` 原有 4 个用例不改、全部通过；新增 `tests/unit/order-problems.test.mjs`（另断言 `createOrder` 对 `2026-02-30` 照旧接受，守护“对外行为不变”；另断言“缺少 id 且 `pots: [null]`”时 `createOrder` 抛出“缺少 id”、`orderProblems` 第一条为 `{ field: 'id' }` 且不抛 `TypeError`；“其他字段齐全、`pots: [null]`”时 `createOrder` 抛出“每盆要有大于 0 的盆径和日单价”、不保存） |
 | 3 | `src/domain/dates.mjs`（新） | 日期工具：`YYYY-MM-DD` 与日序号互转、加减天数、相差天数、`isCalendarDate(s)`（日历上存在的日期）、`todayIn(timeZone, now)`（用 `Intl.DateTimeFormat` 取苗圃所在地日历日） | A6、FR-040 | `tests/unit/dates.test.mjs` |
 | 4 | `src/domain/decimal.mjs`（新） | 用 BigInt 做精确十进制：解析日单价、乘倍率（×1.5、×2）、求和、四舍五入到角、按 R13 格式化；`toPlainDecimal(n)` 把有限的 JSON 数字（含 `1e-7` 这类指数写法）按 `String(n)` 的位数精确展开成普通十进制文字 | FR-073～FR-076、AS-1 | `tests/unit/decimal.test.mjs` |
 | 5 | `src/domain/status.mjs`（新） | `currentStatus(order, today)`、`dayStatus(order, day)`、关键日期 `pickupFrom`（P）、`custodyFrom`（P+8）、`earliestTransferDate`（P+38）、`custodyDayNumber(order, today)` | FR-040～FR-042、AC6、AC-112 | `tests/unit/status.test.mjs` |
@@ -102,7 +102,7 @@
 | 续寄 | `awaiting_pickup`、`custody`、`pending_disposal` | `newId` 必填（“缺少 续寄单号”）、不与已有单号重复（“寄养单 {单号} 已存在”）；`renewDate` 格式同上、≥ 原单 P（“续寄日不能早于原单约定取回日”）、≤ T（“续寄日不能晚于今天”）、待处置单 ≥ 转待处置日（“续寄日不能早于转待处置日”）；`pickupDate` 必填、格式同上、≥ `renewDate`（“新的约定取回日不能早于续寄日”） | FR-080～FR-082、R6～R8、AC-107 |
 | 新建 | — | 接口层类型检查（6.1）→ `orderProblems`（现有消息与顺序）→ 日历日期检查（D-3）→ 单号重复 | FR-030、AC15、AC-119 |
 
-“已转待处置的单子出园日不早于转待处置日”来自技术负责人的决定 DC-HT-DLV-20261228-194A8BF0C014-0002（按 D2-1 状态只往后走，系统拒收），规格 FR-070 没有这一条，计划按决定加上（见 12.1 RS-1）。只看要出园的这张单（链尾）自己的 `transferredOn`：链上更早的单如果转过待处置，它的转入日不晚于它的续寄日，也就不晚于链尾的进园日，已由“不早于进园日”覆盖。
+“已转待处置的单子出园日不早于转待处置日”来自产品负责人的决定 DC-HT-DLV-20261228-194A8BF0C014-0002（按 D2-1 状态只往后走，系统拒收），规格 FR-070 没有这一条，计划按决定加上（见 12.1 RS-1）。只看要出园的这张单（链尾）自己的 `transferredOn`：链上更早的单如果转过待处置，它的转入日不晚于它的续寄日，也就不晚于链尾的进园日，已由“不早于进园日”覆盖。
 
 一次提交的输入问题全部列出（`problems` 数组），页面逐项显示（ER-002、LF-012）。前提状态在事务内对该单行加锁（`SELECT … FOR UPDATE`）后判断，所以两个人同时出园或续寄时只有一个成功，另一个得到 409 和该单当前状态（ER-001、AC-117）。
 
@@ -261,7 +261,7 @@
 | `GET /api/orders/{id}/checkout-preview` | `date`（6.6） |
 | 其他全部接口：`GET /healthz`、`POST`/`DELETE /api/session`、`GET /api/me`、`POST /api/orders`、`GET /api/orders/{id}`、`POST /api/orders/{id}/notices`、`POST /api/orders/{id}/checkout`、`POST /api/orders/{id}/transfer`、`POST /api/orders/{id}/renewals` | 无；带任何查询参数都按“不认识的参数”拒绝 |
 
-- **请求体字段的类型检查（`src/server/input.mjs`，SP-002、ER-002、AC-119）**：现有 `orderProblems` 的判断（`!(pot.diameterCm > 0)`、`DATE.test(x)`）依赖 JavaScript 隐式转换，对 JSON 输入不够（`"Infinity" > 0`、`true > 0`、`[5] > 0` 为真，`DATE.test(["2026-12-01"])` 为真，`pot` 为 `null` 时抛 `TypeError`）。所以接口先查类型、再交给现有规则；这只是把现有规则的意图落实到 JSON 输入，不收紧任何正常取值（页面发出的值都能通过）：
+- **请求体字段的类型检查（`src/server/input.mjs`，SP-002、ER-002、AC-119）**：现有 `orderProblems` 的判断（`!(pot.diameterCm > 0)`、`DATE.test(x)`）依赖 JavaScript 隐式转换，对 JSON 输入不够（`"Infinity" > 0`、`true > 0`、`[5] > 0` 为真，`DATE.test(["2026-12-01"])` 为真；`pot` 为 `null` 原来会抛 `TypeError`，第二节第 2 步已改为记现有消息，见 D-16）。所以接口先查类型、再交给现有规则；这只是把现有规则的意图落实到 JSON 输入，不收紧任何正常取值（页面发出的值都能通过）：
 
 | 字段 | 必须是 | 不合要求时（400 `VALIDATION_FAILED`，`problems[]`） |
 | --- | --- | --- |
@@ -657,7 +657,8 @@ CMD ["node", "src/server/main.mjs"]
 - D-1 不用 Web 框架，`node:http` 加一个小路由表。路由只有十几条；少一个依赖就少一份升级负担（宪章“最简单架构”）。
 - D-2 PostgreSQL（容器）加 `pg` 客户端。理由见第一节；`pg` 是 Node 上最常用的纯 JS 客户端，不需要本地编译。
 - D-3 日历日期检查**只做在新接口层**（`src/server/input.mjs`，用 `dates.isCalendarDate`），覆盖新建的三个日期、通知日期、出园日、续寄日、新的约定取回日；日历上不存在的日期（如 `2026-02-30`）返回 400，消息沿用现有的“{字段} 不是 YYYY-MM-DD 格式”。**现有 `createOrder`/`orderProblems` 不加这一条，对外行为不变**（第二节第 2 步，有单元测试守护）。依据：技术负责人的决定 DC-HT-DLV-20261228-194A8BF0C014-0001（“按你的推荐”）；本计划把该推荐理解为“同意收窄，范围只到新接口层”——理由：意图“登记时的校验规则保持不变”与规格 AS-5 管的是现有登记规则，内存模块原样保留即满足；而新接口要把日期写进数据库 `date` 列，存不下 `2026-02-30`，不拦就会变成 500，违反 ER-002；页面的日期控件本来也选不出这种日期，正常取值不受影响。若该决定的本意是别的范围，批准计划时指出即可，改动只在 `input.mjs` 一处。这一点列入结果信封的 `narrowings`。
-- D-14 接口层先查 JSON 类型再跑现有规则（6.1“请求体字段的类型检查”），依据计划审查意见与 SP-002、ER-002、AC-119。只拒收页面发不出的类型（非文字、非有限数字、非对象、`"1e3"` 这类非普通十进制写法的文字），不收紧任何正常取值；新增的提示只有“{字段} 必须是文字”一种，其余沿用现有消息。列入 `narrowings`。
+- D-14 接口层先查 JSON 类型再跑现有规则（6.1“请求体字段的类型检查”），依据计划审查意见与 SP-002、ER-002、AC-119。只拒收页面发不出的类型（非文字、非有限数字、非对象、`"1e3"` 这类非普通十进制写法的文字），不收紧任何正常取值；新增的提示只有“{字段} 必须是文字”一种，其余沿用现有消息。其中单号、苗圃只收 JSON 文字（传数字如 `123` 返回 400“id 必须是文字”）这一项字面上碰到规格 AS-5“不增加格式或取值限制”，已由技术负责人的决定 DC-HT-DLV-20261228-194A8BF0C014-0004（“按你的推荐”，推荐为“同意：只收文字”）确认，按此实现；理由：数字单号存进 `text` 列后会与同字面的文字单号混在一起，精确匹配与查找口径说不清，而页面发出的都是文字，正常使用不受影响。列入 `narrowings`。
+- D-16 `orderProblems` 逐盆判断时，不是对象的盆（`null`/`undefined`）直接记现有消息“每盆要有大于 0 的盆径和日单价”，不读属性。依据计划审查意见（第 2 轮）。效果：前面已有问题时，`createOrder` 抛出的第一条与原来完全相同；唯一的差别是“其他字段齐全、某一盆为 `null`”这种输入，原来在 `null` 上抛出 JavaScript 的 `TypeError`（程序出错，不是校验消息），现在抛出现有的校验消息——两者都不保存，判断条件和消息原文没有新增，不算改变登记规则（意图“登记时的校验规则保持不变”、AS-5）。没选“已有问题时不再往下判断”：那样 `orderProblems` 就列不全问题，接口层 `problems` 要逐项显示原因（AC15）。
 - D-15 改“今天”后重新登录（7.3），测试时钟继续同时决定会话有效期。理由：AC-113 要经公开入口验证 8 小时过期，复用同一个时钟最简单；代价只是用例和核验在换时刻后多一次登录。
 - D-4 金额用 BigInt 定点精确计算，不用浮点。理由：4.15×3 用浮点会得到 12.450000000000001，取整到角会出错（AC4）。
 - D-5 苗圃时区用配置 `NURSERY_TIME_ZONE`，缺省 `Asia/Shanghai`，所有苗圃共用一个时区。理由：A6 只说按苗圃所在地日历日，现有数据没有时区字段，苗圃代码（QS、HQ、BH）看不出分属不同时区；正式环境由人确认取值（`requiredInProduction`）。
@@ -693,3 +694,11 @@ CMD ["node", "src/server/main.mjs"]
 | 新建时主键冲突没有转成原因 | 与续寄相同：`23505`/`orders_pkey` → 400“寄养单 {单号} 已存在”；补并发集成测试 | 6.3；8.1 |
 | RS-1 待处置单出园日；决定 DC-0002 | 加“出园日不能早于转待处置日”，出园与预览都拒收；补测试 | 3.4；12.1 RS-1；8.1 |
 | RS-2 金额小数位；决定 DC-0003 | 按原计划，不改 | 12.1 RS-2 |
+
+第 2 轮计划审查的意见与人的决定，全部采纳，没有不同意的：
+
+| 意见 / 决定 | 处理 | 改在哪里 |
+| --- | --- | --- |
+| 单号、苗圃只收 JSON 文字是否同意；决定 DC-0004“按你的推荐” | 按审查给出的推荐“同意：只收文字”实现，不改做法，补写决定出处 | D-14 |
+| 改成“列出全部问题”后某一盆为 `null` 会抛 `TypeError` | 逐盆判断先确认是对象，`null` 记现有消息；单元测试补“缺少 id 且 `pots: [null]`”与“仅 `pots: [null]`”两例 | 第二节第 2 步；D-16 |
+| 出园日规则的决定来源写成技术负责人 | 改为产品负责人 | 3.4（“其他操作的规则”） |
