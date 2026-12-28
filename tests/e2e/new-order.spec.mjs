@@ -61,3 +61,30 @@ test('AC15 约定取回日早于进园日、没有盆栽、单号重复时不保
   // 已填写的内容不丢失
   await expect(page.getByLabel('苗圃')).toHaveValue('QS');
 });
+
+test('LF-012 手机宽 390：新建页没有整页横向滚动，每盆的输入框与“删除”都在视口内', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setNow(context, page, at('2026-12-28'), 'front');
+  await page.goto('/orders/new');
+  await page.getByRole('button', { name: '＋ 再加一盆' }).click();
+  await page.getByRole('spinbutton', { name: '第 2 盆盆径（厘米）' }).fill('42');
+  await expect(page.getByText('大盆，日单价按 1.5 倍计')).toBeVisible();
+  // 保存失败时也要成立（出错提示显示在页面上）
+  await page.getByRole('button', { name: '保存' }).click();
+  await expect(page.getByRole('alert')).toContainText('没有保存');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  for (const name of ['第 1 盆盆径（厘米）', '第 1 盆日单价（元）', '第 2 盆盆径（厘米）', '第 2 盆日单价（元）']) {
+    const box = await page.getByRole('spinbutton', { name }).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  }
+  for (const n of [1, 2]) {
+    const del = page.getByRole('button', { name: `删除第 ${n} 盆` });
+    await del.scrollIntoViewIfNeeded();
+    await expect(del).toBeInViewport({ ratio: 1 });
+    const box = await del.boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  }
+  await page.getByRole('button', { name: '删除第 2 盆' }).click();
+  await expect(page.getByRole('spinbutton', { name: '第 2 盆盆径（厘米）' })).toHaveCount(0);
+});

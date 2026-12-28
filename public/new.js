@@ -41,8 +41,9 @@
     const dia = h('input', { type: 'number', min: '0', step: '1', class: 'dia w120', inputmode: 'numeric' });
     const price = h('input', { type: 'number', min: '0', step: '0.01', class: 'price w120', inputmode: 'decimal' });
     const tr = h('tr', {},
-      h('td', { class: 'no nowrap' }), h('td', {}, dia), h('td', {}, price), h('td', { class: 'small muted big' }),
-      h('td', {}, h('button', { type: 'button', class: 'btn small del', onclick: () => { tr.remove(); renumber(); } }, '删除')));
+      h('td', { class: 'no nowrap' }), h('td', { class: 'c-dia', 'data-label': '盆径（厘米）' }, dia),
+      h('td', { class: 'c-price', 'data-label': '日单价（元）' }, price), h('td', { class: 'small muted big' }),
+      h('td', { class: 'c-del' }, h('button', { type: 'button', class: 'btn small del', onclick: () => { tr.remove(); renumber(); } }, '删除')));
     dia.addEventListener('input', renumber);
     tbody.appendChild(tr);
     renumber();
@@ -58,7 +59,7 @@
       field('pickupDate', dateInput(''), '不能早于进园日，可以同一天；从这天起为“待取”，之后第 8 个养护日起为“代管”')),
     h('datalist', { id: 'nurseries' }, nurseries.map((n) => h('option', { value: n }))),
     h('h2', { class: 'mt12' }, '盆栽'),
-    h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '盆栽' },
+    h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '盆栽', class: 'pots' },
       h('thead', {}, h('tr', {}, h('th', {}, '盆'), h('th', {}, '盆径（厘米）'), h('th', {}, '日单价（元）'), h('th', {}, '说明'), h('th', {}, h('span', { class: 'sr-only' }, '操作')))),
       tbody)),
     errBox.pots,

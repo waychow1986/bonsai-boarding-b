@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "修复核验退回 LF-012。原因有两处：盆栽表表头里的 .sr-only（绝对定位）逃出 .table-wrap 的滚动区域，把整页撑到 409 px；盆栽表在窄屏仍是 471 px 宽的五列表格。修法：.table-wrap 加 position: relative，≤600px 时每盆显示为一张小卡片。新增端到端用例，修改前失败（scrollWidth 409），修改后通过。本机（localhost:8080、dev PostgreSQL）实际运行：静态检查、构建通过（约 1 秒）；单元 71 通过（0.3 秒）；集成 43 通过（12 秒）；全量端到端 26 通过、0 失败（10 秒）。没有运行：测试环境上的部署、端到端与冒烟。",
+  "asks": [],
+  "outputs": [
+    "public/app.css",
+    "public/new.js",
+    "tests/e2e/new-order.spec.mjs",
+    ".ai-delivery/features/001-v1/reports/implementation.md",
+    ".ai-delivery/features/001-v1/reports/screenshots/LF-012.png"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "note": "列表“说明”栏的“某日由某某转入”、详情头部状态说明与转待处置条件的当前情况需要；已写进 docs/api.md",
+        "title": "接口在契约上只增不改地补了只读展示字段：noteFacts.transferredBy、OrderDetail.noteFacts、transferCheck.conditions[].text/detail、transferCheck.shortfalls"
+      },
+      {
+        "note": "如“代管第 31 天，天数已够转待处置”“待取第 4 天，1月22日起代管”“离约定取回日还有 19 天”",
+        "title": "列表“说明”栏、操作成功提示、空列表说明、对话框说明文字按原型写法（FR-099）"
+      },
+      {
+        "note": "src/domain/rules.mjs、src/server/api.mjs",
+        "title": "409 状态冲突提示为“该单已结束，不能{操作}”或“该单当前状态是“{状态}”，不能{操作}”；转待处置被拒提示为“没有转：条件还不满足，单子保持“{状态}”。还差：”逐条列出"
+      },
+      {
+        "note": "页面不自行判断条件，保证与服务端一致",
+        "title": "主管点“转为待处置”时，条件不满足仍提交服务端，由服务端返回还差什么；条件全部满足时先弹出确认框（“确认转入”）"
+      },
+      {
+        "note": "偏离原型：原型会把单号、苗圃自动转大写；按 R8/AS-5 单号沿用现有登记做法，不改写用户填的单号",
+        "title": "新建页提交前在页面上按现有登记规则先提示一遍（空项为“请填写{字段名}”），保存以服务端校验为准；单号、苗圃只去掉首尾空格，不自动转大写"
+      },
+      {
+        "note": "与原型相同；提示经 sessionStorage 传递，因为列表网址只接受 status、nursery、q、page",
+        "title": "新建保存后回到列表，顶部提示“寄养单 {单号} 已保存，状态为“{状态}”。”并高亮该行；续寄成功后进入续寄单详情页并提示"
+      },
+      {
+        "note": "偏离原型：原型用 formatRange，在 Chromium 中显示为“2026/12/2 – 2026/12/9”，不符合 LF-013 的中文样式",
+        "title": "日期范围显示为“2026年12月2日至12月9日”，跨年时两头都写年份"
+      },
+      {
+        "note": "与原型一致",
+        "title": "日单价显示至少两位小数（4.50），多于两位按实际值；金额按服务端去掉末尾 0 的值显示"
+      },
+      {
+        "note": "原型只有桌面布局；新建页盆栽表的窄屏卡片布局为核验退回 LF-012 的修复（public/app.css、public/new.js）",
+        "title": "手机宽度（≤600px）列表只显示单号（下方带状态标签）、约定取回日、说明，其余列收起；详情页改为单栏；新建页盆栽表每盆显示为一张小卡片（“盆 n”与“删除”一行，盆径、日单价并排），整页不横向滚动"
+      },
+      {
+        "note": "src/server/main.mjs、src/server/accounts.mjs",
+        "title": "ACCOUNTS 配置格式不对时服务照常启动、写 error 日志、不同步账号；账号口令变更或账号停用时，该账号已有的会话作废"
+      },
+      {
+        "note": "登录页只读 next 与 reason 两个参数",
+        "title": "会话过期后打开页面跳到 /login?next=…&reason=expired，登录页显示“登录已过期，请重新登录。”；未登录时显示“请先登录，登录后回到刚才的页面。”"
+      },
+      {
+        "note": "public/order.js",
+        "title": "登录页、新建页、详情页的提示与对话框中的说明文字（如出园对话框“确认后寄养单进入“已结束”，不能撤销；养护费由前台线下收取。”）按原型写法；已转待处置的单子出园日提示下限为转待处置日"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}

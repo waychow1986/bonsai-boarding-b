@@ -68,7 +68,7 @@ input.invalid { border-color: var(--danger); }
 input.w120 { width: 120px; }
 
 /* 表格 */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; position: relative; } /* 让表格里的 .sr-only 留在可滚动区域内，不撑宽整页 */
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; color: var(--muted); font-size: 13px; background: #fafbf9; white-space: nowrap; }
@@ -176,4 +176,16 @@ tr.sur td { background: #fff6f4; }
   .settle-total { text-align: left; }
   .m-hide { display: none; }
   .m-only { display: block; margin-top: 2px; }
+  /* 新建页盆栽表：窄屏每盆一张小卡片，输入框与“删除”都在视口内（LF-012） */
+  table.pots thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  table.pots, table.pots tbody { display: block; }
+  table.pots tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table.pots td { display: block; padding: 0; border: none; min-width: 0; }
+  table.pots td.no { align-self: center; font-weight: 600; }
+  table.pots td.c-del { grid-column: 2; grid-row: 1; justify-self: end; }
+  table.pots td.c-dia::before, table.pots td.c-price::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  table.pots td.big { grid-column: 1 / -1; }
+  table.pots td.big:empty { display: none; }
+  table.pots input.w120 { width: 100%; }
+  table.pots tbody tr:hover td { background: none; }
 }
