@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出规格 spec.md：登录与角色、列表/详情/新建三页、状态、通知记录、转待处置、出园结算、续寄链合并结算的功能需求（FR）、错误与安全要求、意图 AC1～AC16 的覆盖与细化、新增 AC-101～AC-119、观感检查点 LF-001～LF-013，原型待定规则 R1～R15 按人的答案写入，无待定问题。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/spec.md"
+  ]
+}
