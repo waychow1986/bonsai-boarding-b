@@ -1,10 +1,12 @@
 # 盆栽寄养
 
-苗圃的盆栽寄养服务：客户把盆栽寄放在苗圃，按天付养护费，到期取回。本仓库是业务核心模块（Node.js，ES 模块，不依赖第三方包）。
+苗圃的盆栽寄养服务：客户把盆栽寄放在苗圃，按天付养护费，到期取回。本仓库包含业务核心模块与一个 Node.js 网页服务（ES 模块；运行时只依赖 PostgreSQL 客户端 `pg`）。
 
 ## 已有功能
 
-- `src/orders.mjs`：寄养单的登记与查询（`createOrder`、`findOrder`、`listOrders`），数据存在调用方传入的存储对象里（`createStore()`）。
+- `src/orders.mjs`：寄养单的登记与查询（`createOrder`、`findOrder`、`listOrders`），数据存在调用方传入的存储对象里（`createStore()`）；`orderProblems(input)` 按同一套登记规则列出全部问题。
+- `src/domain/`：不碰数据库的业务规则——状态（在养、待取、代管、待处置、已结束，按“今天”自动判断）、养护费结算（养护日、大盆 1.5 倍、3 天保底、代管与待处置翻倍、整单四舍五入到角、续寄链合并结算）、转待处置条件、通知 / 出园 / 续寄的日期规则。
+- `src/server/`：网页服务 `web`——登录（前台、主管两种角色）、寄养单列表（按状态、苗圃、单号筛选，分页）、详情（取回通知记录、转待处置、续寄、登记出园与结算明细）、新建寄养单。页面在 `public/`，接口说明见 `docs/api.md`。
 
 ## 寄养单的数据
 
@@ -22,8 +24,28 @@
 
 日期一律是 `YYYY-MM-DD` 字符串，按苗圃所在地的日历日，不含时刻。
 
+## 运行
+
+服务只从平台注入的环境变量读取配置：
+
+| 变量 | 用途 |
+| --- | --- |
+| `AIDH_DEP_DB_ADDRESS`、`AIDH_DEP_DB_DATABASE`、`AIDH_DEP_DB_USER`、`AIDH_DEP_DB_PASSWORD`、`AIDH_DEP_DB_SSLMODE` | PostgreSQL 连接（缺少时启动失败） |
+| `AIDH_SECRET_ACCOUNTS` | 员工账号 JSON 数组 `[{login,name,role,password}]`，`role` 为 `frontdesk` 或 `supervisor`；启动时同步，不在列表中的配置账号停用 |
+| `AIDH_CONFIG_NURSERY_TIME_ZONE` | 苗圃时区，缺省 `Asia/Shanghai` |
+| `AIDH_SECRET_TEST_CLOCK_TOKEN` | 只在测试环境：开启按请求指定“现在”的测试时钟 |
+| `PORT` | 监听端口，缺省 8080 |
+
+```
+npm ci
+npm start                                   # 即 node src/server/main.mjs：执行数据库迁移、同步账号、监听端口
+node scripts/provision-test-accounts.mjs    # 测试环境准备：建核验账号 e2e-frontdesk、e2e-supervisor
+```
+
 ## 测试
 
 ```
-npm test        # 即 node --test tests/，几秒内完成
+npm test                  # 单元测试：node --test tests/orders.test.mjs tests/unit/，几秒内完成
+npm run test:integration  # 集成测试：连 dev 库，每次建独立 schema，约 15 秒
+npm run test:e2e          # 端到端（Playwright）：需要 AIDH_SERVICE_WEB_URL、测试时钟令牌与核验账号口令
 ```

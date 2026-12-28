@@ -6,27 +6,44 @@ export function createStore() {
   return { orders: new Map() };
 }
 
-function check(input) {
+// 登记规则逐条判断，返回全部问题 [{ field, message }]；判断条件、消息原文和顺序与原来的 check 相同。
+// 某字段缺少时不再对它报格式问题（原来遇到“缺少”就抛出，不会走到格式判断）。
+export function orderProblems(input) {
+  const problems = [];
+  const missing = new Set();
   for (const field of ['id', 'nursery', 'orderedOn', 'checkIn', 'pickupDate']) {
     if (!input[field]) {
-      throw new Error(`缺少 ${field}`);
+      missing.add(field);
+      problems.push({ field, message: `缺少 ${field}` });
     }
   }
+  const badFormat = new Set();
   for (const field of ['orderedOn', 'checkIn', 'pickupDate']) {
-    if (!DATE.test(input[field])) {
-      throw new Error(`${field} 不是 YYYY-MM-DD 格式`);
+    if (!missing.has(field) && !DATE.test(input[field])) {
+      badFormat.add(field);
+      problems.push({ field, message: `${field} 不是 YYYY-MM-DD 格式` });
     }
   }
-  if (input.pickupDate < input.checkIn) {
-    throw new Error('约定取回日不能早于进园日');
+  const datesUsable = (field) => !missing.has(field) && !badFormat.has(field);
+  if (datesUsable('checkIn') && datesUsable('pickupDate') && input.pickupDate < input.checkIn) {
+    problems.push({ field: 'pickupDate', message: '约定取回日不能早于进园日' });
   }
   if (!Array.isArray(input.pots) || input.pots.length === 0) {
-    throw new Error('至少要有一盆');
+    problems.push({ field: 'pots', message: '至少要有一盆' });
+  } else {
+    input.pots.forEach((pot, i) => {
+      if (pot === null || pot === undefined || !(pot.diameterCm > 0) || !(pot.dailyPrice > 0)) {
+        problems.push({ field: `pots[${i}]`, message: '每盆要有大于 0 的盆径和日单价' });
+      }
+    });
   }
-  for (const pot of input.pots) {
-    if (!(pot.diameterCm > 0) || !(pot.dailyPrice > 0)) {
-      throw new Error('每盆要有大于 0 的盆径和日单价');
-    }
+  return problems;
+}
+
+function check(input) {
+  const [first] = orderProblems(input);
+  if (first) {
+    throw new Error(first.message);
   }
 }
 

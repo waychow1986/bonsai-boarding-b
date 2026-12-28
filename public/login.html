@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 盆栽寄养</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main class="login-wrap">
+  <form class="login-card" id="login" novalidate>
+    <h1 class="brand">🌱 盆栽寄养</h1>
+    <div class="muted lead">苗圃前台与主管使用，请用自己的账号登录</div>
+    <div id="msg"></div>
+    <div class="field"><label for="u">账号</label><input type="text" id="u" name="login" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="p">密码</label><input type="password" id="p" name="password" autocomplete="current-password"></div>
+    <button class="btn primary block" type="submit" id="submit">登录</button>
+    <div class="small muted mt12">忘记密码请找苗圃主管处理。</div>
+  </form>
+</main>
+<script src="/static/app.js"></script>
+<script src="/static/login.js"></script>
+</body>
+</html>

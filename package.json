@@ -4,7 +4,19 @@
   "private": true,
   "type": "module",
   "description": "苗圃盆栽寄养：寄养单的登记与查询",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node --test tests/"
+    "start": "node src/server/main.mjs",
+    "test": "node --test tests/orders.test.mjs tests/unit/",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
   }
 }
