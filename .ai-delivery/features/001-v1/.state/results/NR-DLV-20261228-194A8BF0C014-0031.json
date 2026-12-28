@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码重写了 .ai-delivery/system-current.md：技术层（模块、技术栈、命令、依赖与配置、HTTP 接口与错误码、数据表、可测性、代码约定、只供测试的入口与开关）与产品层（前台与主管权限、登录与四个页面、登记、状态、结算、通知、转待处置、续寄、列表规则），每条带代码出处。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
