@@ -21,13 +21,14 @@
 | 步 | 文件（新增或修改） | 内容 | 对应 | 本步要通过的测试 |
 | --- | --- | --- | --- | --- |
 | 1 | `package.json`（改）、`package-lock.json`（新） | 加 `dependencies.pg`（`^8.23.1`）、`devDependencies["@playwright/test"]`（固定 `1.65.1`，见 H-2）、`engines.node: ">=22"`；`scripts`：`test` 改为 `node --test tests/orders.test.mjs tests/unit/`，新增 `test:integration`、`test:e2e`、`start` | 开发者命令 | `npm ci` 成功 |
-| 2 | `src/orders.mjs`（改） | 把 `check` 的逐条判断抽成导出函数 `orderProblems(input)`，返回 `[{ field, message }]`，**消息原文和判断顺序不变**；`check` 改为“取第一条问题抛出”，所以 `createOrder` 对外行为不变。另导出 `isCalendarDate(s)`（见 D-3） | FR-030、AC15、规格第八节 | `tests/orders.test.mjs` 原有 4 个用例不改、全部通过；新增 `tests/unit/order-problems.test.mjs` |
-| 3 | `src/domain/dates.mjs`（新） | 日期工具：`YYYY-MM-DD` 与日序号互转、加减天数、相差天数、`todayIn(timeZone, now)`（用 `Intl.DateTimeFormat` 取苗圃所在地日历日） | A6、FR-040 | `tests/unit/dates.test.mjs` |
-| 4 | `src/domain/decimal.mjs`（新） | 用 BigInt 做精确十进制：解析日单价、乘倍率（×1.5、×2）、求和、四舍五入到角、按 R13 格式化 | FR-073～FR-076、AS-1 | `tests/unit/decimal.test.mjs` |
+| 2 | `src/orders.mjs`（改） | 把 `check` 的逐条判断抽成导出函数 `orderProblems(input)`，返回 `[{ field, message }]`，**判断条件、消息原文和判断顺序都不变**（某字段缺少时不再对它报格式问题，与原来先报“缺少”一致）；`check` 改为“取第一条问题抛出”，所以 `createOrder` 对外行为不变。**不在这里加任何新的校验**：日历日期检查和 JSON 类型检查只做在接口层（第 8a 步，D-3、D-14） | FR-030、AC15、规格第八节、AS-5 | `tests/orders.test.mjs` 原有 4 个用例不改、全部通过；新增 `tests/unit/order-problems.test.mjs`（另断言 `createOrder` 对 `2026-02-30` 照旧接受，守护“对外行为不变”） |
+| 3 | `src/domain/dates.mjs`（新） | 日期工具：`YYYY-MM-DD` 与日序号互转、加减天数、相差天数、`isCalendarDate(s)`（日历上存在的日期）、`todayIn(timeZone, now)`（用 `Intl.DateTimeFormat` 取苗圃所在地日历日） | A6、FR-040 | `tests/unit/dates.test.mjs` |
+| 4 | `src/domain/decimal.mjs`（新） | 用 BigInt 做精确十进制：解析日单价、乘倍率（×1.5、×2）、求和、四舍五入到角、按 R13 格式化；`toPlainDecimal(n)` 把有限的 JSON 数字（含 `1e-7` 这类指数写法）按 `String(n)` 的位数精确展开成普通十进制文字 | FR-073～FR-076、AS-1 | `tests/unit/decimal.test.mjs` |
 | 5 | `src/domain/status.mjs`（新） | `currentStatus(order, today)`、`dayStatus(order, day)`、关键日期 `pickupFrom`（P）、`custodyFrom`（P+8）、`earliestTransferDate`（P+38）、`custodyDayNumber(order, today)` | FR-040～FR-042、AC6、AC-112 | `tests/unit/status.test.mjs` |
 | 6 | `src/domain/billing.mjs`（新） | `settle(chain, checkOutDate)`：续寄链合并结算，输出结构见 6.5 `Settlement` | FR-072～FR-077、FR-084、AC1～AC5、AC8、AC14、AC-108、AC-114、AC-118 | `tests/unit/billing.test.mjs` |
 | 7 | `src/domain/transfer.mjs`（新） | `transferCheck(order, notices, today)`：四项条件逐项满足与否、当前情况和还差什么 | FR-060～FR-062、AC10～AC12、AC-109 | `tests/unit/transfer.test.mjs` |
-| 8 | `src/domain/rules.mjs`（新） | 通知日期、出园日、续寄输入的校验，返回 `[{ field, message }]`；可办理操作判断 `allowedActions(order, today, role)` | FR-050～FR-053、FR-070、FR-080、FR-091、AC-101、AC-107、AC-115 | `tests/unit/rules.test.mjs` |
+| 8 | `src/domain/rules.mjs`（新） | 通知日期、出园日（含“已转待处置的单子出园日不早于转待处置日”，DC-0002）、续寄输入的校验，返回 `[{ field, message }]`；可办理操作判断 `allowedActions(order, today, role)` | FR-050～FR-053、FR-070、FR-080、FR-091、AC-101、AC-107、AC-115、DC-0002 | `tests/unit/rules.test.mjs` |
+| 8a | `src/server/input.mjs`（新） | 接口层输入检查（6.1“请求体字段的类型检查”）：先查类型与形状，再交给 `orderProblems` / `rules.mjs`，最后查日历日期；输出规范化后的输入（盆径、日单价为普通十进制文字） | SP-002、ER-002、AC-119、D-3、D-14 | `tests/unit/input.test.mjs` |
 | 9 | `migrations/001_init.sql`（新）、`src/server/db.mjs`（新） | 建表（第五节）；连接池按 `AIDH_DEP_DB_*` 建立；启动时在 advisory lock 下按版本号执行未执行的迁移；`withTransaction(fn)` | AS-4、ER-001 | `tests/integration/db.test.mjs` |
 | 10 | `src/server/log.mjs`、`src/server/http.mjs`、`src/server/clock.mjs`（新） | 单行 JSON 日志；请求体读取（限 64 KB）、JSON 响应、Cookie、查询参数严格解析；`now`/`today` 取值（含测试时钟，见 7.3） | SP-002、SP-003、FR-025 | `tests/unit/query.test.mjs` |
 | 11 | `src/server/auth.mjs`、`src/server/accounts.mjs`（新） | scrypt 口令散列与核对、会话的创建/续期/过期/退出、启动时按 `AIDH_SECRET_ACCOUNTS` 同步账号 | FR-001～FR-005、AC16、AC-113、SP-001、SP-003 | `tests/integration/auth.test.mjs` |
@@ -96,10 +97,12 @@
 | 操作 | 前提状态（不满足 → 409） | 输入规则（不满足 → 400，消息原文） | 对应 |
 | --- | --- | --- | --- |
 | 记录通知 | 不是 `closed` | `date` 必填、是日历日期（“通知日期 不是 YYYY-MM-DD 格式”）；≥ 本单进园日（“通知日期不能早于进园日”）；≤ T（“通知日期不能晚于今天”） | FR-050～FR-053、AS-2、AC-101 |
-| 登记出园与预览 | 不是 `closed` | `date` 同上格式；≥ 本单进园日（“出园日不能早于进园日”）；≤ T（“出园日不能晚于今天”） | FR-070、FR-071、A4、AC-115、AC-116 |
+| 登记出园与预览 | 不是 `closed` | `date` 同上格式；≥ 本单进园日（“出园日不能早于进园日”）；≤ T（“出园日不能晚于今天”）；**已转待处置的单子 ≥ 转待处置日**（“出园日不能早于转待处置日”） | FR-070、FR-071、A4、AC-115、AC-116、DC-0002 |
 | 转待处置 | 角色为主管（否则 403）；不是 `closed` | 无输入；四项条件按 3.3（不满足 → 422） | FR-010、FR-060～FR-063 |
 | 续寄 | `awaiting_pickup`、`custody`、`pending_disposal` | `newId` 必填（“缺少 续寄单号”）、不与已有单号重复（“寄养单 {单号} 已存在”）；`renewDate` 格式同上、≥ 原单 P（“续寄日不能早于原单约定取回日”）、≤ T（“续寄日不能晚于今天”）、待处置单 ≥ 转待处置日（“续寄日不能早于转待处置日”）；`pickupDate` 必填、格式同上、≥ `renewDate`（“新的约定取回日不能早于续寄日”） | FR-080～FR-082、R6～R8、AC-107 |
-| 新建 | — | `orderProblems`（现有消息与顺序）＋ 单号重复 | FR-030、AC15、AC-119 |
+| 新建 | — | 接口层类型检查（6.1）→ `orderProblems`（现有消息与顺序）→ 日历日期检查（D-3）→ 单号重复 | FR-030、AC15、AC-119 |
+
+“已转待处置的单子出园日不早于转待处置日”来自技术负责人的决定 DC-HT-DLV-20261228-194A8BF0C014-0002（按 D2-1 状态只往后走，系统拒收），规格 FR-070 没有这一条，计划按决定加上（见 12.1 RS-1）。只看要出园的这张单（链尾）自己的 `transferredOn`：链上更早的单如果转过待处置，它的转入日不晚于它的续寄日，也就不晚于链尾的进园日，已由“不早于进园日”覆盖。
 
 一次提交的输入问题全部列出（`problems` 数组），页面逐项显示（ER-002、LF-012）。前提状态在事务内对该单行加锁（`SELECT … FOR UPDATE`）后判断，所以两个人同时出园或续寄时只有一个成功，另一个得到 409 和该单当前状态（ER-001、AC-117）。
 
@@ -109,7 +112,7 @@
 
 ## 四、页面
 
-页面路径（服务端对未登录的页面请求返回 302 到 `/login?next={原路径}`；`next` 只接受以单个 `/` 开头的站内路径，否则忽略并进入列表，防止跳到站外）（FR-001、AC16）：
+页面路径（服务端对未登录的页面请求返回 302 到 `/login?next={原路径}`；`next` 见下方“页面的查询参数”）（FR-001、AC16）：
 
 | 路径 | 文件 | 内容 | 对应 |
 | --- | --- | --- | --- |
@@ -119,6 +122,10 @@
 | `/orders/new` | `new.html`、`new.js` | 新建寄养单 | FR-030～FR-032、LF-012 |
 | `/orders/{单号}` | `order.html`、`order.js` | 寄养单详情及四个对话框（记录通知、登记出园、续寄、确认转为待处置） | FR-050～FR-092、LF-005～LF-011 |
 
+- **页面的查询参数**（页面是浏览器地址，不是接口；接口的规则见 6.1）：
+  - `/orders` 的 `status`、`nursery`、`q`、`page` 由页面脚本原样转给 `GET /api/orders`，取值不合要求时页面显示接口返回的原因（`alert`），不显示列表（FR-025、AC-106）；地址里其他参数也原样转过去，同样被接口拒绝并显示原因，与接口一致。
+  - `/login?next=`：只接受以单个 `/` 开头、第二个字符不是 `/` 或 `\` 的站内路径；不合要求时忽略，登录后进入列表。理由：`next` 是登录后跳转的目标，拒收会让用户停在一个登录不了的错误页，而唯一的风险是被引到站外（开放跳转），忽略站外地址就消除了这个风险；它不是返回数据的接口条件，不存在“以为条件生效、实际拿到未过滤数据”的问题（组织约定的原因不适用）。
+  - `/`、`/orders/new`、`/orders/{单号}`、`/login` 的其他参数：不读取、不报错（页面不按它们返回任何数据，数据都来自接口）。
 - 页面脚本只调用第六节的接口；“今天”一律取 `GET /api/me` 返回的 `today`，不用浏览器时钟（保证与服务端判断一致，也让 7.3 的测试时钟对页面生效）。
 - 顶部栏（LF-002）：产品名、导航、今天日期、账号姓名、角色标签、“退出”。
 - 接口返回 401 时，页面跳到 `/login?next={当前路径}`，并提示“登录已过期，请重新登录”或“请先登录”（FR-004、ER-003）。
@@ -188,8 +195,8 @@
 | --- | --- | --- |
 | `order_id` | `text` | 外键 → `orders.id`，`ON DELETE CASCADE` |
 | `position` | `integer` | 从 1 起的序号；主键 `(order_id, position)` |
-| `diameter_cm` | `numeric` | 非空，`CHECK (diameter_cm > 0)` |
-| `daily_price` | `numeric` | 非空，`CHECK (daily_price > 0)`；用 `numeric` 保留原值，读出为字符串，交 `decimal.mjs` 精确计算 |
+| `diameter_cm` | `numeric` | 非空，`CHECK (diameter_cm > 0 AND diameter_cm <> 'Infinity')`（兜底，接口层已挡住，6.1） |
+| `daily_price` | `numeric` | 非空，`CHECK (daily_price > 0 AND daily_price <> 'Infinity')`；用 `numeric` 保留原值，读出为字符串，交 `decimal.mjs` 精确计算 |
 
 ### `notices`
 
@@ -212,7 +219,7 @@
 ### 6.1 通用约定
 
 - 基础路径 `/api`，请求与响应都是 `application/json; charset=utf-8`。带请求体的 `POST` 必须带 `Content-Type: application/json`，否则 415 `UNSUPPORTED_MEDIA_TYPE`（同时挡住跨站表单提交）。请求体上限 64 KB，超过 413 `PAYLOAD_TOO_LARGE`；不是合法 JSON 时 400 `INVALID_JSON`。
-- 身份：登录后服务端设置 Cookie `pb_session`（`HttpOnly; Secure; SameSite=Lax; Path=/`，不设过期时间）。除 `POST /api/session` 与 `GET /healthz` 外，全部接口要求已登录。
+- 身份：登录后服务端设置 Cookie `pb_session`（`HttpOnly; Secure; SameSite=Lax; Path=/`，不设过期时间）。除 `POST /api/session` 与 `GET /healthz` 外，全部接口要求已登录。一律带 `Secure` 的依据：测试环境、模拟运行环境与正式环境的对外地址都是平台给的 HTTPS 地址（`runtime/candidate.md`：“对外服务得到平台给出的 HTTPS 地址（TLS 在网关终止，请求以 HTTP 转发到该服务的 `port`）”；`runtime/agent-pod.md`：核验操作“`AIDH_SERVICE_{N}_URL` 给出的 HTTPS 地址”），浏览器看到的是 https；本地开发用 `http://localhost`，已实测 Chromium 接受（H-4）。后备见 H-6。
 - 会话有效期：距上次已登录的请求超过 8 小时（480 分钟）即失效，失效后的请求返回 401，不执行操作（FR-004、ER-003）。每次已登录的请求把 `last_seen_at` 更新为现在。
 - 日期一律为 `YYYY-MM-DD` 字符串；金额一律为十进制字符串（格式见 3.2 第 8 条）。
 - 错误体统一为：
@@ -246,6 +253,29 @@
 
 - 未识别的请求体字段：忽略（与现有 `createOrder` 保存原样字段不同，接口只取契约列出的字段，其余丢弃，不入库）。
 - 路径中的单号按 URL 解码后精确匹配。
+- **查询参数（全部接口统一，组织约定）**：每个接口只接受下表列出的查询参数；**未识别的参数名一律拒绝**，400 `INVALID_QUERY`，`param` 为该参数名，`reason` “不认识的参数”；同一参数出现不止一次 400，`reason` “只能出现一次”；取值不合要求按该接口的表返回 400 与原因；错误体不回显原值。多个问题时报第一个（按表中顺序，未识别参数最后）。由 `http.mjs` 中一个公用的 `parseQuery(url, spec)` 执行，各接口只传自己的参数表，不各写一遍。查询参数检查在登录检查之后、业务处理之前（未登录时仍先得 401）。`GET /healthz` 不要求登录，同样按此规则。
+
+| 接口 | 接受的查询参数 |
+| --- | --- |
+| `GET /api/orders` | `status`、`nursery`、`q`、`page`（6.4） |
+| `GET /api/orders/{id}/checkout-preview` | `date`（6.6） |
+| 其他全部接口：`GET /healthz`、`POST`/`DELETE /api/session`、`GET /api/me`、`POST /api/orders`、`GET /api/orders/{id}`、`POST /api/orders/{id}/notices`、`POST /api/orders/{id}/checkout`、`POST /api/orders/{id}/transfer`、`POST /api/orders/{id}/renewals` | 无；带任何查询参数都按“不认识的参数”拒绝 |
+
+- **请求体字段的类型检查（`src/server/input.mjs`，SP-002、ER-002、AC-119）**：现有 `orderProblems` 的判断（`!(pot.diameterCm > 0)`、`DATE.test(x)`）依赖 JavaScript 隐式转换，对 JSON 输入不够（`"Infinity" > 0`、`true > 0`、`[5] > 0` 为真，`DATE.test(["2026-12-01"])` 为真，`pot` 为 `null` 时抛 `TypeError`）。所以接口先查类型、再交给现有规则；这只是把现有规则的意图落实到 JSON 输入，不收紧任何正常取值（页面发出的值都能通过）：
+
+| 字段 | 必须是 | 不合要求时（400 `VALIDATION_FAILED`，`problems[]`） |
+| --- | --- | --- |
+| 新建：`id`、`nursery` | 缺失、`null`、空串时同现有“缺少 {字段}”；其他值必须是 JSON 文字（string） | 非文字：“{字段} 必须是文字”（如“id 必须是文字”） |
+| 新建：`orderedOn`、`checkIn`、`pickupDate` | 缺失、`null`、空串时同现有“缺少 {字段}”；其他值必须是文字，再按现有格式规则和日历日期检查（D-3） | 非文字、格式不对或日历上不存在：“{字段} 不是 YYYY-MM-DD 格式” |
+| 新建：`pots` | 非空数组（现有规则） | 现有“至少要有一盆” |
+| 新建：`pots[i]` | 对象（不是 `null`、数组）；`diameterCm`、`dailyPrice` 各为有限的 JSON 数字（`Number.isFinite`），或匹配 `^\d+(\.\d+)?$` 的文字；然后按现有规则“大于 0” | 任一不合要求：现有“每盆要有大于 0 的盆径和日单价”，`field` 为 `pots[i]` |
+| 记录通知：`date`；出园：`date`；续寄：`renewDate`、`pickupDate` | 文字，`YYYY-MM-DD` 且日历上存在 | 缺失或空串：“缺少 {中文字段名}”；非文字、格式不对或不存在：“{中文字段名} 不是 YYYY-MM-DD 格式”（中文字段名为通知日期、出园日、续寄日、新的约定取回日） |
+| 续寄：`newId` | 非空文字 | 缺失或空串：“缺少 续寄单号”；非文字：“续寄单号 必须是文字” |
+| 登录：`login`、`password` | 非空文字 | 缺失、空串或非文字：“请填写账号” / “请填写密码” |
+
+  - 有类型问题的字段只报类型问题，不再对它跑后续规则（避免隐式转换）；其余字段照常跑现有规则，所有问题一并列出（ER-002、LF-012）。
+  - 通过检查的盆径、日单价规范化为普通十进制文字后入库：JSON 数字用 `decimal.toPlainDecimal`（`1e-7` → `"0.0000001"`），文字原样；所以入库的 `numeric` 不会出现 `Infinity`、`NaN`，`decimal.mjs` 一定能解析。
+  - 请求体本身不是 JSON 对象（数组、`null`、数字）：400 `INVALID_JSON`。
 
 ### 6.2 健康检查与登录
 
@@ -271,8 +301,9 @@
   "pickupDate": "2026-12-10", "pots": [{ "diameterCm": 30, "dailyPrice": 4.5 }] }
 ```
 
-- `diameterCm`、`dailyPrice` 接受 JSON 数字或十进制数字字符串；按 `String(value)` 转为十进制文本后存为 `numeric`。
-- 校验：`orderProblems`（现有规则与消息：缺少字段、日期格式、约定取回日不早于进园日、至少一盆、盆径与日单价大于 0），再查单号是否已存在。`problems[].field` 取 `id`、`nursery`、`orderedOn`、`checkIn`、`pickupDate`、`pots`，单盆问题为 `pots[i]`（i 从 0 起）。
+- `diameterCm`、`dailyPrice` 接受有限的 JSON 数字，或匹配 `^\d+(\.\d+)?$` 的文字；规范化为普通十进制文字后存为 `numeric`（6.1“请求体字段的类型检查”）。
+- 校验顺序：类型检查（6.1）→ `orderProblems`（现有规则与消息：缺少字段、日期格式、约定取回日不早于进园日、至少一盆、盆径与日单价大于 0）→ 日历日期检查（D-3）→ 查单号是否已存在。`problems[].field` 取 `id`、`nursery`、`orderedOn`、`checkIn`、`pickupDate`、`pots`，单盆问题为 `pots[i]`（i 从 0 起）。
+- **单号并发冲突**：先查不存在、插入时却碰到主键冲突（两人同时用同一单号保存，PostgreSQL 错误码 `23505`、约束 `orders_pkey`），与续寄相同处理：回滚，返回 400 `VALIDATION_FAILED`，`problems` 为 `[{field:"id", message:"寄养单 {单号} 已存在"}]`，不返回 500。续寄的 `newId` 冲突同样按约束名判断，`field` 为 `newId`。
 - 201 `OrderDetail`（6.5）；400 `VALIDATION_FAILED`。
 
 ### 6.4 寄养单列表
@@ -287,7 +318,7 @@
 | `page` | 匹配 `^[1-9][0-9]*$` 的整数（不设上限：先算总张数，页码大于总页数时直接返回空页，不把大数传进 SQL） | 1 | “必须是大于等于 1 的整数” |
 
 - 同一参数出现不止一次：400，`reason` “只能出现一次”。
-- **未识别的参数名：拒绝**，400，`param` 为该参数名，`reason` “不认识的参数”。理由：本服务没有既有接口可比照，拒绝与“不静默忽略”一致；页面只发上表的参数。
+- **未识别的参数名：拒绝**，400，`param` 为该参数名，`reason` “不认识的参数”（全服务统一，见 6.1）。理由：本服务没有既有接口可比照，拒绝与“不静默忽略”一致；页面只发上表的参数。
 - 多个参数不合要求时报第一个（按上表顺序，未识别参数最后）。
 - 页码大于总页数：200，`items` 为空，`total` 照常（FR-025）。
 
@@ -437,6 +468,7 @@
   - 只按请求生效，不改全局时钟，所以同时运行的用例互不影响。
   - 它不放宽任何校验：所有“不晚于今天”“满 30 个代管养护日”之类的规则照常执行，只是“今天”换了。
   - Playwright 用 `browserContext.setExtraHTTPHeaders` 给页面和接口请求统一加这两个头；页面的“今天”来自 `/api/me`，跟着变。
+  - **改“今天”后先重新登录。** 测试时钟同样决定会话有效期（AC-113 要靠它验证 8 小时），所以同一会话里把 `X-Test-Now` 往后调超过 8 小时，下一次请求会得到 401 `expired`。约定：端到端用例和核验每次改 `X-Test-Now` 之后，先在新的时刻重新登录，再继续操作。端到端用例用一个公用函数 `setNow(context, page, isoTime, account)` 完成“换请求头 → 打开 `/login` → 登录”，AC6（12-09、12-10、12-17、12-18 四个“今天”）、AC10（01-16、01-17）等都经它切换；只有 AC-113 的用例特意不重新登录，以验证过期。往前调（新时刻早于 `last_seen_at`）不算过期（过期判断为“现在 − `last_seen_at` > 480 分钟”）。不采用“会话只看真实时间”的做法：那样 AC-113 就要另开一个只影响会话的时钟开关，多一个机制。
   - 理由：规格要求的体验（8 小时后要求重新登录）和验收数字都要能从公开入口验证；按规则只能开一个只在测试环境生效的造数入口。
 - **清理：** 每个用例生成本次运行唯一的单号前缀（`E2E{运行号6位}{用例号}`，运行号来自随机数），只用自己的单号，列表断言都加 `q={前缀}` 限定范围，所以不依赖、不影响其他数据。端到端用例在 `afterAll` 中用依赖 `db` 的连接（`AIDH_DEP_DB_*`，平台注入端到端命令）执行 `DELETE FROM orders WHERE id LIKE '{前缀}%'`（级联删除盆栽和通知）。这是测试代码直连测试库清理，服务上不增加删除接口。核验会话不连数据库，核验自造的数据留在本交付独立的测试环境中，同样以各自唯一单号隔离。
 - **集成测试**：每次运行在 dev 库建独立 schema `it_{随机}`，测试结束 `DROP SCHEMA … CASCADE`；服务在进程内以 `createApp({ pool })` 启动，连接池的 `search_path` 指向该 schema。
@@ -468,7 +500,8 @@
 
 - 位置：`tests/e2e/`，Playwright Test（`@playwright/test` 固定 1.65.1，与镜像预装的浏览器一致），只用 Chromium，`workers: 4`，`retries: 0`。
 - 访问地址取 `AIDH_SERVICE_WEB_URL`；口令取 `AIDH_SECRET_E2E_FRONTDESK_PASSWORD`、`AIDH_SECRET_E2E_SUPERVISOR_PASSWORD`；时钟令牌取 `AIDH_SECRET_TEST_CLOCK_TOKEN`；清理用 `AIDH_DEP_DB_*`。
-- 每个用例自造数据（经公开接口，带测试时钟头），互不依赖，可重复执行。
+- 每个用例自造数据（经公开接口，带测试时钟头），互不依赖，可重复执行；切换“今天”一律经 `setNow`（7.3，换时刻后重新登录）。
+- 访问地址是平台给的 HTTPS 地址（`runtime/candidate.md`），带 `Secure` 的会话 Cookie 正常保存；本地为 `http://localhost`（H-4）。
 - 本地（编码会话）运行：先 `PORT=8080 AIDH_SECRET_TEST_CLOCK_TOKEN=… node src/server/main.mjs`（自设一个本地令牌） 连 dev 库并用 `scripts/provision-test-accounts.mjs` 建账号，再 `AIDH_SERVICE_WEB_URL=http://localhost:8080 npm run test:e2e`。
 
 ## 八、怎么证明做对
@@ -510,10 +543,13 @@ U = 单元测试（`tests/unit/`），I = 集成测试（`tests/integration/`，
 | AC-113 不锁定与 8 小时 | — | 连错 5 次后正确口令 200；`X-Test-Now` +8h+1min 得 401 `expired`，+7h59min 仍 200 | 页面在 8 小时后操作被带回登录页 |
 | AC-114 金额格式 | decimal、billing：18.675、45 | — | — |
 | AC-115 出园日范围 | rules | 11-30、明天 400；已结束 409 | 出园后没有出园、续寄按钮 |
+| DC-0002 待处置单出园日 | rules：01-17 转入的单子，出园日 01-16 被拒（“出园日不能早于转待处置日”），01-17 通过 | 同一张单 `checkout` 与 `checkout-preview` 用 01-10 得 400，单子仍“待处置”、无出园日；01-17 成功 | — |
 | AC-116 预览 | — | preview 不改数据 | 填日期即显示明细；取消后状态不变 |
 | AC-117 并发 | — | 两个请求同时出园：一个 200、一个 409，只有一个出园日 | 两个上下文先后提交，第二个显示“已结束” |
 | AC-118 待取续寄 | billing | — | — |
-| AC-119 服务端校验 | — | 盆径 0、日期非年月日、通知日期晚于今天：400，数据不变 | — |
+| AC-119 服务端校验 | input：下列每种输入的 `problems` | 盆径 0、日期非年月日、通知日期晚于今天：400，数据不变。另加（审查意见）：日单价或盆径为 `"Infinity"`、`true`、`[5]`、`"1e3"`、`"-1"`；某一盆为 `null`、数组；`id`、`nursery` 为数字或数组；三个日期之一为 `["2026-12-01"]`、`20261201`、`"2026-02-30"`；通知 `date`、出园 `date`、续寄 `renewDate`/`pickupDate` 为数组或数字；续寄 `newId` 为数字——每种都得 400（不是 500）、消息为 6.1 表中原文，且库中寄养单张数、该单通知条数不变。正常取值回归：日单价 `4.15`（数字）与 `"4.15"`（文字）、`1e-7` 都 201，入库为普通十进制 | — |
+| 新建单号并发 | — | 两个请求同时用同一新单号 `POST /api/orders`：一个 201、一个 400“寄养单 {单号} 已存在”，没有 500 | — |
+| 查询参数统一规则 | query：`parseQuery` | `GET /api/orders/{id}?x=1`、`GET /api/me?x=1`、`GET /healthz?x=1`、`POST …/checkout?x=1` 都得 400 `INVALID_QUERY`、`param:"x"`，且 `POST` 未执行 | — |
 
 规格第八节“受影响的已有功能”：`tests/orders.test.mjs` 原 4 个用例不改、全部通过；按苗圃、按单号由 AC-104、AC-105、FR-092 覆盖。
 
@@ -601,8 +637,8 @@ CMD ["node", "src/server/main.mjs"]
 
 ### 12.1 规格本身的问题（请技术负责人在批准时决定是否退回规格）
 
-- RS-1 **出园日可以早于转待处置日。** FR-070 只要求出园日“不早于进园日、不晚于今天”；续寄有“待处置的单子不早于转待处置日”（FR-080、R6），出园没有对应规则。例：1 月 17 日转待处置，1 月 20 日登记出园时把出园日填成 1 月 10 日，结算截止 1 月 10 日，待处置的养护日为 0，与“状态只往后走”（D2-1）在直觉上不一致。证据：规格 FR-070 与 FR-080 的对照。**本计划按规格实现，不加限制**；如需补规则，退回规格加“待处置的单子出园日不早于转待处置日”，代码改动只在 `rules.mjs` 一处加一条。
-- RS-2 **R13“最多 3 位小数”只在日单价不超过 2 位小数时成立。** 现有登记规则只要求日单价大于 0，不限小数位数（现状“说明文档与代码的差异”第 1 条），规格 FR-030 沿用。日单价为 3 位小数（如 4.155）、按 1.5 倍计时，逐盆金额会有 4 位小数。页面输入框步长 0.01（原型 new.html）挡住了这种输入，只有绕过页面直接调接口才会出现。**本计划按精确值显示（不截断、不四舍五入），整单合计照常四舍五入到角**，不另加日单价的小数位限制（加了就改变现有登记规则）。
+- RS-1 **出园日可以早于转待处置日。** FR-070 只要求出园日“不早于进园日、不晚于今天”；续寄有“待处置的单子不早于转待处置日”（FR-080、R6），出园没有对应规则。例：1 月 17 日转待处置，1 月 20 日登记出园时把出园日填成 1 月 10 日，结算截止 1 月 10 日，待处置的养护日为 0，与“状态只往后走”（D2-1）在直觉上不一致。证据：规格 FR-070 与 FR-080 的对照。**已决定**（DC-HT-DLV-20261228-194A8BF0C014-0002，产品负责人，不退回规格）：按 D2-1，已转待处置的单子出园日不得早于转待处置日，系统拒收。计划在 3.4 出园与预览的输入规则中加这一条（消息“出园日不能早于转待处置日”，400），代码只在 `rules.mjs` 一处，测试见 8.1“DC-0002”一行。
+- RS-2 **R13“最多 3 位小数”只在日单价不超过 2 位小数时成立。** 现有登记规则只要求日单价大于 0，不限小数位数（现状“说明文档与代码的差异”第 1 条），规格 FR-030 沿用。日单价为 3 位小数（如 4.155）、按 1.5 倍计时，逐盆金额会有 4 位小数。页面输入框步长 0.01（原型 new.html）挡住了这种输入，只有绕过页面直接调接口才会出现。**本计划按精确值显示（不截断、不四舍五入），整单合计照常四舍五入到角**，不另加日单价的小数位限制（加了就改变现有登记规则）。**已决定**（DC-HT-DLV-20261228-194A8BF0C014-0003，不退回规格）：按此做法实现。
 - RS-3 **列表顺序的改变只做在新接口上。** 规格第八节写明列表由“登记先后、不分页”改为“新登记的在前、每页 20 张”。现有 `listOrders`（内存模块）保持原样，由原有测试守护；新的列表接口按 R4 实现。两者不共用。
 
 ### 12.2 实现风险
@@ -620,13 +656,15 @@ CMD ["node", "src/server/main.mjs"]
 
 - D-1 不用 Web 框架，`node:http` 加一个小路由表。路由只有十几条；少一个依赖就少一份升级负担（宪章“最简单架构”）。
 - D-2 PostgreSQL（容器）加 `pg` 客户端。理由见第一节；`pg` 是 Node 上最常用的纯 JS 客户端，不需要本地编译。
-- D-3 日期除格式外还校验是不是日历上存在的日期（如 `2026-02-30` 拒收），消息沿用现有的“{字段} 不是 YYYY-MM-DD 格式”。理由：天数计算对不存在的日期没有定义；页面的日期控件本来也选不出这种日期。现有 `createOrder` 同样加这一条（`orderProblems` 内），原有测试不受影响。这一点列入结果信封的 `narrowings`。
+- D-3 日历日期检查**只做在新接口层**（`src/server/input.mjs`，用 `dates.isCalendarDate`），覆盖新建的三个日期、通知日期、出园日、续寄日、新的约定取回日；日历上不存在的日期（如 `2026-02-30`）返回 400，消息沿用现有的“{字段} 不是 YYYY-MM-DD 格式”。**现有 `createOrder`/`orderProblems` 不加这一条，对外行为不变**（第二节第 2 步，有单元测试守护）。依据：技术负责人的决定 DC-HT-DLV-20261228-194A8BF0C014-0001（“按你的推荐”）；本计划把该推荐理解为“同意收窄，范围只到新接口层”——理由：意图“登记时的校验规则保持不变”与规格 AS-5 管的是现有登记规则，内存模块原样保留即满足；而新接口要把日期写进数据库 `date` 列，存不下 `2026-02-30`，不拦就会变成 500，违反 ER-002；页面的日期控件本来也选不出这种日期，正常取值不受影响。若该决定的本意是别的范围，批准计划时指出即可，改动只在 `input.mjs` 一处。这一点列入结果信封的 `narrowings`。
+- D-14 接口层先查 JSON 类型再跑现有规则（6.1“请求体字段的类型检查”），依据计划审查意见与 SP-002、ER-002、AC-119。只拒收页面发不出的类型（非文字、非有限数字、非对象、`"1e3"` 这类非普通十进制写法的文字），不收紧任何正常取值；新增的提示只有“{字段} 必须是文字”一种，其余沿用现有消息。列入 `narrowings`。
+- D-15 改“今天”后重新登录（7.3），测试时钟继续同时决定会话有效期。理由：AC-113 要经公开入口验证 8 小时过期，复用同一个时钟最简单；代价只是用例和核验在换时刻后多一次登录。
 - D-4 金额用 BigInt 定点精确计算，不用浮点。理由：4.15×3 用浮点会得到 12.450000000000001，取整到角会出错（AC4）。
 - D-5 苗圃时区用配置 `NURSERY_TIME_ZONE`，缺省 `Asia/Shanghai`，所有苗圃共用一个时区。理由：A6 只说按苗圃所在地日历日，现有数据没有时区字段，苗圃代码（QS、HQ、BH）看不出分属不同时区；正式环境由人确认取值（`requiredInProduction`）。
 - D-6 结算在出园时存快照，已出园单显示快照。理由：FR-078 要求出园后“一直显示”完整结算明细；以后计费规则变化（如以后单独做的参展暂停）不会改掉已经收过钱的结算。出园前的预览按当时数据实时算。
 - D-7 静态检查只用 `node --check`，不引入 ESLint 等工具。理由：项目没有 lint 约定，新增工具不指向任何需求。
 - D-8 员工账号由应用机密 `ACCOUNTS` 在启动时同步，核验账号由测试环境准备命令直接写测试库。理由：A7 账号事先配置、不做账号管理页面；规则要求核验账号由准备命令建好；两者都不在服务上开账号接口。
-- D-9 列表接口拒绝未识别的查询参数（FR-025 交编码计划决定）。理由见 6.4。
+- D-9 全部接口拒绝未识别的查询参数（FR-025 交编码计划决定；组织约定要求同一服务一致）。理由见 6.4；规则与各接口的参数表见 6.1。登录页 `next` 不合要求时忽略，理由见第四节“页面的查询参数”。
 - D-10 状态不入库，按“今天”计算；列表的筛选与计数在 SQL 里用同一个 `CASE` 计算。理由：状态随日期变化（AC6），入库就需要定时任务去改，还会有改漏的窗口（AC7“不漏掉”）。纯函数 `currentStatus` 与 SQL `CASE` 的一致性由集成测试对每种状态逐一比对。
 - D-11 页面为静态 HTML 加原生 JS，与原型的写法相同，没有前端构建。
 - D-12 请求体中契约以外的字段丢弃。理由：防止通过接口塞入任意字段入库。
@@ -638,8 +676,20 @@ CMD ["node", "src/server/main.mjs"]
 - H-2 端到端命令所在镜像与 Agent Pod 相同，预装 Playwright 1.65.1 的 Chromium（`PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`）。已在本 Pod 确认（`playwright --version` 为 1.65.1，`/ms-playwright/chromium-1255`）。所以 `@playwright/test` 固定为 `1.65.1`。后备：版本对不上时，在 `functionalTests` 命令里 `npm ci` 之后加 `npx playwright install chromium`。
 - H-3 准备命令与端到端命令执行时能访问 npm 源。已在本 Pod 确认（`npm view pg version` 返回 8.23.1）。后备：不能访问时以 `asks` 提出，由技术负责人决定。
 - H-4（已验证）Chromium 对 `http://localhost` 接受并回送带 `Secure` 的 Cookie：本 Pod 中用 Playwright 1.65.1 实测，`Set-Cookie: pb=1; HttpOnly; Secure; SameSite=Lax` 后下一次请求带上了该 Cookie（一次性脚本在仓库外临时目录，已删除）。所以 Cookie 一律带 `Secure`，不为本地另设开关。
+- H-6 测试环境、模拟运行与正式环境的访问地址是 HTTPS。依据平台文档（`runtime/candidate.md` 第 10、14 行：对外服务得到平台给出的 HTTPS 地址，TLS 在网关终止；`runtime/agent-pod.md` 第 8 行：核验用 HTTPS 地址），未在真实测试环境实测（本步骤没有测试环境）。依赖它的决定：Cookie 一律带 `Secure`。后备：若第 8 步测试环境出现“登录成功但下一次请求又要求登录”，改为按请求协议决定：`X-Forwarded-Proto` 为 `https`（网关转发头）或访问主机为 `localhost` 时带 `Secure`，否则不带；改动只在 `auth.mjs` 设置 Cookie 的一处，并补集成测试两种情形。
 - H-5 平台注入的 `AIDH_DEP_DB_*` 在构建验证的开发者命令中可用（`runtime/candidate.md` 写明注入 dev 实例），集成测试依赖它。
 
 ## 十五、计划审查意见
 
-本次没有计划审查意见输入，无需回应。
+第 1 轮计划审查的意见与人的决定，全部采纳，没有不同意的：
+
+| 意见 / 决定 | 处理 | 改在哪里 |
+| --- | --- | --- |
+| D-3 与“`createOrder` 对外行为不变”矛盾；决定 DC-0001“按你的推荐” | 日历日期检查移到接口层，`createOrder`/`orderProblems` 不加新校验；对推荐的理解写在 D-3 | 第二节第 2、3、8a 步；6.1；D-3 |
+| 新建接口不查字段类型（要紧） | 接口层先查类型再跑现有规则；数据库加 `<> 'Infinity'` 兜底；AC-119 补集成测试 | 第二节第 4、8a 步；6.1；6.3；第五节 `pots`；8.1 AC-119；D-14 |
+| 测试时钟让同一会话中途过期 | 改“今天”后重新登录，用例经公用函数 `setNow`，只有 AC-113 不重新登录 | 7.3；7.6；D-15 |
+| `Secure` 只在 localhost 验证过 | 写明测试环境为 HTTPS（平台文档依据），加待验证假设与后备 | 6.1；7.6；H-6 |
+| 其他接口与页面的查询参数规则未写明 | 全部接口统一拒绝未识别参数，列出各接口的参数表；页面参数单列，`next` 写明忽略的理由 | 6.1；6.4；第四节；D-9；8.1 |
+| 新建时主键冲突没有转成原因 | 与续寄相同：`23505`/`orders_pkey` → 400“寄养单 {单号} 已存在”；补并发集成测试 | 6.3；8.1 |
+| RS-1 待处置单出园日；决定 DC-0002 | 加“出园日不能早于转待处置日”，出园与预览都拒收；补测试 | 3.4；12.1 RS-1；8.1 |
+| RS-2 金额小数位；决定 DC-0003 | 按原计划，不改 | 12.1 RS-2 |
