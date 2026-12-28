@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>原型导览 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page" id="app"></div>
+<script src="app.js"></script>
+<script>
+// 原型导览：不是产品页面，帮产品负责人按验收条件找到对应的画面
+const S = [
+  ['登录、登录失败、未登录被拦下', 'AC16', 'index.html', null, null, '输入其他密码看失败提示；直接打开列表页会被要求先登录：<a href="list.html">不带登录打开列表</a>'],
+  ['寄养单列表，按状态筛选（数据很多、分页）', 'AC6、AC7', 'list.html', 'front', null, ''],
+  ['筛选“代管”', 'AC7', 'list.html', 'front', null, '', { status: '代管' }],
+  ['筛选“待处置”', 'AC7', 'list.html', 'sup', null, '', { status: '待处置' }],
+  ['筛选结果为空', '—', 'list.html', 'front', null, '按单号查找不到时的样子', { status: '代管', q: 'JY99' }],
+  ['新建寄养单（含校验失败）', 'AC15', 'new.html', 'front', null, '试试不填盆栽、约定取回日早于进园日、单号填 JY26QS0101（重复）'],
+  ['在养', 'AC6', 'detail.html', 'front', null, '', { id: 'JY26QS0101' }],
+  ['约定取回日 12 月 10 日的单子：12 月 9 日在养', 'AC6', 'detail.html', 'front', '2026-12-09', '', { id: 'JY26QS0103' }],
+  ['同一张单：12 月 10 日待取', 'AC6', 'detail.html', 'front', '2026-12-10', '', { id: 'JY26QS0103' }],
+  ['同一张单：12 月 17 日仍是待取', 'AC6', 'detail.html', 'front', '2026-12-17', '', { id: 'JY26QS0103' }],
+  ['同一张单：12 月 18 日代管', 'AC6', 'detail.html', 'front', '2026-12-18', '', { id: 'JY26QS0103' }],
+  ['记录取回通知', 'AC9', 'detail.html', 'front', null, '点“记录通知”', { id: 'JY26QS0102' }],
+  ['转待处置被拒：天数不够（2027 年 1 月 10 日，第 24 个代管养护日）', 'AC11', 'detail.html', 'sup', '2027-01-10', '点“转为待处置”看系统拒绝和差什么', { id: 'JY26QS0103' }],
+  ['转待处置被拒：1 月 16 日（第 30 个代管养护日）', 'AC10', 'detail.html', 'sup', '2027-01-16', '', { id: 'JY26QS0103' }],
+  ['转待处置成功：1 月 17 日（第 31 个代管养护日）', 'AC10', 'detail.html', 'sup', '2027-01-17', '点“转为待处置”并确认', { id: 'JY26QS0103' }],
+  ['前台看同一张满足条件的单子：不能转', 'AC13', 'detail.html', 'front', '2027-01-17', '', { id: 'JY26QS0103' }],
+  ['转待处置被拒：通知相隔还差 1 天', 'AC12', 'detail.html', 'sup', null, '', { id: 'JY26QS0105' }],
+  ['转待处置被拒：只有 1 次有效通知', 'AC12', 'detail.html', 'sup', null, '', { id: 'JY26BH0106' }],
+  ['转待处置被拒：天数、通知都不够', 'AC11、AC12', 'detail.html', 'sup', null, '', { id: 'JY26BH0104' }],
+  ['待处置的单子；出园时代管、待处置的养护日都加价', 'AC8', 'detail.html', 'front', null, '点“登记出园”看结算预览', { id: 'JY26QS0107' }],
+  ['出园结算：养护日数（3 天）', 'AC1', 'detail.html', 'front', null, '', { id: 'JY26QS0115' }],
+  ['出园结算：大盆倍率', 'AC2', 'detail.html', 'front', null, '', { id: 'JY26QS0112' }],
+  ['出园结算：3 天保底', 'AC3', 'detail.html', 'front', null, '进园当天就出园的情况：在任意未出园的单子上把出园日选成进园日', { id: 'JY26QS0109' }],
+  ['出园结算：逐盆不取整、合计到角', 'AC4', 'detail.html', 'front', null, '', { id: 'JY26QS0113' }],
+  ['出园结算：代管加价与明细', 'AC5', 'detail.html', 'front', null, '', { id: 'JY26QS0108' }],
+  ['续寄：原单已结束，显示续寄单号', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26QS0110' }],
+  ['续寄：12 月 21 日续寄单在养', 'AC14', 'detail.html', 'front', '2026-12-21', '', { id: 'JY26QS0110-X1' }],
+  ['续寄链合并结算（152.0 元）', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26QS0110-X1' }],
+  ['续寄单还在养，原单有过代管', 'AC14', 'detail.html', 'front', null, '', { id: 'JY26BH0111-X1' }],
+  ['办理续寄', 'AC14', 'detail.html', 'front', null, '点“续寄”，填新的约定取回日', { id: 'JY26QS0121' }],
+];
+const link = ([, , page, as, today, , extra]) => {
+  const p = new URLSearchParams();
+  if (as) p.set('as', as);
+  if (today) p.set('today', today);
+  Object.entries(extra || {}).forEach(([k, v]) => p.set(k, v));
+  const s = p.toString();
+  return page + (s ? '?' + s : '');
+};
+document.getElementById('app').innerHTML = `
+  <div class="page-head"><div><h1>原型导览</h1><div class="muted">按验收条件列出对应的画面（正式系统没有这一页）。
+    在原型里做的操作（记通知、出园、续寄、转待处置、新建）会带在网址里，从“返回列表”等链接继续点不会丢；重新从这里进入就回到初始数据。</div></div>
+    <a class="btn" href="index.html">去登录页</a></div>
+  <div class="card"><h2>场景</h2><table><thead><tr><th>场景</th><th>验收条件</th><th>账号</th><th>今天</th><th>怎么看</th></tr></thead><tbody>
+  ${S.map((r) => `<tr><td><a href="${link(r)}">${r[0]}</a></td><td>${r[1]}</td><td>${r[3] ? ROLE_NAME[r[3]] : '—'}</td><td>${fd(r[4] || DEFAULT_TODAY)}</td><td class="small">${r[5]}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="card"><h2>待定规则（原型里出现、意图没有，等产品负责人决定）</h2>
+    <table><thead><tr><th>编号</th><th>原型里的推荐做法</th></tr></thead><tbody>
+    ${Object.entries(RULES).map(([k, v]) => `<tr><td><span class="tbd">待定 ${k}</span></td><td>${v}</td></tr>`).join('')}
+    </tbody></table></div>`;
+</script>
+</body>
+</html>
