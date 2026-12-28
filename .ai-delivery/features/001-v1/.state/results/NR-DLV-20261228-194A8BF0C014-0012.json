@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划 plan.md：新增 Node.js 服务 web（页面加 JSON 接口，node:http）与 PostgreSQL 容器依赖 db；计费、状态、转待处置、续寄写成纯函数并按验收数字做单元测试；接口契约与数据模型写到字段级；可测性约定含只在测试环境开放的按请求测试时钟与两个核验账号；同时写出 docs/dependencies.json、docs/deployment.json、探测脚本 scripts/probe-db.sh 和开发者命令 runtime/deployment.json。风险中列出 2 条规格问题（出园日可早于转待处置日、日单价多于 2 位小数时金额超过 3 位小数）供批准时决定。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json",
+    "scripts/probe-db.sh"
+  ],
+  "narrowings": [
+    "FR-030、SP-002（日期“为年月日”）：除现有的 YYYY-MM-DD 格式校验外，日历上不存在的日期（如 2026-02-30）也拒收，消息沿用“{字段} 不是 YYYY-MM-DD 格式”，现有 createOrder 同样适用；因为养护日和状态的天数计算对不存在的日期没有定义（plan.md D-3）。"
+  ]
+}
