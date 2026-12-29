@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寄养单详情 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page" id="app"></main>
+<script src="app.js"></script>
+<script>
+shell('list');
+(function () {
+  const app = document.getElementById('app');
+  const askId = Q.get('id') || '';
+  const o = BY_ID.get(askId);
+  const back = Q.get('back') || '';
+  const backHref = `list.html?${(() => { const p = new URLSearchParams(url('list.html').split('?')[1]); new URLSearchParams(back).forEach((v, k) => p.set(k, v)); return p.toString(); })()}`;
+  const backLink = `<div class="small"><a href="${backHref}">← 返回列表</a>${back ? ` ${tbd('R6')}` : ''}</div>`;
+  if (!o) {
+    app.innerHTML = `${backLink}<div class="card mt12"><div class="empty"><div class="icon">🔍</div>没有单号为 ${esc(askId)} 的寄养单</div></div>`;
+    return;
+  }
+  const kv = (k, v) => `<div><span class="k">${k}</span>${v}</div>`;
+  const link = (id) => `<a class="mono" href="${url('detail.html', { id, back: back || null })}">${id}</a>`;
+
+  // 客户信息记录（待定 R7）：新的在前
+  const logs = o.log.slice().reverse();
+  const logHtml = logs.length ? `<h3>修改记录 ${tbd('R7')}</h3><ul class="timeline">${logs.map((l) => `<li><span>${l.kind === '登记' ? '新建时登记客户信息' : l.kind === '续寄' ? '续寄时沿用原单客户信息' : `${l.kind}客户信息`}</span><span class="who muted">${esc(l.by)} · ${fd(l.on)}</span></li>`).join('')}</ul>` : '';
+  const custBody = o.phone
+    ? `<div class="cust-box"><div><span class="k">客户姓名</span><div class="v">${esc(o.name)}</div></div><div><span class="k">客户电话</span><div class="v">${showPhone(o.phone)} ${tbd('R3')}</div></div></div>`
+    : `<div class="cust-empty"><div><b>这张单还没有客户信息</b>，按电话查不到；导出时客户姓名、客户电话两列为空。${tbd('R9')}</div><button class="btn warn" type="button" id="edit2">补填客户信息</button></div>`;
+
+  app.innerHTML = `
+    ${backLink}
+    ${Q.get('saved') ? '<div class="alert ok mt12" role="status">客户信息已保存。按这个电话可以在列表查到这张单。</div>' : ''}
+    ${askId !== o.id ? `<div class="alert info mt12">单号 ${esc(askId)} 已停用（转苗圃时换号），现在的单号是 <b class="mono">${o.id}</b>。</div>` : ''}
+    <div class="page-head mt8"><div class="title-row"><h1 class="mono">${o.id}</h1>${badge(o.status)}${o.moved ? '<span class="tag moved">转入</span>' : ''}</div>
+      <div class="head-actions"><button class="btn" type="button" disabled title="原型从略">转苗圃</button><button class="btn" type="button" disabled title="原型从略">续寄</button><button class="btn" type="button" disabled title="原型从略">登记出园</button></div></div>
+    ${o.status === 'voided' ? `<div class="void-banner"><b>已作废</b><div class="small">${esc(o.note)}</div><div class="small">客户信息照常可以补填、修改。</div></div>` : ''}
+    <div class="layout${o.renewedFrom || o.renewedTo || o.moved ? '' : ' single'}">
+      <div>
+        <div class="card changed-card">
+          <div class="card-head"><h2><span class="changed">客户信息</span></h2>${o.phone ? '<button class="btn small" type="button" id="edit">修改</button>' : ''}</div>
+          <div class="mt12">${custBody}</div>
+          ${logHtml}
+        </div>
+        <div class="card">
+          <h2>基本信息</h2>
+          <div class="kv">
+            ${kv('单号', `<span class="mono">${o.id}</span>`)}${kv('苗圃', o.nursery + (o.moved ? ` <span class="small muted">原苗圃 ${o.moved.from}</span>` : ''))}
+            ${kv('进园日', fd(o.checkIn))}${kv('约定取回日', fd(o.pickup))}
+            ${kv('盆数', `${o.pots} 盆`)}${kv('状态说明', esc(o.note))}
+            ${o.oldId ? kv('原单号', `<span class="mono">${o.oldId}</span>`) : ''}
+            ${o.renewedFrom ? kv('续自', link(o.renewedFrom)) : ''}${o.renewedTo ? kv('续寄到', link(o.renewedTo)) : ''}
+          </div>
+        </div>
+        <div class="card"><p class="muted small" style="margin:0">参展暂停、盆栽、结算、取回通知等其余各节与现在相同，本原型从略。</p></div>
+      </div>
+      <div>
+        ${o.renewedFrom || o.renewedTo ? `<div class="card"><h2>续寄链</h2>
+          <div class="chain">${[o.renewedFrom ? BY_ID.get(o.renewedFrom) : o, o.renewedFrom ? o : BY_ID.get(o.renewedTo)].filter(Boolean).map((x, i) => `${i ? '<span class="muted">→</span>' : ''}<a class="node${x.id === o.id ? ' cur' : ''}" href="${url('detail.html', { id: x.id, back: back || null })}">${x.id}<div class="small muted">${STATUS_LABEL[x.status]}</div></a>`).join('')}</div>
+          <p class="small muted">续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。</p></div>` : ''}
+        ${o.moved ? `<div class="card"><h2>转苗圃记录</h2><ul class="timeline"><li><span>${o.moved.from} → ${o.moved.to}，单号 ${o.oldId} → ${o.id}</span><span class="who muted">${o.moved.by} · ${fd(o.moved.on)}</span></li></ul>
+          <p class="small muted">转苗圃不改变客户姓名和电话。</p></div>` : ''}
+      </div>
+    </div>`;
+
+  function openEdit() {
+    const first = !o.phone;
+    const d = openDialog(first ? '补填客户信息' : '修改客户信息', `<h2>${first ? '补填' : '修改'}客户信息 · <span class="mono">${o.id}</span></h2>
+      <form id="ef" novalidate>
+        <div id="ef-alert"></div>
+        <div class="field"><label for="en">客户姓名<span class="req">*</span></label><input type="text" id="en" value="${esc(o.name)}" autocomplete="off"><div class="err" id="en-err"></div><div class="hint">1～50 个字</div></div>
+        <div class="field"><label for="ep">客户电话<span class="req">*</span></label><input type="text" id="ep" inputmode="tel" value="${esc(o.phone)}" autocomplete="off"><div class="err" id="ep-err"></div><div class="hint">1 开头的 11 位手机号；中间的空格、短横线会自动去掉 ${tbd('R4')}</div></div>
+        <p class="small muted">保存后记录办理人（${ME.name}）和日期（${fd(TODAY)}）；只改这一张单，不连带修改续寄链上的其他单。</p>
+        <div class="actions"><button class="btn" type="button" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
+      </form>`);
+    d.querySelector('#ef').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = d.querySelector('#en').value; const p = d.querySelector('#ep').value;
+      const en = checkName(n); const ep = checkPhone(p);
+      d.querySelector('#en-err').textContent = en; d.querySelector('#ep-err').textContent = ep;
+      d.querySelector('#en').classList.toggle('invalid', !!en); d.querySelector('#ep').classList.toggle('invalid', !!ep);
+      d.querySelector('#ef-alert').innerHTML = (en || ep) ? `<div class="alert err" role="alert">没有保存：${[en, ep].filter(Boolean).map(esc).join('；')}</div>` : '';
+      if (en || ep) return;
+      const nn = n.trim(); const pp = normPhone(p);
+      if (nn === o.name && pp === o.phone) { d.querySelector('#ef-alert').innerHTML = `<div class="alert warn" role="alert">客户信息没有改动，没有保存。${tbd('R8')}</div>`; return; }
+      const prev = SIM.ci[o.id] || { log: [] };
+      SIM.ci[o.id] = { n: nn, p: pp, log: prev.log.concat([{ kind: first ? '补填' : '修改', by: ME.name, on: TODAY }]) };
+      location.href = url('detail.html', { id: o.id, back: back || null, saved: '1' });
+    });
+  }
+  const b1 = document.getElementById('edit'); if (b1) b1.addEventListener('click', openEdit);
+  const b2 = document.getElementById('edit2'); if (b2) b2.addEventListener('click', openEdit);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page narrow" id="app"></main>
+<script src="app.js"></script>
+<script>
+shell('new');
+(function () {
+  const app = document.getElementById('app');
+  const demo = Q.get('demo'); // 演示填好的错误输入
+  const initPhone = demo === 'bad' ? '1381234567' : '';
+  app.innerHTML = `
+    <div class="small"><a href="${url('list.html')}">← 寄养单列表</a></div>
+    <div class="page-head mt8"><h1>新建寄养单</h1></div>
+    <form class="card" id="f" novalidate>
+      <div id="top-err"></div>
+      <div class="field"><span class="label">单号（自动生成）</span><div class="idbox" role="group" aria-label="单号（自动生成）"><span class="prefix" id="pfx">JY27QS<span class="ph">····</span></span><span class="small muted">保存后自动生成，不能手改</span></div></div>
+      <h3 class="changed" style="display:inline-block">客户</h3>
+      <div class="grid2">
+        <div class="field"><label for="cn">客户姓名<span class="req">*</span></label><input type="text" id="cn" autocomplete="off"><div class="err" id="cn-err"></div><div class="hint">1～50 个字</div></div>
+        <div class="field"><label for="cp">客户电话<span class="req">*</span></label><input type="text" id="cp" inputmode="tel" value="${esc(initPhone)}" autocomplete="off" placeholder="11 位手机号"><div class="err" id="cp-err"></div><div class="hint">1 开头的 11 位手机号，可用于按电话查单 ${tbd('R4')}</div></div>
+      </div>
+      <h3>寄养</h3>
+      <div class="grid2">
+        <div class="field"><label for="n">苗圃</label><select id="n" style="width:100%">${nurseries().map((x) => `<option${x === 'QS' ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+        <div class="field"><label for="od">下单日期</label><input type="date" id="od" value="${TODAY}"></div>
+        <div class="field"><label for="ci">进园日</label><input type="date" id="ci" value="${TODAY}"></div>
+        <div class="field"><label for="pk">约定取回日</label><input type="date" id="pk" value="${ds(dn(TODAY) + 20)}"><div class="hint">从这天起为“待取”，之后第 8 个养护日起为“代管”</div></div>
+      </div>
+      <h3>盆栽</h3>
+      <div class="table-wrap"><table class="pots" aria-label="盆栽"><thead><tr><th>盆</th><th>盆径（厘米）</th><th>日单价（元）</th></tr></thead>
+        <tbody><tr><td class="no">第 1 盆</td><td class="c-dia" data-label="盆径（厘米）"><input type="number" class="w120" value="30" aria-label="第 1 盆盆径（厘米）"></td><td class="c-price" data-label="日单价（元）"><input type="number" class="w120" value="3.00" aria-label="第 1 盆日单价（元）"></td></tr></tbody></table></div>
+      <p class="small muted">苗圃、日期、盆栽的填写与提示和现在相同（加减盆、大盆提示等从略）。</p>
+      <div class="form-actions"><a class="btn" href="${url('list.html')}">取消</a><button class="btn primary" type="submit">保存</button></div>
+    </form>`;
+
+  const sel = document.getElementById('n'); const od = document.getElementById('od');
+  const upd = () => { document.getElementById('pfx').innerHTML = `JY${od.value.slice(2, 4)}${sel.value}<span class="ph">····</span>`; };
+  sel.addEventListener('change', upd); od.addEventListener('change', upd);
+
+  function validate() {
+    const cn = document.getElementById('cn'); const cp = document.getElementById('cp');
+    const en = checkName(cn.value); const ep = checkPhone(cp.value);
+    document.getElementById('cn-err').textContent = en; document.getElementById('cp-err').textContent = ep;
+    cn.classList.toggle('invalid', !!en); cp.classList.toggle('invalid', !!ep);
+    const errs = [en && `客户姓名：${en}`, ep && `客户电话：${ep}`].filter(Boolean);
+    const ci = document.getElementById('ci').value; const pk = document.getElementById('pk').value;
+    if (ci && pk && pk < ci) errs.push('约定取回日：不能早于进园日');
+    document.getElementById('top-err').innerHTML = errs.length ? `<div class="alert err" role="alert">没有保存，请改正以下内容：<ul>${errs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+    return errs.length === 0;
+  }
+  if (demo === 'bad') validate();
+
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate()) { window.scrollTo(0, 0); return; }
+    const pfx = `JY${od.value.slice(2, 4)}${sel.value}`;
+    let max = 0;
+    for (const o of ORDERS) for (const x of [o.id, o.oldId]) if (x && x.startsWith(pfx)) max = Math.max(max, Number(x.slice(-4)));
+    const id = `${pfx}${String(max + 1).padStart(4, '0')}`;
+    const ci = document.getElementById('ci').value; const pk = document.getElementById('pk').value;
+    const st = pk <= TODAY ? 'awaiting_pickup' : 'boarding';
+    SIM.created.push({
+      id, nursery: sel.value, checkIn: ci, pickup: pk, pots: 1, status: st,
+      note: ci > TODAY ? `${fmd(ci)}进园` : st === 'boarding' ? `离约定取回日还有 ${dn(pk) - dn(TODAY)} 天` : '待取第 1 天',
+      name: document.getElementById('cn').value.trim(), phone: normPhone(document.getElementById('cp').value),
+      oldId: '', moved: null, renewedFrom: '', renewedTo: '', log: [{ kind: '登记', by: ME.name, on: TODAY }],
+    });
+    location.href = url('list.html', { created: id });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型导览 · 寄养单客户信息、按电话查与导出</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="guide" id="app"></div>
+<script src="app.js"></script>
+<script>
+(function () {
+  const L = (page, extra, text, as) => {
+    const p = new URLSearchParams({ as: as || 'front', ...(extra || {}) });
+    return `<a href="${page}?${p.toString()}">${text}</a>`;
+  };
+  const S = (page, extra, text) => L(page, extra, text, 'sup');
+  const scenes = [
+    ['AC1', '输入完整手机号，列出该电话名下全部单子（含多张单）', `${L('list.html', { phone: '13812345678' }, '查 13812345678（张丽华，3 张，含续寄原单与续寄单）')}`],
+    ['AC2', '只输后四位，列出末四位相同的全部单子（多位客户、多张单）', `${L('list.html', { phone: '5678' }, '查后四位 5678（3 位客户、5 张单）')}`],
+    ['AC3', '按电话查不到时没有行，显示“共 0 张”', `${L('list.html', { phone: '13900000000' }, '查 13900000000')} · ${L('list.html', { phone: '138123' }, '输入 6 位数字：提示应输入完整手机号或后四位')}`],
+    ['AC4', '每页 20 / 50 / 100，默认 20；“共 N 张”与页数一致', `${L('list.html', {}, '演示数据 32 张：每页 20 张共 2 页')} · ${L('list.html', { big: '1', size: '50' }, '5000 张、每页 50 张（100 页）')}`],
+    ['AC5', '翻页时电话、状态、苗圃、单号条件与每页条数、排序都不变', `${L('list.html', { big: '1', status: 'closed', nursery: 'QS', size: '50', sort: 'asc' }, '5000 张中“已结束 · QS · 每页 50 · 从旧到新”，点下一页或某一页')}`],
+    ['AC6', '默认进园日从新到旧；可切换从旧到新，跨页顺序随之改变', `${L('list.html', {}, '默认顺序')}（1月15日进园的提前登记单排第一；补登的 JY26QS0141 按进园日排在 10月）· ${L('list.html', { sort: 'asc' }, '从旧到新')}`],
+    ['AC7', '导出文件 Excel 能打开，列依次为单号、客户姓名、客户电话、苗圃、进园日、约定取回日、盆数', `${S('list.html', {}, '以主管进入列表，点“导出 Excel”')} → 完成后点“下载”看文件内容`],
+    ['AC8', '跨多页时导出的是全部查询结果，行数等于“共 N 张”', `${S('list.html', { big: '1', status: 'closed' }, '5000 张中的“已结束”，导出')}`],
+    ['AC9', '导出文件电话脱敏（138****5678），页面上照常显示完整号码', `${S('export.html', { phone: '5678' }, '后四位 5678 的导出文件')} · ${L('list.html', { phone: '5678' }, '同样条件的列表')}`],
+    ['AC10', '5000 张导出能完成，进行中列表仍能滚动、翻页、点击', `${S('list.html', { big: '1' }, '5000 张，点“导出 Excel”后马上翻页、换状态')}`],
+    ['AC11', '新建时姓名、电话必填、电话 11 位手机号，不合要求不保存并提示', `${L('new.html', { demo: 'bad' }, '姓名空、电话 10 位的提示')} · ${L('new.html', {}, '填对后保存，回到列表并高亮新单')}`],
+    ['AC12', '续寄单沿用原单客户信息，按电话原单与续寄单都列出', `${L('detail.html', { id: 'JY27QS0002' }, '续寄单 JY27QS0002')} · ${L('detail.html', { id: 'JY26QS0118' }, '原单 JY26QS0118')} · ${L('list.html', { phone: '13812345678' }, '按电话查')}`],
+    ['AC13', '转苗圃后客户信息不变，按电话查到显示新单号', `${L('detail.html', { id: 'JY26HQ0044' }, '转过苗圃的 JY26HQ0044（原单号 JY26QS0109）')} · ${L('list.html', { phone: '1111' }, '按后四位 1111 查')}`],
+    ['AC14', '没有客户信息的单子补填后显示内容、修改人与日期，能按电话查到；不合规则不保存', `${L('detail.html', { id: 'JY26HQ0038' }, '待取的 JY26HQ0038（未登记）')} · ${L('detail.html', { id: 'JY26HQ0019' }, '已作废的 JY26HQ0019（未登记，同样可补填）')} · ${L('detail.html', { id: 'JY26QS0121' }, '补填后又修改过的 JY26QS0121')}`],
+    ['AC15', '没有电话的单子按电话查不到；导出时姓名、电话两列空', `${S('export.html', { nursery: 'QS', status: 'awaiting_pickup' }, 'QS 待取的导出文件（JY26QS0101 两列为空）')}`],
+    ['AC16', '主管能看到并使用导出；前台没有导出操作，直接请求被拒绝', `${S('list.html', {}, '主管的列表')} · ${L('list.html', {}, '前台的列表')} · ${L('export.html', {}, '前台直接打开导出地址')}`],
+    ['AC17', '电话与状态、苗圃、单号同时生效；状态标签张数按电话、苗圃、单号条件统计', `${L('list.html', { phone: '5678', status: 'custody' }, '后四位 5678 + 代管')} · ${L('list.html', { phone: '13812345678', nursery: 'HQ' }, '13812345678 + HQ')}`],
+  ];
+  document.getElementById('app').innerHTML = `
+    <h1>原型导览 · 寄养单客户信息、按电话查与导出</h1>
+    <p class="muted">盆栽寄养系统第 004 次交付的界面原型（第 1 轮）。本次改动寄养单列表、新建寄养单、寄养单详情三个页面，另加一页示意导出文件的内容；本次没有改动的地方从略。</p>
+    <div class="card">
+      <h2>怎么看</h2>
+      <ul>
+        <li>数据写死在页面里，不连系统；“今天”固定为 ${fd(TODAY)}。页面顶部的深色条可以切换账号（林晓·前台 / 周敏·主管）和数据量（演示数据 32 张 / 5000 张）。</li>
+        <li>新建保存、补填或修改客户信息可以在原型里点保存，结果只放在网址里，点顶部“撤回原型里保存过的内容”即还原。</li>
+        <li>浅黄底色是本次新增或改动的地方。紫色虚线框“待定 R…”是原型里出现、意图里没有的规则，等你决定；鼠标停在上面能看到内容，完整清单在本页最下面。</li>
+      </ul>
+      <p>直接进入：${L('list.html', {}, '以前台进入寄养单列表')} · ${S('list.html', {}, '以主管进入')} · ${S('list.html', { big: '1' }, '以主管进入（5000 张）')} · ${L('new.html', {}, '新建寄养单')}</p>
+    </div>
+    <div class="card">
+      <h2>按验收标准看</h2>
+      <div class="table-wrap"><table><thead><tr><th>编号</th><th>要看的结果</th><th>在原型里哪里看</th></tr></thead><tbody>
+        ${scenes.map(([k, t, l]) => `<tr><td class="nowrap"><b>${k}</b></td><td>${t}</td><td>${l}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>待定规则（第 1 轮）</h2>
+      <div class="table-wrap"><table><thead><tr><th>编号</th><th>原型里的做法（推荐）</th><th>状态</th></tr></thead><tbody>
+        ${Object.entries(RULES).map(([k, v]) => `<tr><td class="nowrap"><b>${k}</b></td><td>${esc(v)}</td><td class="nowrap"><span class="tbd" style="margin:0">待定</span></td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+})();
+</script>
+</body>
+</html>
