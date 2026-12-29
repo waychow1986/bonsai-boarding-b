@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型导览 · 月度对账与一起结账</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="guide" id="app"></div>
+<script src="app.js"></script>
+<script>
+(function () {
+  const L = (page, extra, text, as) => {
+    const p = new URLSearchParams({ as: as || 'fin', ...(extra || {}) });
+    return `<a href="${page}?${p.toString()}">${text}</a>`;
+  };
+  const D = { nursery: 'QS', month: '2026-12' };
+  const TJQ = '2027-01-08:JY26QS0426,JY27QS0004,JY27QS0005';
+  const scenes = [
+    ['AC1', '选苗圃、月份出对账单：出园日在这个月的已结算单逐张列出；续寄链按链尾出园日、续寄单作废的原单按续寄日；其他月份、其他苗圃、没结算、作废的不在应收行里', `${L('statement.html', D, 'QS · 2026年12月')}（JY26QS0416 续寄链、JY26QS0414 续寄单作废后按续寄日结算、QS-1187 旧单号）`],
+    ['AC2', '补登上个月的出园日后，上个月对账单多出这张单、合计增加；本月对账单没有它', `${L('statement.html', { ...D, at: '0105' }, '1月5日看 12月（补登前：JY26QS0420 是断号“还没结算”，合计 ¥1445.8）')} → ${L('statement.html', D, '1月8日看 12月（1月6日补登后：多出 197.6，合计 ¥1643.4）')} · ${L('statement.html', { nursery: 'QS', month: '2027-01' }, '1月对账单里没有 JY26QS0420')}`],
+    ['AC3', '应收合计 = 各单应收之和；每张单应收 = 详情页整单合计', `${L('statement.html', D, '12月对账单底部合计行')} · ${L('detail.html', { id: 'JY26QS0412' }, 'JY26QS0412 详情（230.4）')} · ${L('detail.html', { id: 'JY26QS0416' }, 'JY26QS0416 续寄链详情（128.4）')}`],
+    ['AC4', '每张单的拆分：普通养护费、大盆多出、代管和待处置加价、保底补足、取整、暂停扣掉的天数；没有的显示 0；各项相加正好等于应收', `${L('statement.html', D, '12月对账单')}：JY26QS0412（大盆 + 加价）、JY26QS0410（保底补足）、JY26QS0401（取整 −0.04）、JY26QS0423（暂停 7 天）`],
+    ['AC5', '按单号从小到大排列', `${L('statement.html', D, '12月对账单')} · ${L('statement.html', { nursery: 'QS', month: '2027-01' }, '1月对账单（JY26QS、JY27QS 两组前缀）')}`],
+    ['AC6', '同一前缀最小号与最大号之间缺的号都标“断号”并注明现在的情况；作废的标“作废”；没有缺号时没有断号标记', `${L('statement.html', D, '12月 QS：六种情况都有')}（0403 作废、0407 还没结算、0409 并入续寄链、0411/0422 其他月份、0413 转苗圃换号、0417 号用掉没单子、0419 续寄单作废）· ${L('statement.html', { nursery: 'HQ', month: '2026-12' }, 'HQ 12月：单号连续，没有断号')}`],
+    ['AC7', '前台或主管选同一电话、同一苗圃、能登记出园的几张单，填一个出园日一起结账：确认前看到各单合计和总合计；确认后都已结束；不合条件的不能选并写原因；没有撤销', `${L('together.html', { id: 'JY27QS0005' }, '以前台从 JY27QS0005 进入一起结账', 'front')}（HQ 的单、暂停中的单不能选；按单号添加 JY27QS0007 电话不同、JY26QS0130 没有客户信息）· ${L('detail.html', { id: 'JY27QS0005' }, '详情页入口', 'sup')}`],
+    ['AC8', '一起结账的单子在对账单上带同一个编号，单独结账的没有', `${L('statement.html', D, '12月：HJ26QS001（3 张）、HJ26QS002（2 张），点编号突出同一次的单子')} · ${L('statement.html', { nursery: 'QS', month: '2027-01', tj: TJQ }, '1月：原型里刚确认的 HJ27QS001')}`],
+    ['AC9', '导出 .xlsx：单号、顺序、应收与拆分、断号及说明、一起结账编号、合计与屏幕一致', `${L('export.html', D, 'QS 12月的导出文件')} · ${L('export.html', { nursery: 'HQ', month: '2026-10' }, '空月份的导出文件')}`],
+    ['AC10', '财务能看、能导出任何苗圃任何月份；能看寄养单列表和详情，但没有办理操作', `${L('statement.html', { nursery: 'HQ', month: '2026-12' }, '财务看 HQ')} · ${L('list.html', {}, '财务看列表')} · ${L('detail.html', { id: 'JY26QS0407' }, '财务看代管中的详情（没有按钮）')} · ${L('together.html', { id: 'JY27QS0005' }, '财务直接打开一起结账')}`],
+    ['AC11', '主管只能看、导出所属苗圃的对账单；其他苗圃被拒绝；没设苗圃的主管看不到', `${L('statement.html', {}, '周敏（主管 · QS）', 'sup')} · ${L('statement.html', { nursery: 'HQ' }, '周敏打开 HQ', 'sup')} · ${L('export.html', { nursery: 'HQ', month: '2026-12' }, '周敏导出 HQ', 'sup')} · ${L('statement.html', {}, '赵磊（主管 · 未设苗圃）', 'sup0')}`],
+    ['AC12', '前台看不到对账单入口，直接打开对账单或导出地址被拒绝', `${L('list.html', {}, '前台的导航（没有“对账单”）', 'front')} · ${L('statement.html', D, '前台直接打开对账单', 'front')} · ${L('export.html', D, '前台直接打开导出地址', 'front')}`],
+    ['AC13', '没有结算单子的月份显示没有结算的寄养单，应收合计 0.0', `${L('statement.html', { nursery: 'HQ', month: '2026-10' }, 'HQ · 2026年10月')}`],
+    ['数据多', '一个月 100 多张单、断号几十个时的样子', `${L('statement.html', { nursery: 'QS', month: '2026-11' }, 'QS · 2026年11月（118 张）')}`],
+  ];
+  const ruleIds = Object.keys(RULES).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+  document.getElementById('app').innerHTML = `
+    <h1>原型导览 · 月度对账（财务和苗圃主管）与一起结账</h1>
+    <p class="muted">盆栽寄养系统第 005 次交付的界面原型（第 1 轮）。本次新增“对账单”页面与导出文件，新增“一起结账”，寄养单详情与列表按财务账号只读显示；本次没有改动的地方从略。</p>
+    <div class="card">
+      <h2>怎么看</h2>
+      <ul>
+        <li>数据写死在页面里，不连系统；“今天”固定为 ${fd(TODAY)}。页面顶部的深色条可以切换账号：王静（财务）、周敏（主管 · QS）、陈刚（主管 · HQ）、赵磊（主管 · 还没设所属苗圃）、林晓（前台），也可以切换数据时点（1月5日 / 1月8日）看补登前后的变化。</li>
+        <li>一起结账可以在原型里点“确认”，结果只放在网址里，之后打开 1 月对账单能看到；点顶部“撤回原型里确认过的一起结账”即还原。</li>
+        <li>浅黄底色是本次新增或改动的地方。紫色虚线框“待定 R…”是原型里出现、意图里没有的规则，等你决定；鼠标停在上面能看到内容，完整清单在本页最下面。</li>
+      </ul>
+      <p>直接进入：${L('statement.html', D, '以财务进入对账单（QS · 2026年12月）')} · ${L('statement.html', {}, '以主管周敏进入', 'sup')} · ${L('together.html', { id: 'JY27QS0005' }, '以前台办理一起结账', 'front')}</p>
+    </div>
+    <div class="card">
+      <h2>按验收标准看</h2>
+      <div class="table-wrap"><table><thead><tr><th>编号</th><th>要看的结果</th><th>在原型里哪里看</th></tr></thead><tbody>
+        ${scenes.map(([k, t, l]) => `<tr><td class="nowrap"><b>${k}</b></td><td>${t}</td><td>${l}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>待定规则（第 1 轮）</h2>
+      <div class="table-wrap"><table><thead><tr><th>编号</th><th>原型里的做法（推荐）</th><th>状态</th></tr></thead><tbody>
+        ${ruleIds.map((k) => `<tr><td class="nowrap"><b>${k}</b></td><td>${esc(RULES[k])}</td><td class="nowrap"><span class="tbd" style="margin:0">待定</span></td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+})();
+</script>
+</body>
+</html>

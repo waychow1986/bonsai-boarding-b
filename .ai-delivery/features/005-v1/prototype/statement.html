@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对账单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page wide" id="app"></main>
+<script src="app.js"></script>
+<script>
+(function () {
+  shell('statement');
+  const app = document.getElementById('app');
+  const acc0 = statementAccess(null);
+  if (!acc0.ok) { app.innerHTML = deniedHtml(acc0.kind, '查看'); return; }
+  const nursery = Q.get('nursery') || (ME.role === 'supervisor' ? ME.nursery : nurseries()[0]);
+  const months = monthOptions();
+  const ym = months.includes(Q.get('month')) ? Q.get('month') : prevYm(ymOf(TODAY));
+  const acc = statementAccess(nursery);
+  if (!acc.ok) { app.innerHTML = deniedHtml(acc.kind, '查看'); return; }
+
+  const S = buildStatement(nursery, ym);
+  const isCur = ym === ymOf(TODAY);
+  const zero = (m) => (m === 0 ? ' zero' : '');
+  const cells = (c) => `
+    <td class="num${zero(c.base)}">${fm(c.base)}</td><td class="num${zero(c.big)}">${fm(c.big)}</td><td class="num${zero(c.sur)}">${fm(c.sur)}</td>
+    <td class="num${zero(c.fill)}">${fm(c.fill)}</td><td class="num${zero(c.round)}">${fsign(c.round)}</td>
+    <td class="num due">${ft(c.total)}</td><td class="num${zero(c.paused)}">${c.paused ? c.paused + ' 天' : '0'}</td>`;
+  const rowHtml = (r) => {
+    const o = r.o; const hj = o.settle.hj;
+    return `<tr${hj ? ` data-hj="${hj}"` : ''}><td class="nowrap"><a class="mono" href="${url('detail.html', { id: o.id })}">${o.id}</a>${o.legacy ? ' <span class="tag old">旧单号</span>' : ''}</td>
+      <td class="nowrap">${fmd(o.settle.out)}</td>
+      <td class="nowrap">${hj ? `<button type="button" class="hj" data-hj="${hj}" title="点一下突出同一次一起结账的单子">一起结账 ${hj}</button>` : ''}</td>
+      ${cells(r.c)}<td class="note">${rowNote(o)}</td></tr>`;
+  };
+  const gapHtml = (g, hide) => `<tr class="gap${g.info.kind === 'void' ? ' void' : ''}${hide ? ` hidden" data-fold="${hide}` : ''}"><td class="id nowrap mono">${g.id}</td>
+    <td colspan="10"><span class="gtag gap">断号</span>${g.info.kind === 'void' ? '<span class="gtag void">作废</span>' : ''}${g.info.text}</td></tr>`;
+
+  let foldN = 0;
+  function itemsHtml(items) {
+    const out = []; let i = 0;
+    while (i < items.length) {
+      const it = items[i];
+      if (it.type === 'gap' && it.info.kind === 'other') {
+        let j = i; const monOf = (x) => (x.info.text.match(/在 (.+?月)结算/) || [])[1]; const mon = monOf(it);
+        while (j + 1 < items.length && items[j + 1].type === 'gap' && items[j + 1].info.kind === 'other' && monOf(items[j + 1]) === mon) j++;
+        const run = items.slice(i, j + 1);
+        if (run.length >= 3) {
+          foldN++;
+          const m = it.info.text.match(/在 (.+?月)结算/)[1];
+          out.push(`<tr class="fold"><td class="nowrap mono">${run[0].id.slice(-4)}～${run[run.length - 1].id.slice(-4)}</td>
+            <td colspan="10"><span class="gtag gap">断号</span>共 ${run.length} 个号，都在 ${m}结算 · <button type="button" class="linkish" data-unfold="${foldN}">逐个展开</button> ${tbd('R17')}</td></tr>`);
+          run.forEach((g) => out.push(gapHtml(g, foldN)));
+          i = j + 1; continue;
+        }
+      }
+      out.push(it.type === 'row' ? rowHtml(it) : gapHtml(it)); i++;
+    }
+    return out.join('');
+  }
+
+  const nurSel = ME.role === 'finance'
+    ? `<select id="f-nur" aria-label="苗圃">${nurseries().map((n) => `<option${n === nursery ? ' selected' : ''}>${n}</option>`).join('')}</select>`
+    : `<div class="fixed">${nursery} <span class="muted small">（所属苗圃）</span></div>`;
+  const monSel = `<select id="f-mon" aria-label="月份">${months.map((m) => `<option value="${m}"${m === ym ? ' selected' : ''}>${fym(m)}${m === ymOf(TODAY) ? '（本月）' : ''}</option>`).join('')}</select>`;
+
+  const head = `<div class="page-head"><div><h1>对账单</h1><div class="muted small">按苗圃、按月份列出出园日在这个月的已结算寄养单与应收合计。金额取各单保存的结算，不重算。</div></div></div>
+    <div class="card">
+      <div class="filters">
+        <div><label for="f-nur">苗圃</label>${nurSel}</div>
+        <div><label for="f-mon">月份（按出园日）</label>${monSel}</div>
+        <div class="muted small">${tbd('R1')}${tbd('R2')}</div>
+        <div class="spacer" style="flex:1"></div>
+        <div class="head-actions no-print"><a class="btn primary" href="${url('export.html', { nursery, month: ym })}">导出 Excel</a></div>
+      </div>
+      ${isCur ? `<div class="alert warn small mt12" style="margin-bottom:0">本月还没结束，之后出园的单子会继续加进来。</div>` : ''}
+      ${S.rows.length ? `<div class="tiles">
+        <div class="tile main"><div class="label">${nursery} · ${fym(ym)} 应收合计</div><div class="value">${yuan(S.tot.total)}</div><div class="sub">各单应收相加</div></div>
+        <div class="tile"><div class="label">结算的寄养单</div><div class="value">${S.rows.length} 张</div><div class="sub">${S.legacy.length ? `其中旧单号 ${S.legacy.length} 张` : '全部为正式单号'}</div></div>
+        <div class="tile"><div class="label">断号</div><div class="value">${S.gapCount ? S.gapCount + ' 个' : '无'}</div><div class="sub">${S.gapCount ? `其中作废 ${S.voidCount} 个` : '单号连续，没有断号'}</div></div>
+        <div class="tile"><div class="label">一起结账</div><div class="value">${S.hjs.length ? S.hjs.length + ' 次' : '无'}</div><div class="sub">${S.hjs.length ? `共 ${S.hjOrders} 张单` : '本月没有一起结账'}</div></div>
+      </div>` : ''}
+      <p class="small muted" style="margin:10px 0 0">按 ${fd(AT)} 的数据生成；之后补登过去的出园日，这个月的对账单会跟着变。</p>
+    </div>`;
+
+  if (!S.rows.length) {
+    app.innerHTML = head + `<div class="card"><div class="empty"><div class="icon" aria-hidden="true">📄</div>
+      <p><b>${nursery} 苗圃 ${fym(ym)}没有出园日在这个月的结算寄养单</b></p><p>应收合计 <b>¥0.0</b> ${tbd('R11')}</p></div></div>`;
+  } else {
+    const groupsHtml = S.groups.map((g) => `<tr class="grp"><td colspan="11">${g.prefix} 组 <span class="muted">· ${g.prefix}${String(g.min).padStart(4, '0')}～${String(g.max).padStart(4, '0')} · 结算 ${g.count} 张 · ${g.gaps ? `断号 ${g.gaps} 个（作废 ${g.voids} 个）` : '单号连续，没有断号'}</span>${tbd('R5')}</td></tr>${itemsHtml(g.items)}`).join('')
+      + (S.legacy.length ? `<tr class="grp"><td colspan="11">旧单号 <span class="muted">· 正式单号启用前的单子，不参与断号判断 · ${S.legacy.length} 张</span>${tbd('R9')}</td></tr>${S.legacy.map(rowHtml).join('')}` : '');
+    app.innerHTML = head + `<div class="card">
+      <div class="card-head"><h2>${nursery} 苗圃 · ${fym(ym)} · 按单号从小到大</h2></div>
+      <div class="legend mt8"><span><span class="gtag gap">断号</span>本月最小号与最大号之间、没有出现在本月对账单上的号 ${tbd('R6')}</span><span><span class="gtag void">作废</span>断的号是作废的单子</span><span><span class="hj">一起结账 HJ…</span> 同一编号的是同一次结的账，点一下突出显示 ${tbd('R7')}</span></div>
+      <div class="table-wrap"><table class="stmt">
+        <thead><tr><th>单号</th><th>出园日</th><th>一起结账</th>
+          <th class="num">普通养护费</th><th class="num">大盆多出</th><th class="num">代管和待处置加价</th><th class="num">保底补足</th><th class="num">取整</th><th class="num">应收（元）</th><th class="num">参展暂停扣掉</th><th>说明</th></tr></thead>
+        <tbody>${groupsHtml}</tbody>
+        <tfoot><tr><td colspan="3">合计（${S.rows.length} 张）${tbd('R10')}</td>
+          <td class="num">${fm(S.tot.base)}</td><td class="num">${fm(S.tot.big)}</td><td class="num">${fm(S.tot.sur)}</td><td class="num">${fm(S.tot.fill)}</td><td class="num">${fsign(S.tot.round)}</td>
+          <td class="num">${yuan(S.tot.total)}</td><td class="num">${S.tot.paused} 天</td><td></td></tr></tfoot>
+      </table></div>
+      <div class="split-help">每张单：<b>普通养护费 + 大盆多出 + 代管和待处置加价 + 保底补足 + 取整 = 应收</b>，等于这张单详情页结算明细里的整单合计。拆分各项按实际值显示，不取整；应收保留一位小数。${tbd('R3')}${tbd('R4')}</div>
+    </div>`;
+  }
+
+  const go = (extra) => { location.href = url('statement.html', { nursery, month: ym, ...extra }); };
+  const fn = document.getElementById('f-nur'); if (fn) fn.addEventListener('change', () => go({ nursery: fn.value }));
+  document.getElementById('f-mon').addEventListener('change', (e) => go({ month: e.target.value }));
+  app.querySelectorAll('[data-unfold]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.unfold; const rows = app.querySelectorAll(`tr[data-fold="${k}"]`);
+    const open = rows[0].classList.contains('hidden');
+    rows.forEach((r) => r.classList.toggle('hidden', !open)); b.textContent = open ? '收起' : '逐个展开';
+  }));
+  app.querySelectorAll('button.hj').forEach((b) => b.addEventListener('click', () => {
+    const on = !b.closest('tr').classList.contains('hjhl');
+    app.querySelectorAll('tr.hjhl').forEach((r) => r.classList.remove('hjhl'));
+    if (on) app.querySelectorAll(`tr[data-hj="${b.dataset.hj}"]`).forEach((r) => r.classList.add('hjhl'));
+  }));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page" id="app"></main>
+<script src="app.js"></script>
+<script>
+(function () {
+  shell('list');
+  const app = document.getElementById('app');
+  const all = [...ORDERS.values()].filter((o) => !o.legacy && o.checkIn >= '2026-11-15')
+    .sort((a, b) => (a.checkIn < b.checkIn ? 1 : a.checkIn > b.checkIn ? -1 : (a.id < b.id ? 1 : -1)));
+  const rows = all.slice(0, 20);
+  const isFin = ME.role === 'finance';
+  const note = (o) => {
+    const st = settledAt(o); const s = statusAt(o);
+    if (o.voided) return `${fmd(o.voided.on)}由${o.voided.by}作废`;
+    if (st) return `${fmd(st.out)}出园` + (st.hj ? ` · 一起结账 <span class="hj">${st.hj}</span>` : '');
+    if (o.renewedTo) return `续寄到 ${o.renewedTo}`;
+    return s === 'custody' ? '代管中' : s === 'awaiting_pickup' ? '待取' : '';
+  };
+  const phone = (p) => (p ? `<span class="phone-txt">${p.slice(0, 3)} ${p.slice(3, 7)} ${p.slice(7)}</span>` : '<span class="none">未登记</span>');
+  app.innerHTML = `<div class="page-head"><div class="title-row"><h1>寄养单</h1>${isFin ? `<span class="muted small changed">财务账号只能查看 ${tbd('R14')}</span>` : ''}</div>
+      <div class="head-actions">${ME.role === 'supervisor' ? '<button class="btn" disabled title="本次没有改动，原型从略">导出 Excel</button>' : ''}${isFin ? '' : '<button class="btn primary" disabled title="本次没有改动，原型从略">＋ 新建寄养单</button>'}</div></div>
+    <div class="card">
+      <p class="small muted" style="margin-top:0">列表本次没有改动（状态标签、按电话 / 单号 / 苗圃查找、排序与分页从略）；下面只示意财务能看到的内容，以及一起结账后的单子在“说明”里带上一起结账编号。</p>
+      <div class="table-wrap"><table class="orders"><thead><tr><th>单号</th><th>客户姓名</th><th>客户电话</th><th>苗圃</th><th>进园日</th><th>约定取回日</th><th>状态</th><th>说明</th><th></th></tr></thead><tbody>
+      ${rows.map((o) => `<tr${o.voided ? ' class="voided"' : ''}><td class="mono">${o.id}</td><td>${o.name ? esc(o.name) : '<span class="none">未登记</span>'}</td><td>${phone(o.phone)}</td><td>${o.nursery}</td><td>${fmd(o.checkIn)}</td><td>${fmd(o.pickup)}</td><td>${badge(statusAt(o))}</td><td class="small">${note(o)}</td><td><a href="${url('detail.html', { id: o.id })}">查看</a></td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="small muted">共 ${all.length} 张（原型只列出最近进园的 20 张）</p>
+    </div>`;
+})();
+</script>
+</body>
+</html>
