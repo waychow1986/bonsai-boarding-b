@@ -1,0 +1,57 @@
+{
+ "tag": "R2-LF007-voided-renewal-JY27QA80002-today-0310",
+ "id": "JY27QA80002",
+ "today": "2027-03-10",
+ "who": "frontdesk",
+ "viewport": 1440,
+ "scrollWidth": 1440,
+ "api": {
+  "status": "voided",
+  "statusLabel": "已作废",
+  "dates": {
+   "awaitingFrom": "2027-03-10",
+   "custodyFrom": "2027-03-16",
+   "custodyFromPlain": "2027-03-16",
+   "earliestTransferDate": "2027-04-15",
+   "earliestTransferDatePlain": "2027-04-15"
+  },
+  "custodyDay": null,
+  "checkOut": null,
+  "renewal": null,
+  "void": {
+   "date": "2027-03-05",
+   "reason": "核验：客户取消续寄",
+   "by": {
+    "name": "核验主管"
+   }
+  },
+  "transfer": null,
+  "actions": {
+   "canCheckOut": false,
+   "canNotice": false,
+   "canRenew": false,
+   "canTransfer": false,
+   "transferDisabledReason": "只有主管能转待处置",
+   "canPause": false,
+   "pauseDisabledReason": "该单已作废，不能登记参展暂停",
+   "canVoid": false,
+   "voidDisabledReason": "只有主管能作废",
+   "canMove": false,
+   "moveDisabledReason": "该单已作废，不能转苗圃",
+   "moveTargets": []
+  }
+ },
+ "page": {
+  "basicInfo": "基本信息\n单号\nJY27QA80002\n苗圃\nQA8\n下单日期\n2027年2月20日\n进园日\n2027年2月20日\n（续寄日）\n约定取回日\n2027年3月10日\n出园日\n—\n盆数\n2",
+  "settlementSection": "结算\n已作废的单子不结算。原单 JY27QA80001 已在续寄日按出园结算，请到原单查看结算明细。",
+  "settlementDetailHead": null,
+  "transferSection": null,
+  "button_登记出园并预览结算": 0,
+  "button_登记出园_header": 0
+ },
+ "checks": {
+  "has待取row": false,
+  "has代管row": false,
+  "has最早可转row": false
+ }
+}

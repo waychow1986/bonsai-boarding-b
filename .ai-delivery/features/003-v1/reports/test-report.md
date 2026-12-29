@@ -1,9 +1,9 @@
-# 测试报告：计费和代管按公司新口径调整（003-v1）· 第 1 轮独立核验
+# 测试报告：计费和代管按公司新口径调整（003-v1）· 第 2 轮独立核验
 
-- 测试环境：服务 `web`（`AIDH_SERVICE_WEB_URL`，候选提交 30c74fd），苗圃时区 Asia/Shanghai。
-- 核验范围：`verificationScope: full`，`recheck` 第 1 轮、未指定条目，全部条目都验。
-- 方式：Playwright 驱动 Chromium（桌面 1440×900，手机竖屏 390×844），以核验账号 `e2e-frontdesk`（前台）、`e2e-supervisor`（主管）登录；“今天”用测试环境开放的测试时钟（请求头 `X-Test-Now`，系统现状“只供测试的入口与开关”）指定；数据经公开接口与旧单造数入口（编码计划 7.3）在专用苗圃代码 `QA*` 下准备。临时脚本放在仓库外（`/tmp/qa`），不读应用源代码。
-- 证据目录：`evidence/`（截图 `*.png`，接口返回 `*.json`，操作步骤 `steps-*.md`）。
+- 测试环境：服务 `web`（`AIDH_SERVICE_WEB_URL`，候选提交 de54cbac7cb5，镜像 sha256:16e6f8d8…），苗圃时区 Asia/Shanghai。
+- 第 2 轮范围：`recheck` 第 2 轮，`basis: failed`，`items` 为 LF-007、LF-008，**只重验这两条**。其余 24 条（AC1～AC9、AC-101～AC-108、LF-001～LF-006、LF-009）沿用第 1 轮结论（下文保留第 1 轮记录，候选提交 30c74fd），本轮没有重做，平台沿用上一轮结论。
+- 方式：Playwright 驱动 Chromium（桌面 1440×900，手机竖屏 390×844），在登录页以 `e2e-frontdesk`（前台）、`e2e-supervisor`（主管）登录；“今天”用测试时钟（请求头 `X-Test-Now`）指定；第 2 轮新造的单子在苗圃 `QAR` 下（`evidence/R2-seed-orders.json`），并复用第 1 轮留在环境里的单子。临时脚本在仓库外（`/tmp/qa2`），不读应用源代码。
+- 第 2 轮证据：`evidence/R2-*`，复现步骤 `evidence/R2-steps-reproduce.md`。第 1 轮证据保留，复现步骤 `evidence/steps-reproduce.md`。
 
 ## 要判定的条目
 
@@ -211,19 +211,33 @@
 盆栽表上方：“大盆按 原口径（2027年3月1日前）：盆径 40 厘米及以上（含 40 厘米整），日单价按 1.5 倍计。2027年3月1日起改为 35 厘米及以上。”；3/10 为新口径 35 厘米、无后半句。原型把说明画在表格下方，规格 LF-006 明写“盆栽表上方”，按规格。
 证据：`evidence/AC8-new-page-today-2027-02-26.png`、`evidence/AC8-new-page-today-2027-03-10.png`、`evidence/AC8-new-page-today-2027-02-26-m390.png`、`evidence/PROTO-new-0226.png`。
 
-### LF-007 详情基本信息“代管”一项与转待处置口径注 — 不达标（产品缺陷，数据与状态不一致）
-考什么：基本信息“代管 {日期} 起”及注、转待处置一节口径注（原型详情页·基本信息）。
-还没出园的单子：符合（O1a 2/26“第 8 个养护日”、3/4“第 6 个养护日”；O5c“原为 2027年3月7日，因参展暂停推后 3 天”；转待处置一节“代管起始日按 {口径标签}：约定取回日后第 N 个养护日。”）。
-不符：已出园、已续寄、作废后已结算的单子，基本信息仍显示“待取 …起”“代管 {日期} 起 · 约定取回日后第 N 个养护日”，日期按“今天”的口径算，和这张单保存的结算对不上。已批准原型对不在进行中的单子不显示这几项（`PROTO-detail-settled-original-0310.png`），规格与自定事项都没写理由。看到的现象：
-- QA9LEG0001（上线前按原口径结算，结算明细里代管 2/18～2/25 加价）在 3/5 打开，基本信息写“代管 2027年2月16日 起 · 约定取回日后第 6 个养护日”；
-- JY27QA10002（2/27 出园、原口径结算）3/2 打开写“代管 2027年3月26日 起 · 约定取回日后第 6 个养护日”，与它按原口径（第 8 个养护日）结算不一致；
-- 已续寄的 JY27QA30001 也显示“代管 2027年2月26日 起”。
-证据：`evidence/AC6-O9a-detail-today-0305.png`、`evidence/AC6-O9a-detail-today-0305.json`、`evidence/AC9-O1b-0227-after-checkout.png`、`evidence/AC-103-O3a-original-before-chain-checkout.png`、`evidence/PROTO-detail-settled-original-0310.png`、`evidence/AC8-detail-O1a-today-2027-02-26.png`、`evidence/AC3-O5c-pause-detail-today-0312.png`、`evidence/AC-106-O5a-detail-today-0301.png`。
+### LF-007 详情基本信息“代管”一项与转待处置口径注 — 达标（第 2 轮重验）
+考什么：规格 LF-007——基本信息“代管 {日期} 起”，没有暂停推后时注“约定取回日后第 N 个养护日”（N 按今天的口径 6 或 8），推后时注“原为 {日期}，因参展暂停推后 n 天”；转待处置一节注“代管起始日按 {口径标签}：约定取回日后第 N 个养护日。”。第 1 轮不达标点：已结束、已作废的单子仍按今天的口径显示“待取/代管 … 起”，与已保存的结算不一致；已批准原型（`prototype/detail.js` 基本信息 `showDates = isOpen`）对不在进行中的单子不显示“待取”“代管”“最早可转待处置”。
 
-### LF-008 结算一节（还没出园） — 不达标（产品缺陷，界面）
-文字符合：还没出园的单子写“登记出园时按出园日适用的口径结算：出园日在 2027年3月1日（含）以后按新口径，之前按原口径。”（纯文字、不嵌标签，已申报 selfDecided 第 9 项）；已续寄、链尾未出园的原单写“整条续寄链在最后一张单出园时合并结算，口径按链尾的出园日判断。”。
-不符：已批准原型在还没出园单子的“结算”一节文字下画了按钮“登记出园并预览结算”（`PROTO-detail-open-0226.png`，原型 detail.js 结算卡片），实现的“结算”一节没有这个按钮（只有页面顶部的“登记出园”），规格与自定事项都没写理由。
-证据：`evidence/AC8-detail-O1a-today-2027-02-26.png`、`evidence/AC7-O4a-detail-today-0226.png`、`evidence/PROTO-detail-open-0226.png`、`evidence/AC-103-O3a-original-before-chain-checkout.png`。
+预期：
+- 已结束（普通出园、上线前已结算、已续寄、作废续寄单后按续寄日结算、待处置后出园）与已作废的单子：基本信息没有“待取”“代管”“最早可转待处置”三项。
+- 进行中的单子照常显示：JY27QAR0003（取回 3/1，无暂停）今天 2/26 为“代管 2027年3月9日 起 · 约定取回日后第 8 个养护日”、最早可转 4/8（+38）；今天 3/5 为“代管 2027年3月7日 起 · 第 6 个养护日”、最早可转 4/6（+36）；JY27QA50003（暂停 3/3～3/5）3/12 为“代管 2027年3月10日 起 · 原为 2027年3月7日，因参展暂停推后 3 天”、最早可转 4/9（原为 4/6）；待处置的 JY27QA70001 显示“待取”“代管”，不显示“最早可转待处置”，有“转待处置 2027年4月6日”（与原型相同）；待取、代管单的转待处置一节注“代管起始日按 新口径（2027年3月1日起）：约定取回日后第 6 个养护日。”。
+
+实际：
+- 不显示三项（`checks` 中三项均为 false）：QA9LEG0001（上线前结算，3/5）、JY27QA10002（2/27 出园，3/2）、JY27QA40001（3/5 出园）、JY27QA30001（已续寄、链已结算，3/5）、JY27QAR0001（已续寄、链尾还没出园，3/5，出园日“—（已续寄）”）、JY27QA80001（作废续寄单后按续寄日结算，3/10）、JY27QA80002（已作废续寄单，3/10）、JY26QA60001（待处置后出园，3/5）、JY27QAR0003（本轮 3/5 刚出园）。手机 390 下 QA9LEG0001 同样不显示，无横向滚动。
+- 进行中的单子：上面预期的日期、注与转待处置一节注逐项相同（JY27QAR0003 2/26 另有 LF-005 的新口径提前提示“代管从 2027年3月7日 起，最早 2027年4月6日 可转待处置”）；续寄单 JY27QAR0002（3/5，在养）显示“代管 2027年3月16日 起 · 第 6 个养护日”、最早可转 4/15；JY27QA50001（3/1，代管）“代管 2027年2月28日 起 · 第 6 个养护日”。
+- 结论：达标。
+
+证据：`evidence/R2-LF007-closed-legacy-QA9LEG0001-today-0305.png`/`.json`、`evidence/R2-LF007-closed-original-JY27QA10002-today-0302.png`/`.json`、`evidence/R2-LF007-closed-new-JY27QA40001-today-0305.png`/`.json`、`evidence/R2-LF007-closed-renewed-chain-settled-JY27QA30001-today-0305.png`/`.json`、`evidence/R2-LF078-renewed-tail-open-JY27QAR0001-today-0305.png`/`.json`、`evidence/R2-LF007-closed-renewal-voided-JY27QA80001-today-0310.png`/`.json`、`evidence/R2-LF007-voided-renewal-JY27QA80002-today-0310.png`/`.json`、`evidence/R2-LF007-closed-from-pending-JY26QA60001-today-0305.png`/`.json`、`evidence/R2-LF007-closed-just-checked-out-JY27QAR0003-today-0305.png`/`.json`、`evidence/R2-LF078-open-JY27QAR0003-today-0226.png`/`.json`、`evidence/R2-LF078-open-JY27QAR0003-today-0305.png`/`.json`、`evidence/R2-LF078-pause-shift-JY27QA50003-today-0312.png`/`.json`、`evidence/R2-LF078-pending-JY27QA70001-today-0410.png`/`.json`、`evidence/R2-LF078-renewal-open-JY27QAR0002-today-0305.png`/`.json`、`evidence/R2-LF078-custody-JY27QA50001-today-0301.png`/`.json`、`evidence/R2-M390-LF007-closed-legacy-QA9LEG0001-today-0305.png`、`evidence/R2-steps-reproduce.md`。
+
+### LF-008 结算一节（还没出园） — 达标（第 2 轮重验）
+考什么：规格 LF-008——还没出园的单子“结算”一节写“登记出园时按出园日适用的口径结算：出园日在 2027年3月1日（含）以后按新口径，之前按原口径。”；已续寄、链尾还没出园的原单写“整条续寄链在最后一张单出园时合并结算，口径按链尾的出园日判断。”。第 1 轮不达标点：已批准原型在还没出园单子的结算一节画了按钮“登记出园并预览结算”（`prototype/detail.js` 结算卡片），实现中没有。
+
+预期：还没出园（在养、待取、代管、待处置，含续寄单）的单子，结算一节有上面的文字和“登记出园并预览结算”按钮，点它打开登记出园对话框，可照常预览并确认；已续寄的原单只有续寄链说明、没有按钮；已结束、已作废的单子没有按钮。按钮在前台账号下同样出现（登记出园前台可办）。JY27QAR0003 今天 3/5 出园：13 个养护日（2/21～3/5），代管 3/7 起故无加价，37 厘米按新口径大盆 13×15=195.0 元，标新口径“按出园日 2027年3月5日 判断”。
+
+实际：
+- 在养（JY27QAR0003 2/26、续寄单 JY27QAR0002 3/5）、待取（JY27QAR0003 3/5）、代管（JY27QA50001 3/1、JY27QA50003 3/12）、待处置（JY27QA70001 4/10）：结算一节文字与规格一致（纯文字，已申报 selfDecided 第 9 项），下方都有“登记出园并预览结算”按钮（前台、主管都有）。
+- 已续寄、链尾没出园的 JY27QAR0001：只有“……整条续寄链在最后一张单出园时合并结算，口径按链尾的出园日判断。”，没有按钮。已结束、已作废的 9 张单都没有按钮。
+- 前台在 JY27QAR0003（今天 3/5）点结算一节的“登记出园并预览结算”：打开“登记出园 · JY27QAR0003”对话框，出园日默认 2027-03-05，预览为新口径、195.0 元、37 厘米“大盆 ×1.5”、13 个原价养护日；点“确认出园”后提示“已登记出园……（按新口径（2027年3月1日起）计算）”，详情变为已结束、结算明细 195.0 元；接口返回 `status: closed`、`checkOut.date: 2027-03-05`、`settlement.rules.version: new`、`total: 195.0`，结果已保存。
+- 手机 390：续寄单 JY27QAR0002 结算一节按钮完整可见、可点，无横向滚动。
+- 结论：达标。
+
+证据：`evidence/R2-LF078-open-JY27QAR0003-today-0226.png`/`.json`、`evidence/R2-LF078-open-JY27QAR0003-today-0305.png`/`.json`、`evidence/R2-LF078-custody-JY27QA50001-today-0301.png`/`.json`、`evidence/R2-LF078-pause-shift-JY27QA50003-today-0312.png`/`.json`、`evidence/R2-LF078-pending-JY27QA70001-today-0410.png`/`.json`、`evidence/R2-LF078-renewal-open-JY27QAR0002-today-0305.png`/`.json`、`evidence/R2-LF078-renewed-tail-open-JY27QAR0001-today-0305.png`/`.json`、`evidence/R2-LF008-JY27QAR0003-0305-settle-section-viewport.png`、`evidence/R2-LF008-JY27QAR0003-0305-dialog-from-section-button.png`、`evidence/R2-LF008-JY27QAR0003-0305-after-checkout.png`、`evidence/R2-LF008-JY27QAR0003-0305-checkout-via-section-button.json`、`evidence/R2-M390-LF078-renewal-open-JY27QAR0002-today-0305.png`、`evidence/R2-steps-reproduce.md`。
 
 ### LF-009 列表没有口径列或标记 — 达标
 列（单号、苗圃、进园日、约定取回日、盆数、状态、说明、最近通知、查看）与标签页（全部、在养、待取、代管、待处置、已结束、已作废）与原型相同，没有口径列或标记；手机 390 宽无横向滚动，表格在自身容器内滚动，与原型同样处理。
@@ -234,9 +248,11 @@
 不该让当前用户看到的信息：前台看到的页面与接口返回中没有口令、令牌等内容；前台不能作废、不能转待处置（按钮禁用、接口 403）。
 
 ## 未申报的自定事项
-无。实现中看到的结算成功提示带口径名、标注样式、新建页“约定取回日”说明按口径显示 N、计费说明加代管时点等，均在输入 `implementation.selfDecided` 中。
+无（第 2 轮新增的“登记出园并预览结算”按钮出自已批准原型，“待取/代管”只在进行中单子显示也与原型一致）。第 1 轮：无。实现中看到的结算成功提示带口径名、标注样式、新建页“约定取回日”说明按口径显示 N、计费说明加代管时点等，均在输入 `implementation.selfDecided` 中。
 
 ## 观察（不判定）
+- 第 2 轮：已结束、已作废单子的详情接口仍返回 `dates`（按今天的口径算，如 QA9LEG0001 3/5 返回 `custodyFrom: 2027-02-16`，而它的结算按原口径 2/18 起代管），页面已不显示这几项；该字段不是不该让用户看到的信息，只记观察（`evidence/R2-LF007-closed-legacy-QA9LEG0001-today-0305.json`）。
+- 第 2 轮新造的苗圃 `QAR` 单子留在测试环境（没有删除寄养单的公开接口）。
 - 列表“待取第 n 天”按日历天数计（含暂停日），代管用“第 n 个养护日（暂停日不计）”，与现状一致。
 - 测试数据留在测试环境（苗圃 `QA*`、旧单 `QA9LEG0001`）：系统没有删除寄养单的公开接口，无法经公开入口清理。
 
@@ -247,11 +263,12 @@
 ## 汇总
 | 结论 | 条目 |
 | --- | --- |
-| 达标 | AC1、AC2、AC3、AC4、AC5、AC7、AC8、AC9、AC-101、AC-102、AC-103、AC-104、AC-105、AC-106、AC-107、AC-108、LF-001～LF-006、LF-009 |
-| 不达标（产品缺陷） | LF-007（已结束单子基本信息仍按今天口径显示待取/代管日期，与结算不一致、偏离原型）、LF-008（结算一节缺原型中的“登记出园并预览结算”按钮） |
-| 无法验证（测试缺口） | AC6（上线前因续寄单作废已结算的情形造不出；普通情形已验且符合） |
+| 达标 | 第 2 轮重验：LF-007、LF-008。沿用第 1 轮：AC1、AC2、AC3、AC4、AC5、AC7、AC8、AC9、AC-101、AC-102、AC-103、AC-104、AC-105、AC-106、AC-107、AC-108、LF-001～LF-006、LF-009 |
+| 不达标 | 无 |
+| 无法验证（测试缺口，沿用第 1 轮） | AC6（上线前因续寄单作废已结算的情形造不出；普通情形已验且符合） |
 
 ## 进度
-- 已验：全部 26 条（AC1～AC9、AC-101～AC-108、LF-001～LF-009）。
+- 本轮（第 2 轮）范围：LF-007、LF-008。
+- 已验：LF-007、LF-008（均达标）。
 - 剩余：无。
 - 下一步：提交结果信封。

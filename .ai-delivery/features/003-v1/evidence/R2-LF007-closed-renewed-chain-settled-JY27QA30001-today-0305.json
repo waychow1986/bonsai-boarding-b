@@ -1,0 +1,57 @@
+{
+ "tag": "R2-LF007-closed-renewed-chain-settled-JY27QA30001-today-0305",
+ "id": "JY27QA30001",
+ "today": "2027-03-05",
+ "who": "frontdesk",
+ "viewport": 1440,
+ "scrollWidth": 1440,
+ "api": {
+  "status": "closed",
+  "statusLabel": "已结束",
+  "dates": {
+   "awaitingFrom": "2027-02-20",
+   "custodyFrom": "2027-02-26",
+   "custodyFromPlain": "2027-02-26",
+   "earliestTransferDate": "2027-03-28",
+   "earliestTransferDatePlain": "2027-03-28"
+  },
+  "custodyDay": null,
+  "checkOut": null,
+  "renewal": {
+   "to": "JY27QA30002",
+   "date": "2027-02-25",
+   "by": {
+    "name": "核验前台"
+   }
+  },
+  "void": null,
+  "transfer": null,
+  "actions": {
+   "canCheckOut": false,
+   "canNotice": false,
+   "canRenew": false,
+   "canTransfer": false,
+   "transferDisabledReason": "只有主管能转待处置",
+   "canPause": false,
+   "pauseDisabledReason": "该单已结束，不能登记参展暂停",
+   "canVoid": false,
+   "voidDisabledReason": "只有主管能作废",
+   "canMove": false,
+   "moveDisabledReason": "该单已结束，不能转苗圃",
+   "moveTargets": []
+  }
+ },
+ "page": {
+  "basicInfo": "基本信息\n单号\nJY27QA30001\n苗圃\nQA3\n下单日期\n2027年2月10日\n进园日\n2027年2月10日\n约定取回日\n2027年2月20日\n出园日\n—（已续寄）\n盆数\n2",
+  "settlementSection": "结算\n本单已于 2027年2月25日 续寄到 JY27QA30002，不单独收费；养护日截止到 2027年2月25日（含当天），已在 JY27QA30002 出园时合并结算。",
+  "settlementDetailHead": null,
+  "transferSection": null,
+  "button_登记出园并预览结算": 0,
+  "button_登记出园_header": 0
+ },
+ "checks": {
+  "has待取row": false,
+  "has代管row": false,
+  "has最早可转row": false
+ }
+}

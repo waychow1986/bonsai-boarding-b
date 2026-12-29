@@ -1,0 +1,64 @@
+{
+ "tag": "R2-LF078-open-JY27QAR0003-today-0226",
+ "id": "JY27QAR0003",
+ "today": "2027-02-26",
+ "who": "frontdesk",
+ "viewport": 1440,
+ "scrollWidth": 1440,
+ "api": {
+  "status": "boarding",
+  "statusLabel": "在养",
+  "dates": {
+   "awaitingFrom": "2027-03-01",
+   "custodyFrom": "2027-03-09",
+   "custodyFromPlain": "2027-03-09",
+   "earliestTransferDate": "2027-04-08",
+   "earliestTransferDatePlain": "2027-04-08"
+  },
+  "custodyDay": null,
+  "checkOut": null,
+  "renewal": null,
+  "void": null,
+  "transfer": null,
+  "actions": {
+   "canCheckOut": true,
+   "canNotice": true,
+   "canRenew": false,
+   "canTransfer": false,
+   "transferDisabledReason": "只有主管能转待处置",
+   "canPause": true,
+   "pauseDisabledReason": null,
+   "canVoid": false,
+   "voidDisabledReason": "只有主管能作废",
+   "canMove": true,
+   "moveDisabledReason": null,
+   "moveTargets": [
+    "QA1",
+    "QA2",
+    "QA3",
+    "QA4",
+    "QA5",
+    "QA6",
+    "QA7",
+    "QA8",
+    "QA9",
+    "QAN",
+    "QAX",
+    "QAZ"
+   ]
+  }
+ },
+ "page": {
+  "basicInfo": "基本信息\n单号\nJY27QAR0003\n苗圃\nQAR\n下单日期\n2027年2月20日\n进园日\n2027年2月20日\n约定取回日\n2027年3月1日\n待取\n2027年3月1日 起\n代管\n2027年3月9日 起\n约定取回日后第 8 个养护日\n最早可转待处置\n2027年4月8日\n出园日\n—\n盆数\n1\n2027年3月1日（含）以后出园时按新口径：代管从 2027年3月7日 起，最早 2027年4月6日 可转待处置；现在的状态与金额仍按原口径。",
+  "settlementSection": "结算\n还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。\n登记出园时按出园日适用的口径结算：出园日在 2027年3月1日（含）以后按新口径，之前按原口径。\n登记出园并预览结算",
+  "settlementDetailHead": null,
+  "transferSection": null,
+  "button_登记出园并预览结算": 1,
+  "button_登记出园_header": 1
+ },
+ "checks": {
+  "has待取row": true,
+  "has代管row": true,
+  "has最早可转row": true
+ }
+}
