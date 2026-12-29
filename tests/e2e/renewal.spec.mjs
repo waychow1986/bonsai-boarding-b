@@ -70,6 +70,8 @@ test('AC-107 续寄对话框显示原因：续寄日早于约定取回日；在�
 test('AC-110 主管账号新建、记通知、续寄、出园', async ({ page, context }) => {
   await setNow(context, page, at('2026-12-12'), 'sup');
   await page.goto('/orders/new');
+  await page.getByLabel('客户姓名').fill('核验客户');
+  await page.getByLabel('客户电话').fill('13800000000');
   await page.getByLabel('苗圃').fill(nurseryFor(P));
   await page.getByLabel('下单日期').fill('2026-12-01');
   await page.getByLabel('进园日').fill('2026-12-01');

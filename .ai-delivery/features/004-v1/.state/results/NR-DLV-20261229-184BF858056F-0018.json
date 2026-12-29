@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按已批准编码计划完成 004 全部 5 步（客户信息、按电话查、每页条数与进园日排序、主管导出 xlsx 与页面），本会话实际运行并全部通过：静态检查（约 2 秒）、构建、单元测试 142 条（不到 1 秒）、集成测试 117 条（约 47 秒，导出 5000 张生成约 0.2 秒）、本机 localhost 端到端全量 73 条（约 35 秒，其中新增 004 用例 12 条约 18 秒），并核对冒烟筛选串只命中原有用例；未运行测试环境上的全量端到端与冒烟（由平台准备测试环境时执行），也未用 Excel 实际打开导出文件（本环境没有 Excel，已用 openpyxl 读回结构）。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/004-v1/reports/implementation.md",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-001.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-002.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-003.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-004.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-005.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-006.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-007.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-008.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-009.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-010.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-011.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-012.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-013.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-014.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-015.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-016.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-017.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-018.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-019.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-020.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-021.png",
+    ".ai-delivery/features/004-v1/reports/screenshots/LF-023.png",
+    "README.md",
+    "docs/api.md",
+    "migrations/003_customer.sql",
+    "public/app.css",
+    "public/app.js",
+    "public/export-denied.html",
+    "public/new.js",
+    "public/order.js",
+    "public/orders.js",
+    "src/domain/customer.mjs",
+    "src/server/api.mjs",
+    "src/server/app.mjs",
+    "src/server/input.mjs",
+    "src/server/repo.mjs",
+    "src/server/xlsx.mjs",
+    "tests/e2e/customer.spec.mjs",
+    "tests/e2e/export.spec.mjs",
+    "tests/e2e/list-query.spec.mjs",
+    "tests/e2e/new-order.spec.mjs",
+    "tests/e2e/number.spec.mjs",
+    "tests/e2e/renewal.spec.mjs",
+    "tests/e2e/support/env.mjs",
+    "tests/e2e/transfer.spec.mjs",
+    "tests/integration/auth.test.mjs",
+    "tests/integration/customer.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/integration/export.test.mjs",
+    "tests/integration/helpers.mjs",
+    "tests/integration/list-query.test.mjs",
+    "tests/support/xlsx-read.mjs",
+    "tests/unit/customer.test.mjs",
+    "tests/unit/input.test.mjs",
+    "tests/unit/query.test.mjs",
+    "tests/unit/xlsx.test.mjs"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "按电话查到时，列表电话列突出匹配部分：完整号码整段、后四位只突出末 4 位（黄色底）",
+        "note": "public/orders.js phoneCell；规格 10.3 列为编码自定，原型已画出"
+      },
+      {
+        "title": "按电话查不到时在表格位置显示说明与“清除查询条件”链接；清除只去掉电话、状态、苗圃、单号，保留每页条数与排序",
+        "note": "public/orders.js emptyState；文字按原型 LF-007"
+      },
+      {
+        "title": "页码大于总页数时显示“这一页没有寄养单了。”并给出“回到第 1 页”链接",
+        "note": "public/orders.js；原列表只有文字"
+      },
+      {
+        "title": "导出进度百分比按已收到字节数 / Content-Length 计算，收到响应头前为 0%",
+        "note": "public/orders.js；规格 10.3 列为编码自定"
+      },
+      {
+        "title": "导出出错时在进度区位置显示“导出没有完成，可以重新导出。”与“关闭”，不给出文件，“导出 Excel”恢复可用",
+        "note": "ER-7；public/orders.js"
+      },
+      {
+        "title": "导出进度与完成区的条件标签：完整号码写“客户电话 138 1234 5678”（3-4-4 分段），后四位写“电话后四位 5678”，另列状态、苗圃、单号、排序",
+        "note": "原型完整号码为连写；页面统一按 R3 分段显示"
+      },
+      {
+        "title": "补填/修改客户信息保存成功后顶部提示“客户信息已保存。按这个电话可以在列表查到这张单。”并回到页顶",
+        "note": "LF-018；public/order.js"
+      },
+      {
+        "title": "补填/修改对话框在页面上先做与服务端相同的检查（含“没有改动”），保存仍以服务端为准",
+        "note": "public/order.js customerDialog"
+      },
+      {
+        "title": "窄屏（手机宽）列表不单独显示客户姓名、客户电话两列，改在单号下面显示“姓名 · 分段电话”，没有客户信息时写“客户未登记”",
+        "note": "偏离原型：原型未画窄屏、按宽表横向滚动；为窄屏可读，沿用现有窄屏把状态放在单号下的做法"
+      },
+      {
+        "title": "新建页“盆栽”标题与新增的“客户”“寄养”两组同级显示",
+        "note": "偏离现有页面层级、与原型一致；内容与控件不变"
+      },
+      {
+        "title": "前台直接打开导出地址看到的拒绝页带顶部导航（寄养单、新建寄养单），不显示账号与退出",
+        "note": "public/export-denied.html 为纯静态页，不含脚本"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导出文件 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page" id="app"></main>
+<script src="app.js"></script>
+<script>
+shell('list');
+(function () {
+  const app = document.getElementById('app');
+  const backQs = new URLSearchParams(); for (const k of ['status', 'nursery', 'q', 'phone', 'sort']) if (Q.get(k)) backQs.set(k, Q.get(k));
+  const backHref = url('list.html', Object.fromEntries(backQs));
+  if (AS !== 'sup') {
+    // 前台直接请求导出：被拒绝，得不到文件
+    app.innerHTML = `<div class="small"><a href="${backHref}">← 返回列表</a></div>
+      <div class="card mt12"><div class="empty"><div class="icon">🔒</div><div><b>只有主管能导出寄养单清单</b></div>
+      <div class="small mt8">前台账号的列表上没有“导出 Excel”；直接打开导出地址也会被拒绝，不生成文件。</div></div></div>`;
+    return;
+  }
+  const qy = readQuery(Q);
+  const r = runQuery(qy);
+  const rows = r.error ? [] : r.rows;
+  const SHOW = 200;
+  const cols = ['单号', '客户姓名', '客户电话', '苗圃', '进园日', '约定取回日', '盆数'];
+  const body = rows.slice(0, SHOW).map((o, i) => `<tr><td class="rn">${i + 2}</td><td>${o.id}</td><td>${esc(o.name)}</td><td>${maskPhone(o.phone)}</td><td>${o.nursery}</td><td>${o.checkIn}</td><td>${o.pickup}</td><td class="n">${o.pots}</td></tr>`).join('');
+  const sample = rows.find((o) => o.phone);
+  app.innerHTML = `
+    <div class="small"><a href="${backHref}">← 返回列表</a></div>
+    <div class="page-head mt8"><div class="title-row"><h1>导出文件（原型示意）</h1></div></div>
+    <div class="alert info small">真实系统里点“下载”会直接下载文件，用 Excel 打开。这一页示意文件打开后的内容：共 ${rows.length} 行寄养单（另有 1 行表头），与列表“共 ${rows.length} 张”一致，顺序与列表排序一致。</div>
+    <div class="cond-chips" style="margin-bottom:8px">${condChips(qy).map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
+    <div class="filebar"><span>📗</span><span class="fname">寄养单清单-${TODAY}.xlsx</span><span class="small" style="opacity:.8">工作表：寄养单 · ${rows.length} 行</span></div>
+    <div class="sheet"><table aria-label="导出文件内容"><thead><tr><th class="rn"></th>${'ABCDEFG'.split('').map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+      <tbody><tr class="hdr"><td class="rn">1</td>${cols.map((c) => `<td>${c}</td>`).join('')}</tr>${body}</tbody></table></div>
+    ${rows.length > SHOW ? `<p class="small muted">原型只显示前 ${SHOW} 行；文件中共 ${rows.length} 行寄养单，第 ${rows.length + 1} 行为最后一张。</p>` : ''}
+    <div class="card mt12 small">
+      <b>文件内容说明</b>
+      <ul>
+        <li>客户电话一律脱敏，只显示前 3 位和后 4 位${sample ? `（如 ${sample.id}：页面上显示 ${showPhone(sample.phone)}，文件中为 ${maskPhone(sample.phone)}）` : ''}。</li>
+        <li>没有客户信息的单子，客户姓名、客户电话两格为空，其他列照常。</li>
+        <li>日期写 YYYY-MM-DD；苗圃写当前苗圃代码；盆数为数字。已作废的单子在查询结果里的也照常导出。</li>
+        <li>文件格式由后续步骤定，要求 Excel 能直接打开、中文不乱码。</li>
+      </ul>
+    </div>`;
+})();
+</script>
+</body>
+</html>

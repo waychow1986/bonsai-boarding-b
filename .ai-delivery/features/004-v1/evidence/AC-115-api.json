@@ -1,0 +1,233 @@
+{
+  "不带两项": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "请填写客户姓名；请填写客户电话",
+        "problems": [
+          {
+            "field": "customerName",
+            "message": "请填写客户姓名"
+          },
+          {
+            "field": "customerPhone",
+            "message": "请填写客户电话"
+          }
+        ]
+      }
+    }
+  },
+  "空字符串": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "请填写客户姓名；请填写客户电话",
+        "problems": [
+          {
+            "field": "customerName",
+            "message": "请填写客户姓名"
+          },
+          {
+            "field": "customerPhone",
+            "message": "请填写客户电话"
+          }
+        ]
+      }
+    }
+  },
+  "空白": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "请填写客户姓名；请填写客户电话",
+        "problems": [
+          {
+            "field": "customerName",
+            "message": "请填写客户姓名"
+          },
+          {
+            "field": "customerPhone",
+            "message": "请填写客户电话"
+          }
+        ]
+      }
+    }
+  },
+  "51 字 + 10 位": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "客户姓名最多 50 个字，现在是 51 个字；客户电话应为 11 位手机号，现在是 10 位",
+        "problems": [
+          {
+            "field": "customerName",
+            "message": "客户姓名最多 50 个字，现在是 51 个字"
+          },
+          {
+            "field": "customerPhone",
+            "message": "客户电话应为 11 位手机号，现在是 10 位"
+          }
+        ]
+      }
+    }
+  },
+  "非文字": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "客户姓名 必须是文字；客户电话 必须是文字",
+        "problems": [
+          {
+            "field": "customerName",
+            "message": "客户姓名 必须是文字"
+          },
+          {
+            "field": "customerPhone",
+            "message": "客户电话 必须是文字"
+          }
+        ]
+      }
+    }
+  },
+  "以 2 开头": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "客户电话应为 1 开头的 11 位手机号",
+        "problems": [
+          {
+            "field": "customerPhone",
+            "message": "客户电话应为 1 开头的 11 位手机号"
+          }
+        ]
+      }
+    }
+  },
+  "含字母": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "客户电话只能填数字",
+        "problems": [
+          {
+            "field": "customerPhone",
+            "message": "客户电话只能填数字"
+          }
+        ]
+      }
+    }
+  },
+  "客户错 + 盆错": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "请填写客户姓名；至少要有一盆",
+        "problems": [
+          {
+            "field": "customerName",
+            "message": "请填写客户姓名"
+          },
+          {
+            "field": "pots",
+            "message": "至少要有一盆"
+          }
+        ]
+      }
+    }
+  },
+  "qa7TotalBefore": 4,
+  "qa7TotalAfter": 4,
+  "customerEndpoint": {
+    "空": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "请填写客户姓名；请填写客户电话",
+          "problems": [
+            {
+              "field": "customerName",
+              "message": "请填写客户姓名"
+            },
+            {
+              "field": "customerPhone",
+              "message": "请填写客户电话"
+            }
+          ]
+        }
+      }
+    },
+    "51 字": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "客户姓名最多 50 个字，现在是 51 个字",
+          "problems": [
+            {
+              "field": "customerName",
+              "message": "客户姓名最多 50 个字，现在是 51 个字"
+            }
+          ]
+        }
+      }
+    },
+    "10 位": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "客户电话应为 11 位手机号，现在是 10 位",
+          "problems": [
+            {
+              "field": "customerPhone",
+              "message": "客户电话应为 11 位手机号，现在是 10 位"
+            }
+          ]
+        }
+      }
+    },
+    "非文字": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "客户姓名 必须是文字；客户电话 必须是文字",
+          "problems": [
+            {
+              "field": "customerName",
+              "message": "客户姓名 必须是文字"
+            },
+            {
+              "field": "customerPhone",
+              "message": "客户电话 必须是文字"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "N1after": {
+    "customer": {
+      "name": "核验新客",
+      "phone": "13812345678"
+    },
+    "records": [
+      {
+        "kind": "created",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验前台"
+        }
+      }
+    ]
+  }
+}

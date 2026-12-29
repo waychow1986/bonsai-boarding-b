@@ -2,6 +2,7 @@
 // 再交给现有登记规则 orderProblems / 领域规则，最后查日历日期。只拒收页面发不出的类型，不收紧正常取值。
 
 import { orderProblems } from '../orders.mjs';
+import { customerProblems } from '../domain/customer.mjs';
 import { isCalendarDate } from '../domain/dates.mjs';
 import { toPlainDecimal } from '../domain/decimal.mjs';
 
@@ -23,15 +24,22 @@ function isPositiveDecimal(text) {
   return !text.startsWith('-') && /[1-9]/.test(text);
 }
 
-// 新建寄养单（6.3）：单号由系统给（002 FR-033），请求里带了 id 也不使用、不报错（A-4）
+// 新建寄养单（6.3）：单号由系统给（002 FR-033），请求里带了 id 也不使用、不报错（A-4）。
+// 客户姓名、电话必填（004 FR-002），问题与其他字段一并列出，客户两项在前（004 编码计划 5.2）
 export function parseNewOrder(body) {
-  const { id: _ignored, ...rest } = body;
+  const { id: _ignored, customerName, customerPhone, ...rest } = body;
+  const c = customerProblems({ customerName, customerPhone });
   const r = parseOrderBody(rest, ['nursery']);
   // src/orders.mjs 的登记规则仍要求 id：把它的问题过滤掉（002 编码计划 T-3）
-  const problems = r.problems.filter((p) => p.field !== 'id');
+  const problems = [...c.problems, ...r.problems.filter((p) => p.field !== 'id')];
   if (problems.length) return { problems };
   const { id: _, ...value } = r.value;
-  return { problems: [], value };
+  return { problems: [], value: { ...value, customer: c.value } };
+}
+
+// 补填或修改客户信息：{ customerName, customerPhone }（004 编码计划 5.3）
+export function parseCustomer(body) {
+  return customerProblems({ customerName: body.customerName, customerPhone: body.customerPhone });
 }
 
 // 测试环境专用的旧单造数入口：规则同上线前的新建（单号必填、文字，002 编码计划 7.3）

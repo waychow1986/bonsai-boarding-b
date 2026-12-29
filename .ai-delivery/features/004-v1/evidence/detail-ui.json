@@ -1,0 +1,475 @@
+{
+  "AC12_renewal": {
+    "cust": "客户信息\n修改\n客户姓名\n张三\n客户电话\n139 1234 8765\n修改记录\n续寄时沿用原单客户信息\n核验主管 · 2026年12月29日",
+    "body": "← 返回列表\nJY26QA10007\n在养\n离约定取回日还有 32 天 · 续自 JY26QA10001\n转苗圃\n作废\n登记出园\n只有主管能作废\n续寄链\nJY26QA10001 已结束\n2026年11月1日 进园，2026年12月29日 续寄\n→\nJY26QA10007 在养\n2026年12月29日 进园\n续寄单以续寄日为进园日，按自己的约定取回日重新判断状态；整条链在最后一张单出园时合并结算，各单登记的参展暂停都扣掉。\n续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。\n客户信息\n修改\n客户姓名\n张三\n客户电话\n139 1234 8765\n修改记录\n续寄时沿用原单客户信息\n核验主管 · 2026年12月29日\n基本信息\n单号\nJY26QA10007\n苗圃\nQA1\n下单日期\n2026年12月29日\n进园日\n2026年12月29日\n（续寄日）\n约定取回日\n2027年1月30日\n待取\n2027年1月30日 起\n代管\n2027年2月7日 起\n约定取回日后第 8 个养护日\n最早可转待处置\n2027年3月9日\n出园日\n—\n盆数\n1\n2027年3月1日（含）以后出园时按新口径：代管从 2027年2月5日 起，最早 2027年3月7日 可转待处置；现在的状态与金额仍按原口径。\n参展暂停\n＋ 登记参展暂停\n客户把盆栽拿去参展、之后送回时登记。暂停期间（开始当天到回园当天）不计养护日，不收养护费也不加价；单子状态照常，约定取回日不顺延。单次最多 14 天（首尾都算），同一自然年最多 2 次。\n没有参展暂停记录。\n盆栽\n盆\t盆径\t日单价（元）\t大盆\t在养/待取 每日\t代管/待处置 每日\n盆 1\t20 厘米\t3.00\t—\t3\t6\n按今天适用的 原口径（2027年3月1日前） 显示：盆径 40 厘米及以上为大盆，日单价按 1.5 倍计。\n续寄单的盆栽与原单相同，盆径、日单价不变。\n结算\n还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。本单是续寄单，出园时与之前各段合并结算。\n登记出园时按出园日适用的口径结算：出园日在 2027年3月1日（含）以后按新口径，之前按原口径。\n登记出园并预览结算\n取回通知记录\n＋ 记录通知\n每次打电话通知客户来取都记一条，全部保留，不能删除或修改\n还没有通知记录。"
+  },
+  "AC12_search": {
+    "count": "共 5 张",
+    "ids": [
+      "JY26QA10007",
+      "JY26QA10005",
+      "JY26QA10003",
+      "JY26QA20001",
+      "JY26QA10001"
+    ]
+  },
+  "AC13_detail": {
+    "cust": "客户信息\n修改\n客户姓名\n李四\n客户电话\n136 8765 8765\n修改记录\n新建时登记客户信息\n核验主管 · 2026年12月29日",
+    "body": "← 返回列表\nJY26QA20002\n在养\n离约定取回日还有 22 天 · 原单号 JY26QA30001\n转苗圃\n作废\n登记出园\n只有主管能作废\n客户信息\n修改\n客户姓名\n李四\n客户电话\n136 8765 8765\n修改记录\n新建时登记客户信息\n核验主管 · 2026年12月29日\n基本信息\n单号\nJY26QA20002\n苗圃\nQA2\n原苗圃 QA3\n下单日期\n2026年12月1日\n进园日\n2026年12月15日\n约定取回日\n2027年1月20日\n待取\n2027年1月20日 起\n代管\n2027年1月28日 起\n约定取回日后第 8 个养护日\n最早可转待处置\n2027年2月27日\n出园日\n—\n盆数\n1\n原单号\nJY26QA30001\n2027年3月1日（含）以后出园时按新口径：代管从 2027年1月26日 起，最早 2027年2月25日 可转待处置；现在的状态与金额仍按原口径。\n参展暂停\n＋ 登记参展暂停\n客户把盆栽拿去参展、之后送回时登记。暂停期间（开始当天到回园当天）不计养护日，不收养护费也不加价；单子状态照常，约定取回日不顺延。单次最多 14 天（首尾都算），同一自然年最多 2 次。\n没有参展暂停记录。\n盆栽\n盆\t盆径\t日单价（元）\t大盆\t在养/待取 每日\t代管/待处置 每日\n盆 1\t20 厘米\t3.00\t—\t3\t6\n按今天适用的 原口径（2027年3月1日前） 显示：盆径 40 厘米及以上为大盆，日单价按 1.5 倍计。\n结算\n还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。\n登记出园时按出园日适用的口径结算：出园日在 2027年3月1日（含）以后按新口径，之前按原口径。\n登记出园并预览结算\n取回通知记录\n＋ 记录通知\n每次打电话通知客户来取都记一条，全部保留，不能删除或修改\n还没有通知记录。\n转苗圃记录\n2026年12月29日 · QA3 → QA2 · JY26QA30001 → JY26QA20002\n核验主管\n原单号停用、不再分配给其他单子；按原单号查找仍能找到这张单。\n转苗圃不改变客户姓名和电话。"
+  },
+  "AC13_search": {
+    "count": "共 2 张",
+    "ids": [
+      "JY26QA20002",
+      "JY26QA10002"
+    ]
+  },
+  "AC110": {
+    "cust": "客户信息\n这张单还没有客户信息，按电话查不到；导出时客户姓名、客户电话两列为空。\n补填客户信息",
+    "list": "JY26QA10008\n续自 QALG001\n\t未登记\t未登记\tQA1\t2026年12月29日\t2027年1月30日\t1\t在养\t离约定取回日还有 32 天\t—\t查看"
+  },
+  "AC106_list": [
+    "QALG003\t未登记\t未登记\tQA8\t2026年10月5日\t2027年1月20日\t1\t已作废\t12月29日由核验主管作废\t—\t查看",
+    "QALG002\t未登记\t未登记\tQA2\t2026年10月5日\t2026年12月26日\t1\t待取\t待取第 4 天，1月3日起代管\t—\t查看",
+    "QALG001\t未登记\t未登记\tQA1\t2026年10月5日\t2026年12月26日\t1\t已结束\t12月29日续寄到 JY26QA10008\t—\t查看"
+  ],
+  "AC106_color": "rgb(163, 171, 164) / td rgb(138, 145, 139)",
+  "AC106_detail": "客户信息\n这张单还没有客户信息，按电话查不到；导出时客户姓名、客户电话两列为空。\n补填客户信息",
+  "AC106_editBtn": 0,
+  "AC14_before": {
+    "id": "QALG002",
+    "status": "awaiting_pickup",
+    "checkIn": "2026-10-05",
+    "pickupDate": "2026-12-26",
+    "settlement": null,
+    "actions": {
+      "canCheckOut": true,
+      "canNotice": true,
+      "canRenew": true,
+      "canTransfer": false,
+      "transferDisabledReason": "只有“代管”的单子才能转待处置",
+      "canPause": true,
+      "pauseDisabledReason": null,
+      "canVoid": true,
+      "voidDisabledReason": null,
+      "canMove": true,
+      "moveDisabledReason": null,
+      "moveTargets": [
+        "QA1",
+        "QA4",
+        "QA5",
+        "QA6",
+        "QA7",
+        "QA8",
+        "QK1",
+        "QK2",
+        "QK3",
+        "QK4",
+        "QK5",
+        "QK6",
+        "QK7",
+        "QK8"
+      ]
+    },
+    "customer": null,
+    "customerRecords": []
+  },
+  "AC14_searchBefore": {
+    "count": "共 0 张",
+    "ids": []
+  },
+  "AC14_dialog": "补填客户信息 · QALG002\n客户姓名*\n1～50 个字\n客户电话*\n1 开头的 11 位手机号；中间的空格、短横线会自动去掉\n\n保存后记录办理人（核验前台）和日期（2026年12月29日）；只改这一张单，不连带修改续寄链上的其他单。\n\n取消\n保存",
+  "AC14_invalid empty": [
+    "没有保存：请填写客户姓名；请填写客户电话"
+  ],
+  "AC14_invalid 10 digits": [
+    "没有保存：客户电话应为 11 位手机号，现在是 10 位"
+  ],
+  "AC14_invalid 51 chars": [
+    "没有保存：客户姓名最多 50 个字，现在是 51 个字"
+  ],
+  "AC14_invalid bad": [
+    "没有保存：客户电话只能填数字"
+  ],
+  "AC14_afterInvalid": [],
+  "AC14_dialogOpenAfterSave": false,
+  "AC14_flash": [
+    "客户信息已保存。按这个电话可以在列表查到这张单。"
+  ],
+  "AC14_scrollY": 0,
+  "AC14_cust": "客户信息\n修改\n客户姓名\n孙八\n客户电话\n137 0000 8888\n修改记录\n补填客户信息\n核验前台 · 2026年12月29日",
+  "AC14_after": {
+    "id": "QALG002",
+    "status": "awaiting_pickup",
+    "checkIn": "2026-10-05",
+    "pickupDate": "2026-12-26",
+    "settlement": null,
+    "actions": {
+      "canCheckOut": true,
+      "canNotice": true,
+      "canRenew": true,
+      "canTransfer": false,
+      "transferDisabledReason": "只有“代管”的单子才能转待处置",
+      "canPause": true,
+      "pauseDisabledReason": null,
+      "canVoid": true,
+      "voidDisabledReason": null,
+      "canMove": true,
+      "moveDisabledReason": null,
+      "moveTargets": [
+        "QA1",
+        "QA4",
+        "QA5",
+        "QA6",
+        "QA7",
+        "QA8",
+        "QK1",
+        "QK2",
+        "QK3",
+        "QK4",
+        "QK5",
+        "QK6",
+        "QK7",
+        "QK8"
+      ]
+    },
+    "customer": {
+      "name": "孙八",
+      "phone": "13700008888"
+    },
+    "customerRecords": [
+      {
+        "kind": "filled",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验前台"
+        }
+      }
+    ]
+  },
+  "AC14_search": {
+    "count": "共 1 张",
+    "ids": [
+      "QALG002"
+    ]
+  },
+  "AC105_prefill": [
+    "孙八",
+    "13700008888"
+  ],
+  "AC105_same": [
+    "客户信息没有改动，没有保存。"
+  ],
+  "AC105_spaces": [
+    "客户信息没有改动，没有保存。"
+  ],
+  "AC105_records": [
+    {
+      "kind": "filled",
+      "date": "2026-12-29",
+      "by": {
+        "name": "核验前台"
+      }
+    }
+  ],
+  "AC104_cust": "客户信息\n修改\n客户姓名\n孙八二\n客户电话\n137 0000 8889\n修改记录\n修改客户信息\n核验主管 · 2026年12月29日\n修改客户信息\n核验主管 · 2026年12月29日\n补填客户信息\n核验前台 · 2026年12月29日",
+  "AC104_records": [
+    {
+      "kind": "edited",
+      "date": "2026-12-29",
+      "by": {
+        "name": "核验主管"
+      }
+    },
+    {
+      "kind": "edited",
+      "date": "2026-12-29",
+      "by": {
+        "name": "核验主管"
+      }
+    },
+    {
+      "kind": "filled",
+      "date": "2026-12-29",
+      "by": {
+        "name": "核验前台"
+      }
+    }
+  ],
+  "AC104_created": "客户信息\n修改\n客户姓名\n核验新客\n客户电话\n138 1234 5678\n修改记录\n新建时登记客户信息\n核验前台 · 2026年12月29日",
+  "LF017_editDialog": "修改客户信息 · JY26QA10007\n客户姓名*\n1～50 个字\n客户电话*\n1 开头的 11 位手机号；中间的空格、短横线会自动去掉\n\n保存后记录办理人（核验主管）和日期（2026年12月29日）；只改这一张单，不连带修改续寄链上的其他单。\n\n取消\n保存",
+  "AC108_R1": {
+    "id": "JY26QA10007",
+    "status": "boarding",
+    "checkIn": "2026-12-29",
+    "pickupDate": "2027-01-30",
+    "settlement": null,
+    "actions": {
+      "canCheckOut": true,
+      "canNotice": true,
+      "canRenew": false,
+      "canTransfer": false,
+      "transferDisabledReason": "只有“代管”的单子才能转待处置",
+      "canPause": true,
+      "pauseDisabledReason": null,
+      "canVoid": true,
+      "voidDisabledReason": null,
+      "canMove": true,
+      "moveDisabledReason": null,
+      "moveTargets": [
+        "QA2",
+        "QA4",
+        "QA5",
+        "QA6",
+        "QA7",
+        "QA8",
+        "QK1",
+        "QK2",
+        "QK3",
+        "QK4",
+        "QK5",
+        "QK6",
+        "QK7",
+        "QK8"
+      ]
+    },
+    "customer": {
+      "name": "张三丰",
+      "phone": "13912348765"
+    },
+    "customerRecords": [
+      {
+        "kind": "edited",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      },
+      {
+        "kind": "renewal",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ]
+  },
+  "AC108_A3before": {
+    "id": "JY26QA10001",
+    "status": "closed",
+    "checkIn": "2026-11-01",
+    "pickupDate": "2026-12-25",
+    "settlement": null,
+    "actions": {
+      "canCheckOut": false,
+      "canNotice": false,
+      "canRenew": false,
+      "canTransfer": false,
+      "transferDisabledReason": "只有“代管”的单子才能转待处置",
+      "canPause": false,
+      "pauseDisabledReason": "该单已结束，不能登记参展暂停",
+      "canVoid": false,
+      "voidDisabledReason": "该单已结束，不能作废",
+      "canMove": false,
+      "moveDisabledReason": "该单已结束，不能转苗圃",
+      "moveTargets": []
+    },
+    "customer": {
+      "name": "张三",
+      "phone": "13912348765"
+    },
+    "customerRecords": [
+      {
+        "kind": "created",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ]
+  },
+  "AC108_A3after": {
+    "id": "JY26QA10001",
+    "status": "closed",
+    "checkIn": "2026-11-01",
+    "pickupDate": "2026-12-25",
+    "settlement": null,
+    "actions": {
+      "canCheckOut": false,
+      "canNotice": false,
+      "canRenew": false,
+      "canTransfer": false,
+      "transferDisabledReason": "只有“代管”的单子才能转待处置",
+      "canPause": false,
+      "pauseDisabledReason": "该单已结束，不能登记参展暂停",
+      "canVoid": false,
+      "voidDisabledReason": "该单已结束，不能作废",
+      "canMove": false,
+      "moveDisabledReason": "该单已结束，不能转苗圃",
+      "moveTargets": []
+    },
+    "customer": {
+      "name": "张三",
+      "phone": "13912348765"
+    },
+    "customerRecords": [
+      {
+        "kind": "created",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ]
+  },
+  "AC108_A3cust": "客户信息\n修改\n客户姓名\n张三\n客户电话\n139 1234 8765\n修改记录\n新建时登记客户信息\n核验主管 · 2026年12月29日",
+  "AC109_closed": {
+    "before": {
+      "id": "JY26QA10001",
+      "status": "closed",
+      "checkIn": "2026-11-01",
+      "pickupDate": "2026-12-25",
+      "settlement": null,
+      "actions": {
+        "canCheckOut": false,
+        "canNotice": false,
+        "canRenew": false,
+        "canTransfer": false,
+        "transferDisabledReason": "只有“代管”的单子才能转待处置",
+        "canPause": false,
+        "pauseDisabledReason": "该单已结束，不能登记参展暂停",
+        "canVoid": false,
+        "voidDisabledReason": "该单已结束，不能作废",
+        "canMove": false,
+        "moveDisabledReason": "该单已结束，不能转苗圃",
+        "moveTargets": []
+      },
+      "customer": {
+        "name": "张三",
+        "phone": "13912348765"
+      },
+      "customerRecords": [
+        {
+          "kind": "created",
+          "date": "2026-12-29",
+          "by": {
+            "name": "核验主管"
+          }
+        }
+      ]
+    },
+    "after": {
+      "id": "JY26QA10001",
+      "status": "closed",
+      "checkIn": "2026-11-01",
+      "pickupDate": "2026-12-25",
+      "settlement": null,
+      "actions": {
+        "canCheckOut": false,
+        "canNotice": false,
+        "canRenew": false,
+        "canTransfer": false,
+        "transferDisabledReason": "只有“代管”的单子才能转待处置",
+        "canPause": false,
+        "pauseDisabledReason": "该单已结束，不能登记参展暂停",
+        "canVoid": false,
+        "voidDisabledReason": "该单已结束，不能作废",
+        "canMove": false,
+        "moveDisabledReason": "该单已结束，不能转苗圃",
+        "moveTargets": []
+      },
+      "customer": {
+        "name": "张三",
+        "phone": "13912340001"
+      },
+      "customerRecords": [
+        {
+          "kind": "edited",
+          "date": "2026-12-29",
+          "by": {
+            "name": "核验主管"
+          }
+        },
+        {
+          "kind": "created",
+          "date": "2026-12-29",
+          "by": {
+            "name": "核验主管"
+          }
+        }
+      ]
+    }
+  },
+  "AC109_closedSearch": {
+    "count": "共 1 张",
+    "ids": [
+      "JY26QA10001"
+    ]
+  },
+  "LF019_text": "← 返回列表\nQALG003\n已作废\n12月29日由核验主管作废\n已作废　2026年12月29日由主管 核验主管 作废\n原因：核验作废旧单\n作废后不能恢复，也不能再记录通知、登记或修改暂停、登记出园、续寄、转苗圃、转待处置；单号 QALG003 不再分配给其他单子。\n客户信息照常可以补填、修改。\n客户信息\n这张单还没有客户信息，按电话查不到；导出时客户姓名、客户电话两列为空。\n补填客户信息\n基本信息\n单号\nQALG003 旧单号\n苗圃\nQA8\n下单日期\n2026年10月1日\n进园日\n2026年10月5日\n约定取回日\n2027年1月20日\n出园日\n—\n盆数\n1\n参展暂停\n＋ 登记参展暂停\n客户把盆栽拿去参展、之后送回时登记。暂停期间（开始当天到回园当天）不计养护日，不收养护费也不加价；单子状态照常，约定取回日不顺延。单次最多 14 天（首尾都算），同一自然年最多 2 次。\n该单已作废，不能登记参展暂停。\n没有参展暂停记录。\n盆栽\n盆\t盆径\t日单价（元）\t大盆\t在养/待取 每日\t代管/待处置 每日\n盆 1\t25 厘米\t4.00\t—\t4\t8\n按今天适用的 原口径（2027年3月1日前） 显示：盆径 40 厘米及以上为大盆，日单价按 1.5 倍计。\n结算\n已作废的单子不结算。\n取回通知记录\n每次打电话通知客户来取都记一条，全部保留，不能删除或修改\n还没有通知记录。\n寄养单已作废，不能再记录通知。",
+  "AC109_voided": {
+    "before": {
+      "id": "QALG003",
+      "status": "voided",
+      "checkIn": "2026-10-05",
+      "pickupDate": "2027-01-20",
+      "settlement": null,
+      "actions": {
+        "canCheckOut": false,
+        "canNotice": false,
+        "canRenew": false,
+        "canTransfer": false,
+        "transferDisabledReason": "只有“代管”的单子才能转待处置",
+        "canPause": false,
+        "pauseDisabledReason": "该单已作废，不能登记参展暂停",
+        "canVoid": false,
+        "voidDisabledReason": "该单已作废，不能作废",
+        "canMove": false,
+        "moveDisabledReason": "该单已作废，不能转苗圃",
+        "moveTargets": []
+      },
+      "customer": null,
+      "customerRecords": []
+    },
+    "after": {
+      "id": "QALG003",
+      "status": "voided",
+      "checkIn": "2026-10-05",
+      "pickupDate": "2027-01-20",
+      "settlement": null,
+      "actions": {
+        "canCheckOut": false,
+        "canNotice": false,
+        "canRenew": false,
+        "canTransfer": false,
+        "transferDisabledReason": "只有“代管”的单子才能转待处置",
+        "canPause": false,
+        "pauseDisabledReason": "该单已作废，不能登记参展暂停",
+        "canVoid": false,
+        "voidDisabledReason": "该单已作废，不能作废",
+        "canMove": false,
+        "moveDisabledReason": "该单已作废，不能转苗圃",
+        "moveTargets": []
+      },
+      "customer": {
+        "name": "周九",
+        "phone": "13600009999"
+      },
+      "customerRecords": [
+        {
+          "kind": "filled",
+          "date": "2026-12-29",
+          "by": {
+            "name": "核验主管"
+          }
+        }
+      ]
+    }
+  },
+  "AC109_voidedSearch": {
+    "count": "共 1 张",
+    "ids": [
+      "QALG003"
+    ]
+  }
+}

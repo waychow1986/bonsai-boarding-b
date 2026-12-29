@@ -1,0 +1,511 @@
+{
+ "round": 2,
+ "item": "LF-020",
+ "time": "2026-12-29T11:39:23.493Z",
+ "pages": [
+  {
+   "impl": true,
+   "id": "JY26QA10007",
+   "viewport": "1440",
+   "url": "https://cand-184bf858056f.eastus2.cloudapp.azure.com/orders/JY26QA10007",
+   "screenshot": "evidence/LF-020-r2-JY26QA10007-1440.png",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 154,
+     "y": 202,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 154,
+     "y": 460,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "参展暂停",
+     "x": 154,
+     "y": 809,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "盆栽",
+     "x": 154,
+     "y": 969,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "结算",
+     "x": 154,
+     "y": 1204,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "续寄链",
+     "x": 926,
+     "y": 202,
+     "w": 360,
+     "notes": [
+      "续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。"
+     ]
+    },
+    {
+     "title": "取回通知记录",
+     "x": 926,
+     "y": 510,
+     "w": 360,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "impl": true,
+   "id": "JY26QA10001",
+   "viewport": "1440",
+   "url": "https://cand-184bf858056f.eastus2.cloudapp.azure.com/orders/JY26QA10001",
+   "screenshot": "evidence/LF-020-r2-JY26QA10001-1440.png",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 154,
+     "y": 179,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 154,
+     "y": 437,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "参展暂停",
+     "x": 154,
+     "y": 628,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "盆栽",
+     "x": 154,
+     "y": 844,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "结算",
+     "x": 154,
+     "y": 1052,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "续寄链",
+     "x": 926,
+     "y": 179,
+     "w": 360,
+     "notes": [
+      "续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。"
+     ]
+    },
+    {
+     "title": "取回通知记录",
+     "x": 926,
+     "y": 487,
+     "w": 360,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "impl": true,
+   "id": "JY26QA20002",
+   "viewport": "1440",
+   "url": "https://cand-184bf858056f.eastus2.cloudapp.azure.com/orders/JY26QA20002",
+   "screenshot": "evidence/LF-020-r2-JY26QA20002-1440.png",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 154,
+     "y": 203,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 154,
+     "y": 425,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "参展暂停",
+     "x": 154,
+     "y": 775,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "盆栽",
+     "x": 154,
+     "y": 936,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "结算",
+     "x": 154,
+     "y": 1144,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "取回通知记录",
+     "x": 926,
+     "y": 203,
+     "w": 360,
+     "notes": []
+    },
+    {
+     "title": "转苗圃记录",
+     "x": 926,
+     "y": 364,
+     "w": 360,
+     "notes": [
+      "转苗圃不改变客户姓名和电话。"
+     ]
+    }
+   ]
+  },
+  {
+   "prototype": true,
+   "id": "JY27QS0002",
+   "viewport": "1440",
+   "screenshot": "evidence/LF-020-r2-prototype-JY27QS0002-1440.png",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 154,
+     "y": 191,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 154,
+     "y": 413,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "续寄链",
+     "x": 926,
+     "y": 191,
+     "w": 360,
+     "notes": [
+      "续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。"
+     ]
+    }
+   ]
+  },
+  {
+   "prototype": true,
+   "id": "JY26HQ0044",
+   "viewport": "1440",
+   "screenshot": "evidence/LF-020-r2-prototype-JY26HQ0044-1440.png",
+   "scrollWidth": 1440,
+   "clientWidth": 1440,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 154,
+     "y": 191,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 154,
+     "y": 413,
+     "w": 756,
+     "notes": []
+    },
+    {
+     "title": "转苗圃记录",
+     "x": 926,
+     "y": 191,
+     "w": 360,
+     "notes": [
+      "转苗圃不改变客户姓名和电话。"
+     ]
+    }
+   ]
+  },
+  {
+   "impl": true,
+   "id": "JY26QA10007",
+   "viewport": "390",
+   "url": "https://cand-184bf858056f.eastus2.cloudapp.azure.com/orders/JY26QA10007",
+   "screenshot": "evidence/LF-020-r2-JY26QA10007-390.png",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 12,
+     "y": 272,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 12,
+     "y": 574,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "参展暂停",
+     "x": 12,
+     "y": 1038,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "盆栽",
+     "x": 12,
+     "y": 1225,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "结算",
+     "x": 12,
+     "y": 1490,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "续寄链",
+     "x": 12,
+     "y": 1736,
+     "w": 366,
+     "notes": [
+      "续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。"
+     ]
+    },
+    {
+     "title": "取回通知记录",
+     "x": 12,
+     "y": 2033,
+     "w": 366,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "impl": true,
+   "id": "JY26QA10001",
+   "viewport": "390",
+   "url": "https://cand-184bf858056f.eastus2.cloudapp.azure.com/orders/JY26QA10001",
+   "screenshot": "evidence/LF-020-r2-JY26QA10001-390.png",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 12,
+     "y": 197,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 12,
+     "y": 500,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "参展暂停",
+     "x": 12,
+     "y": 787,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "盆栽",
+     "x": 12,
+     "y": 1029,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "结算",
+     "x": 12,
+     "y": 1266,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "续寄链",
+     "x": 12,
+     "y": 1538,
+     "w": 366,
+     "notes": [
+      "续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。"
+     ]
+    },
+    {
+     "title": "取回通知记录",
+     "x": 12,
+     "y": 1834,
+     "w": 366,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "impl": true,
+   "id": "JY26QA20002",
+   "viewport": "390",
+   "url": "https://cand-184bf858056f.eastus2.cloudapp.azure.com/orders/JY26QA20002",
+   "screenshot": "evidence/LF-020-r2-JY26QA20002-390.png",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 12,
+     "y": 273,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 12,
+     "y": 539,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "参展暂停",
+     "x": 12,
+     "y": 1057,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "盆栽",
+     "x": 12,
+     "y": 1244,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "结算",
+     "x": 12,
+     "y": 1482,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "取回通知记录",
+     "x": 12,
+     "y": 1706,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "转苗圃记录",
+     "x": 12,
+     "y": 1835,
+     "w": 366,
+     "notes": [
+      "转苗圃不改变客户姓名和电话。"
+     ]
+    }
+   ]
+  },
+  {
+   "prototype": true,
+   "id": "JY27QS0002",
+   "viewport": "390",
+   "screenshot": "evidence/LF-020-r2-prototype-JY27QS0002-390.png",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 12,
+     "y": 320,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 12,
+     "y": 586,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "续寄链",
+     "x": 12,
+     "y": 975,
+     "w": 366,
+     "notes": [
+      "续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。"
+     ]
+    }
+   ]
+  },
+  {
+   "prototype": true,
+   "id": "JY26HQ0044",
+   "viewport": "390",
+   "screenshot": "evidence/LF-020-r2-prototype-JY26HQ0044-390.png",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "sections": [
+    {
+     "title": "客户信息",
+     "x": 12,
+     "y": 320,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "基本信息",
+     "x": 12,
+     "y": 586,
+     "w": 366,
+     "notes": []
+    },
+    {
+     "title": "转苗圃记录",
+     "x": 12,
+     "y": 975,
+     "w": 366,
+     "notes": [
+      "转苗圃不改变客户姓名和电话。"
+     ]
+    }
+   ]
+  }
+ ]
+}

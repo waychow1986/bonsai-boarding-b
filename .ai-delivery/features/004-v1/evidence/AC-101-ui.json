@@ -1,0 +1,7 @@
+{
+  "btnDisabled": true,
+  "note": true,
+  "invalidBtnDisabled": true,
+  "invalidNote": false,
+  "nonZeroBtnDisabled": false
+}

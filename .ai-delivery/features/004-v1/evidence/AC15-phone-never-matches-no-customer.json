@@ -1,0 +1,49 @@
+{
+  "legacyOrdersWithoutCustomer": [
+    [
+      "QALG002",
+      null
+    ],
+    [
+      "QALG001",
+      null
+    ]
+  ],
+  "last4QueriesRun": 10000,
+  "requests": 10000,
+  "sec": 25.696,
+  "itemsWithoutCustomerReturned": [],
+  "mismatchedOrNon200": 0,
+  "fullPhoneQueries_total_and_noCustomerItems": [
+    [
+      "13912348765",
+      4,
+      0
+    ],
+    [
+      "13687658765",
+      2,
+      0
+    ],
+    [
+      "13811112222",
+      1,
+      0
+    ],
+    [
+      "13612345555",
+      1,
+      0
+    ],
+    [
+      "10000000000",
+      0,
+      0
+    ],
+    [
+      "19999999999",
+      0,
+      0
+    ]
+  ]
+}

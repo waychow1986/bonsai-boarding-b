@@ -1,5 +1,6 @@
 'use strict';
 // 新建寄养单（FR-030～FR-032、LF-012）。字段和校验与现有登记规则相同，以服务端校验为准。
+// 004：单号之下新增“客户”一组（客户姓名、客户电话，必填，LF-013、LF-014）。
 
 (async function () {
   const app = document.getElementById('app');
@@ -11,14 +12,18 @@
   clear(app);
 
   const NAMES = { nursery: '苗圃', orderedOn: '下单日期', checkIn: '进园日', pickupDate: '约定取回日' };
+  const CUSTOMER_NAMES = { customerName: '客户姓名', customerPhone: '客户电话' };
   const errBox = {};
   const inputs = {};
-  const field = (key, input, hint) => {
+  const field = (key, input, hint, required) => {
     input.id = key;
     inputs[key] = input;
     errBox[key] = h('div', { class: 'err', id: `${key}-err` });
     input.setAttribute('aria-describedby', `${key}-err`);
-    return h('div', { class: 'field' }, h('label', { for: key }, NAMES[key]), input, hint ? h('div', { class: 'hint' }, hint) : null, errBox[key]);
+    const label = NAMES[key] || CUSTOMER_NAMES[key];
+    return h('div', { class: 'field' },
+      h('label', { for: key }, label, required ? h('span', { class: 'req', 'aria-hidden': 'true' }, '*') : null),
+      input, hint ? h('div', { class: 'hint' }, hint) : null, errBox[key]);
   };
   const dateInput = (value) => { const el = h('input', { type: 'date' }); if (value) el.value = value; return el; };
 
@@ -68,14 +73,20 @@
       h('span', { class: 'small muted' }, '保存后自动生成，不能手改')),
     h('div', { class: 'hint' }, '正式单号：JY + 下单年份两位 + 苗圃代码 + 四位流水号'));
   const form = h('form', { class: 'card', novalidate: true },
+    h('div', { class: 'grid2' }, idBox),
+    h('h3', { class: 'mt8' }, '客户'),
     h('div', { class: 'grid2' },
-      idBox,
+      field('customerName', h('input', { type: 'text', class: 'full', autocomplete: 'off' }), '1～50 个字', true),
+      field('customerPhone', h('input', { type: 'text', class: 'full', inputmode: 'tel', autocomplete: 'off', placeholder: '11 位手机号' }),
+        '1 开头的 11 位手机号，可用于按电话查单', true)),
+    h('h3', {}, '寄养'),
+    h('div', { class: 'grid2' },
       field('nursery', h('input', { type: 'text', list: 'nurseries', placeholder: '苗圃代码，例如 QS', autocomplete: 'off' }), '苗圃代码，与已有单子的写法一致；就是单号里的苗圃代码'),
       field('orderedOn', dateInput(today), '单号的年份取下单日期的年份'),
       field('checkIn', dateInput(today), '进园当天不计养护日'),
       field('pickupDate', dateInput(''), `不能早于进园日，可以同一天；从这天起为“待取”，之后第 ${RULES.custodyNthDay} 个养护日起为“代管”`)),
     h('datalist', { id: 'nurseries' }, nurseries.map((n) => h('option', { value: n }))),
-    h('h2', { class: 'mt12' }, '盆栽'),
+    h('h3', {}, '盆栽'),
     h('div', { class: 'small muted', 'aria-label': '大盆说明' }, '大盆按 ', ruleTag(RULES),
       `：盆径 ${RULES.largePotCm} 厘米及以上（含 ${RULES.largePotCm} 厘米整），日单价按 1.5 倍计。`,
       NEXT ? `2027年3月1日起改为 ${NEXT.largePotCm} 厘米及以上。` : ''),
@@ -111,8 +122,9 @@
     }
     clear(errors);
     if (problems.length) {
+      // 客户两项以“客户姓名：…”“客户电话：…”列出（LF-014）
       errors.appendChild(h('div', { class: 'alert err', role: 'alert' }, h('b', {}, '没有保存'), '，请修改以下问题：',
-        h('ul', {}, problems.map((p) => h('li', {}, p.message)))));
+        h('ul', {}, problems.map((p) => h('li', {}, CUSTOMER_NAMES[p.field] ? `${CUSTOMER_NAMES[p.field]}：${p.message}` : p.message)))));
       window.scrollTo(0, 0);
     }
   }
@@ -120,12 +132,19 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const v = (k) => inputs[k].value.trim();
+    // 客户姓名、电话按输入原文提交，由服务端去掉空白、空格和短横线
     const body = {
+      customerName: inputs.customerName.value, customerPhone: inputs.customerPhone.value,
       nursery: v('nursery'), orderedOn: v('orderedOn'), checkIn: v('checkIn'), pickupDate: v('pickupDate'),
       pots: [...tbody.rows].map((tr) => ({ diameterCm: tr.querySelector('.dia').value.trim(), dailyPrice: tr.querySelector('.price').value.trim() })),
     };
     // 先在页面上按现有登记规则检查一遍（只为提示）；保存时以服务端校验为准
-    const local = Object.keys(NAMES).filter((k) => !body[k]).map((k) => ({ field: k, message: `请填写${NAMES[k]}` }));
+    const local = [];
+    const nameErr = checkName(body.customerName);
+    if (nameErr) local.push({ field: 'customerName', message: nameErr });
+    const phoneErr = checkPhone(body.customerPhone);
+    if (phoneErr) local.push({ field: 'customerPhone', message: phoneErr });
+    local.push(...Object.keys(NAMES).filter((k) => !body[k]).map((k) => ({ field: k, message: `请填写${NAMES[k]}` })));
     if (body.checkIn && body.pickupDate && body.pickupDate < body.checkIn) local.push({ field: 'pickupDate', message: '约定取回日不能早于进园日' });
     if (!body.pots.length) local.push({ field: 'pots', message: '至少要有一盆' });
     body.pots.forEach((p, i) => {

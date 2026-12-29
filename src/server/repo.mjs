@@ -2,7 +2,16 @@
 // 注意：orders.custody_from 只按原口径计算、仅供回退到 003 之前的代码时使用，本版代码不读取（见 statusSql 与 setCustodyFrom 的说明）。
 // db 可以是连接池或事务中的连接。
 
-export const PAGE_SIZE = 20;
+// 每页条数可选 20、50、100，缺省 20（004 FR-016）
+export const PAGE_SIZES = [20, 50, 100];
+export const DEFAULT_PAGE_SIZE = 20;
+
+// 排序（004 FR-017）：进园日相同的两种排序下都按登记先后倒序。按参数从固定字符串中选，不拼接用户输入
+export const SORTS = {
+  checkin_desc: 'o.check_in DESC, o.seq DESC',
+  checkin_asc: 'o.check_in ASC, o.seq DESC',
+};
+export const DEFAULT_SORT = 'checkin_desc';
 
 // 列表的状态表达式（003 编码计划第 5 节）。已作废、已结束、待处置直接在 SQL 里判断；
 // 进行中的单子（在养、待取、代管）由 api.mjs 用领域函数 currentStatus 按今天适用的口径判断后，
@@ -21,7 +30,7 @@ export function statusSql(custodyParam, awaitingParam) {
 
 const ORDER_COLUMNS = `o.seq, o.id, o.nursery, o.ordered_on, o.check_in, o.pickup_date, o.created_at,
   o.renewed_from, o.renewed_to, o.renewed_on, o.checked_out_on, o.transferred_on, o.settlement,
-  o.formal_id, o.custody_from, o.voided_on, o.void_reason,
+  o.formal_id, o.custody_from, o.voided_on, o.void_reason, o.customer_name, o.customer_phone,
   rb.name AS renewed_by_name, cb.name AS checked_out_by_name, tb.name AS transferred_by_name, vb.name AS voided_by_name`;
 
 const ORDER_JOINS = `LEFT JOIN accounts rb ON rb.login = o.renewed_by
@@ -51,6 +60,8 @@ function mapOrder(r) {
     voidedOn: r.voided_on,
     voidedByName: r.voided_by_name,
     voidReason: r.void_reason,
+    customerName: r.customer_name,
+    customerPhone: r.customer_phone,
   };
 }
 
@@ -215,11 +226,13 @@ export async function findChain(db, order) {
   return [...before, order, ...after];
 }
 
+// value.customer：{ name, phone } 或空（旧单造数、原单没有客户信息的续寄单）
 export async function insertOrder(db, value, by, now, { renewedFrom = null, formalId }) {
   await db.query(
-    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, created_at, created_by, renewed_from, formal_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-    [value.id, value.nursery, value.orderedOn, value.checkIn, value.pickupDate, now, by, renewedFrom, formalId],
+    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, created_at, created_by, renewed_from, formal_id, customer_name, customer_phone)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [value.id, value.nursery, value.orderedOn, value.checkIn, value.pickupDate, now, by, renewedFrom, formalId,
+      value.customer?.name ?? null, value.customer?.phone ?? null],
   );
   for (const pot of value.pots) {
     await db.query('INSERT INTO pots (order_id, position, diameter_cm, daily_price) VALUES ($1, $2, $3, $4)', [
@@ -244,6 +257,30 @@ export async function setTransfer(db, orderId, date, by) {
 
 export async function setRenewed(db, orderId, newId, date, by) {
   await db.query('UPDATE orders SET renewed_to = $2, renewed_on = $3, renewed_by = $4 WHERE id = $1', [orderId, newId, date, by]);
+}
+
+/* ---------- 客户信息（004 编码计划第 3 节、5.3） ---------- */
+
+export async function setCustomer(db, seq, { name, phone }) {
+  await db.query('UPDATE orders SET customer_name = $2, customer_phone = $3 WHERE seq = $1', [seq, name, phone]);
+}
+
+// 记录只存类别、办理人与日期，不存姓名和电话（FR-008）
+export async function insertCustomerRecord(db, orderId, kind, by, today, now) {
+  await db.query(
+    'INSERT INTO customer_records (order_id, kind, recorded_on, recorded_by, recorded_at) VALUES ($1, $2, $3, $4, $5)',
+    [orderId, kind, today, by, now],
+  );
+}
+
+// 从新到旧；同一时刻按 id 倒序
+export async function findCustomerRecords(db, orderId) {
+  const { rows } = await db.query(
+    `SELECT r.kind, r.recorded_on, a.name FROM customer_records r JOIN accounts a ON a.login = r.recorded_by
+      WHERE r.order_id = $1 ORDER BY r.recorded_at DESC, r.id DESC`,
+    [orderId],
+  );
+  return rows.map((r) => ({ kind: r.kind, date: r.recorded_on, by: { name: r.name } }));
 }
 
 /* ---------- 参展暂停、作废、转苗圃（002） ---------- */
@@ -298,15 +335,28 @@ export async function listNurseries(db) {
   return rows.map((r) => r.nursery);
 }
 
+// 公共筛选条件：$1 苗圃、$2 单号、$3 完整电话、$4 电话末 4 位（004 编码计划 6.3）。
+// 没有客户电话（NULL）的单子在两种电话条件下都不匹配（FR-012）
 const LIST_BASE_WHERE = `($1::text IS NULL OR o.nursery = $1) AND ($2::text IS NULL OR strpos(o.id, $2) > 0
-    OR EXISTS (SELECT 1 FROM order_moves m WHERE m.order_id = o.id AND m.old_id <> m.new_id AND strpos(m.old_id, $2) > 0))`;
+    OR EXISTS (SELECT 1 FROM order_moves m WHERE m.order_id = o.id AND m.old_id <> m.new_id AND strpos(m.old_id, $2) > 0))
+    AND ($3::text IS NULL OR o.customer_phone = $3) AND ($4::text IS NULL OR right(o.customer_phone, 4) = $4)`;
+
+// phone：phoneQuery 的结果或空 → 公共筛选条件的前 4 个参数
+function baseParams({ nursery, q, phone }) {
+  return [
+    nursery ?? null,
+    q ?? null,
+    phone?.mode === 'full' ? phone.digits : null,
+    phone?.mode === 'last4' ? phone.digits : null,
+  ];
+}
 
 // 列表筛选条件下“进行中”的单子（未作废、未出园、未续寄、未转待处置），带参展暂停，供领域函数判断状态（003 编码计划第 5 节）
-export async function findOpenOrders(db, { nursery, q }) {
+export async function findOpenOrders(db, filters) {
   const { rows } = await db.query(
     `SELECT o.seq, o.id, o.check_in, o.pickup_date FROM orders o
       WHERE ${LIST_BASE_WHERE} AND o.voided_on IS NULL AND o.checked_out_on IS NULL AND o.renewed_to IS NULL AND o.transferred_on IS NULL`,
-    [nursery, q],
+    baseParams(filters),
   );
   if (!rows.length) return [];
   const byOrder = new Map(rows.map((r) => [r.id, []]));
@@ -324,12 +374,17 @@ export async function findOpenOrders(db, { nursery, q }) {
   }));
 }
 
-// 列表：在数据库里筛选、计数和分页。进行中单子的状态由调用方用领域函数判断后，以 seq 列表传入（003 编码计划第 5 节）
-export async function listOrders(db, { status, nursery, q, page }, { custodySeqs, awaitingSeqs }) {
-  const STATUS = statusSql(3, 4);
+// 列表：在数据库里筛选、计数和分页。进行中单子的状态由调用方用领域函数判断后，以 seq 列表传入（003 编码计划第 5 节）。
+// filters.phone、pageSize、sort 可省略：缺省不按电话筛选、每页 20 张、进园日从新到旧（004 编码计划 6.3）
+export async function listOrders(db, filters, { custodySeqs, awaitingSeqs }) {
+  const { status, page } = filters;
+  const pageSize = filters.pageSize ?? DEFAULT_PAGE_SIZE;
+  const orderBy = SORTS[filters.sort ?? DEFAULT_SORT];
+  const base = baseParams(filters);
+  const STATUS = statusSql(5, 6);
   const counts = await db.query(
     `SELECT ${STATUS} AS status, count(*)::int AS n FROM orders o WHERE ${LIST_BASE_WHERE} GROUP BY 1`,
-    [nursery, q, custodySeqs, awaitingSeqs],
+    [...base, custodySeqs, awaitingSeqs],
   );
   const statusCounts = { all: 0, boarding: 0, awaiting_pickup: 0, custody: 0, pending_disposal: 0, closed: 0, voided: 0 };
   for (const r of counts.rows) {
@@ -337,18 +392,18 @@ export async function listOrders(db, { status, nursery, q, page }, { custodySeqs
     statusCounts.all += r.n;
   }
   const total = statusCounts[status];
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const pageBig = BigInt(page);
   let rows = [];
   if (pageBig <= BigInt(pageCount)) {
-    const offset = (Number(pageBig) - 1) * PAGE_SIZE;
+    const offset = (Number(pageBig) - 1) * pageSize;
     const res = await db.query(
       `SELECT ${ORDER_COLUMNS}, ${STATUS} AS status,
               (SELECT count(*)::int FROM pots p WHERE p.order_id = o.id) AS pot_count
          FROM orders o ${ORDER_JOINS}
-        WHERE ${LIST_BASE_WHERE} AND ($5::text = 'all' OR ${STATUS} = $5)
-        ORDER BY o.seq DESC LIMIT ${PAGE_SIZE} OFFSET ${offset}`,
-      [nursery, q, custodySeqs, awaitingSeqs, status],
+        WHERE ${LIST_BASE_WHERE} AND ($7::text = 'all' OR ${STATUS} = $7)
+        ORDER BY ${orderBy} LIMIT ${Number(pageSize)} OFFSET ${offset}`,
+      [...base, custodySeqs, awaitingSeqs, status],
     );
     rows = res.rows;
   }
@@ -369,4 +424,22 @@ export async function listOrders(db, { status, nursery, q, page }, { custodySeqs
     return { order, sqlStatus: r.status, potCount: r.pot_count, notices: notices.get(r.id) };
   });
   return { items, total, pageCount, statusCounts };
+}
+
+// 导出（004 编码计划 7.1）：与列表相同的条件与排序，不分页、不设上限；只取文件要的列
+export async function exportRows(db, filters, { custodySeqs, awaitingSeqs }) {
+  const STATUS = statusSql(5, 6);
+  const orderBy = SORTS[filters.sort ?? DEFAULT_SORT];
+  const { rows } = await db.query(
+    `SELECT o.id, o.customer_name, o.customer_phone, o.nursery, o.check_in, o.pickup_date,
+            (SELECT count(*)::int FROM pots p WHERE p.order_id = o.id) AS pot_count
+       FROM orders o
+      WHERE ${LIST_BASE_WHERE} AND ($7::text = 'all' OR ${STATUS} = $7)
+      ORDER BY ${orderBy}`,
+    [...baseParams(filters), custodySeqs, awaitingSeqs, filters.status],
+  );
+  return rows.map((r) => ({
+    id: r.id, customerName: r.customer_name, customerPhone: r.customer_phone, nursery: r.nursery,
+    checkIn: r.check_in, pickupDate: r.pickup_date, potCount: r.pot_count,
+  }));
 }

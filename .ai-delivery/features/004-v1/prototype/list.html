@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page" id="app"></main>
+<script src="app.js"></script>
+<script>
+shell('list');
+(function () {
+  const app = document.getElementById('app');
+  // 列表在本页内重画（不整页刷新），导出进行中翻页、查询都不打断导出
+  let P = new URLSearchParams(location.search);
+  let createdId = P.get('created') || '';
+  let exp = null; // 导出：{ total, done, chips, qs, fname, timer }
+
+  function qsWith(extra) {
+    const p = new URLSearchParams(P.toString());
+    for (const [k, v] of Object.entries(extra)) { if (v === null || v === undefined || v === '') p.delete(k); else p.set(k, v); }
+    return p;
+  }
+  function listQs(p) { // 列表条件（返回列表时要带回的部分）
+    const o = new URLSearchParams();
+    for (const k of ['status', 'nursery', 'q', 'phone', 'size', 'sort', 'page']) if (p.get(k)) o.set(k, p.get(k));
+    return o.toString();
+  }
+  function nav(extra) { return `list.html?${qsWith(extra).toString()}`; }
+  function go(extra) {
+    P = qsWith(extra); createdId = ''; P.delete('created');
+    try { history.replaceState(null, '', `list.html?${P.toString()}`); } catch (e) { /* 沙箱里不能改网址时忽略 */ }
+    render(); window.scrollTo(0, 0);
+  }
+
+  function hlPhone(p, pc) {
+    if (!p) return none();
+    const t = showPhone(p);
+    if (pc.mode === 'full') return `<mark class="hit">${t}</mark>`;
+    if (pc.mode === 'tail') return `<span class="phone-txt">${p.slice(0, 3)} ${p.slice(3, 7)} <mark class="hit">${p.slice(7)}</mark></span>`;
+    return t;
+  }
+
+  function exportPanel() {
+    if (!exp) return '';
+    if (exp.done < exp.total) {
+      const pct = Math.floor((exp.done / exp.total) * 100);
+      return `<div class="export-panel" role="status" aria-live="polite"><div class="grow"><b>正在导出 ${exp.total} 张寄养单……</b> <span class="small">已完成 ${pct}%</span> ${tbd('R1')}
+        <div class="small cond-chips mt8">${exp.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
+        <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+        <div class="small mt8">导出的是点“导出 Excel”时的查询结果；这期间列表可以照常查询、翻页、点击。</div></div></div>`;
+    }
+    return `<div class="export-panel done" role="status"><div class="grow"><b>导出完成</b>：${esc(exp.fname)}，共 ${exp.total} 张寄养单 ${tbd('R1')}
+        <div class="small cond-chips mt8">${exp.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div></div>
+      <a class="btn primary" href="${url('export.html', Object.fromEntries(new URLSearchParams(exp.qs)))}">下载</a>
+      <button class="btn" type="button" id="exp-close">关闭</button></div>`;
+  }
+
+  function render() {
+    const qy = readQuery(P);
+    const r = runQuery(qy);
+    const nurs = nurseries();
+    const err = r.error;
+    const rows = err ? [] : r.rows;
+    const pageCount = Math.max(1, Math.ceil(rows.length / qy.size));
+    const page = Math.min(qy.page, pageCount);
+    const items = rows.slice((page - 1) * qy.size, page * qy.size);
+    const back = listQs(qsWith({ page: page > 1 ? page : null }));
+    const pc = err ? {} : r.pc;
+
+    const tabs = [['all', '全部'], ...Object.entries(STATUS_LABEL)].map(([k, t]) =>
+      `<a role="tab" data-nav href="${nav({ status: k === 'all' ? null : k, page: null })}" data-set='${JSON.stringify({ status: k === 'all' ? null : k, page: null })}' aria-selected="${k === qy.status}">${t}<span class="cnt">${err ? '–' : r.counts[k]}</span></a>`).join('');
+
+    const tr = items.map((o) => `<tr class="${o.status === 'voided' ? 'voided' : ''}${o.id === createdId ? ' hl' : ''}">
+      <td class="nowrap"><a class="mono" href="${url('detail.html', { id: o.id, back })}">${o.id}</a>${o.renewedFrom ? `<div class="small muted">续自 ${o.renewedFrom}</div>` : ''}${o.oldId ? `<div class="small muted">原单号 ${o.oldId}</div>` : ''}</td>
+      <td class="cust">${o.name ? esc(o.name) : none()}</td>
+      <td class="nowrap">${hlPhone(o.phone, pc)}</td>
+      <td>${o.nursery}${o.moved ? ' <span class="tag moved">转入</span>' : ''}</td>
+      <td class="nowrap">${fmd(o.checkIn)}</td><td class="nowrap">${fmd(o.pickup)}</td><td class="num">${o.pots}</td>
+      <td>${badge(o.status)}</td><td>${esc(o.note)}</td>
+      <td><a href="${url('detail.html', { id: o.id, back })}" aria-label="查看 ${o.id}">查看</a></td></tr>`).join('');
+
+    const filtered = qy.status !== 'all' || qy.nursery || qy.q || qy.phone;
+    const empty = `<div class="empty"><div class="icon">🪴</div><div>${pc.mode ? `没有客户电话为${pc.mode === 'tail' ? `后四位 ${pc.v}` : ` ${pc.v}`} 的寄养单` : '没有符合条件的寄养单'}</div>
+      ${pc.mode ? '<div class="small mt8">还没有补填客户信息的单子按电话查不到，可以改按单号查找。</div>' : ''}
+      <div class="small mt8">${filtered ? `<a data-nav href="${nav({ status: null, nursery: null, q: null, phone: null, page: null })}" data-set='${JSON.stringify({ status: null, nursery: null, q: null, phone: null, page: null })}'>清除查询条件</a>` : ''}</div></div>`;
+
+    const pages = [];
+    const want = new Set([1, pageCount, page - 2, page - 1, page, page + 1, page + 2]);
+    let last = 0;
+    for (let i = 1; i <= pageCount; i++) {
+      if (!want.has(i)) continue;
+      if (i - last > 1) pages.push('<span class="gap">…</span>');
+      pages.push(i === page ? `<span aria-current="page">${i}</span>` : `<a data-nav href="${nav({ page: i })}" data-set='{"page":${i}}' aria-label="第 ${i} 页">${i}</a>`);
+      last = i;
+    }
+    const arrow = qy.sort === 'asc' ? '↑' : '↓';
+    const sortSet = JSON.stringify({ sort: qy.sort === 'asc' ? null : 'asc', page: null });
+    const canExport = !err && rows.length > 0 && !(exp && exp.done < exp.total);
+    const exportBtn = AS === 'sup' ? `<span class="nowrap"><button class="btn${canExport ? ' primary' : ''}" type="button" id="exp-btn"${canExport ? '' : ' disabled'}>${exp && exp.done < exp.total ? '导出中……' : '导出 Excel'}</button>${!err && rows.length === 0 ? ` <span class="small muted">没有可导出的寄养单</span>${tbd('R2')}` : ''}</span>` : '';
+
+    app.innerHTML = `
+      <div class="page-head"><div class="title-row"><h1>寄养单</h1></div><div class="head-actions">${exportBtn}<a class="btn${AS === 'sup' ? '' : ' primary'}" href="${url('new.html')}">＋ 新建寄养单</a></div></div>
+      ${createdId && BY_ID.get(createdId) ? `<div class="alert ok" role="status">已保存，系统给的单号是 <b class="mono">${createdId}</b>，状态：${STATUS_LABEL[BY_ID.get(createdId).status]}。</div>` : ''}
+      ${exportPanel()}
+      <div class="card">
+        <div class="tabs" role="tablist" aria-label="按状态筛选">${tabs}</div>
+        <form class="toolbar" id="f" novalidate>
+          <input type="search" class="phone changed${err ? ' invalid' : ''}" name="phone" inputmode="numeric" aria-label="按客户电话查找" placeholder="客户电话（完整手机号或后四位）" value="${esc(qy.phone)}"${err ? ' aria-invalid="true" aria-describedby="phone-err"' : ''}>
+          <input type="search" class="q" name="q" aria-label="按单号查找" placeholder="按单号查找（含原单号）" value="${esc(qy.q)}">
+          <select name="nursery" aria-label="苗圃"><option value="">全部苗圃</option>${nurs.map((n) => `<option${n === qy.nursery ? ' selected' : ''}>${n}</option>`).join('')}</select>
+          <button class="btn" type="submit">查找</button>
+          <span class="note muted small" role="status">${err ? '' : `共 ${rows.length} 张`}</span>
+        </form>
+        ${err ? `<div class="alert err" id="phone-err" role="alert">${esc(err)}。没有查询，列表暂不显示。</div>` : items.length ? `<div class="table-wrap"><table class="orders" aria-label="寄养单列表"><thead><tr><th>单号</th><th class="changed">客户姓名</th><th class="changed">客户电话 ${tbd('R3')}</th><th>苗圃</th>
+          <th aria-sort="${qy.sort === 'asc' ? 'ascending' : 'descending'}"><a class="sort changed" data-nav href="${nav(JSON.parse(sortSet))}" data-set='${sortSet}' title="点击切换为进园日${qy.sort === 'asc' ? '从新到旧' : '从旧到新'}">进园日 <span class="arr">${arrow}</span></a></th>
+          <th>约定取回日</th><th class="num">盆数</th><th>状态</th><th>说明</th><th>查看</th></tr></thead><tbody>${tr}</tbody></table></div>` : empty}
+        ${err ? '' : `<div class="list-foot">
+          <div class="toolbar" style="margin:0">
+            <label class="inline small changed">排序 <select id="sort" aria-label="排序"><option value="desc"${qy.sort === 'desc' ? ' selected' : ''}>进园日从新到旧</option><option value="asc"${qy.sort === 'asc' ? ' selected' : ''}>进园日从旧到新</option></select></label>${tbd('R5')}
+            <label class="inline small changed">每页 <select id="size" aria-label="每页条数">${PAGE_SIZES.map((n) => `<option${n === qy.size ? ' selected' : ''}>${n}</option>`).join('')}</select> 张</label>
+            <span class="muted small">第 ${page} / ${pageCount} 页</span>
+          </div>
+          ${pageCount > 1 ? `<nav class="pager" style="margin:0" aria-label="分页"><div class="pages">
+            ${page > 1 ? `<a data-nav href="${nav({ page: page - 1 })}" data-set='{"page":${page - 1}}'>上一页</a>` : '<span class="off">上一页</span>'}${pages.join('')}${page < pageCount ? `<a data-nav href="${nav({ page: page + 1 })}" data-set='{"page":${page + 1}}'>下一页</a>` : '<span class="off">下一页</span>'}</div></nav>` : ''}
+        </div>`}
+      </div>
+      <p class="small muted">原型从略：列表“最近通知”一列、“可转待处置”“参展暂停中”等标记与现在相同，这里不画。浅黄底色为本次新增或改动的地方。</p>`;
+
+    // 交互
+    document.getElementById('f').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd2 = new FormData(e.target);
+      go({ phone: String(fd2.get('phone') || '').trim() || null, q: fd2.get('q') || null, nursery: fd2.get('nursery') || null, page: null });
+    });
+    const sz = document.getElementById('size'); if (sz) sz.addEventListener('change', (e) => go({ size: e.target.value === '20' ? null : e.target.value, page: null }));
+    const so = document.getElementById('sort'); if (so) so.addEventListener('change', (e) => go({ sort: e.target.value === 'asc' ? 'asc' : null, page: null }));
+    const eb = document.getElementById('exp-btn'); if (eb) eb.addEventListener('click', startExport);
+    const ec = document.getElementById('exp-close'); if (ec) ec.addEventListener('click', () => { exp = null; render(); });
+  }
+
+  function startExport() {
+    const qy = readQuery(P);
+    const r = runQuery(qy);
+    if (r.error || !r.rows.length) return;
+    const p = new URLSearchParams();
+    for (const k of ['status', 'nursery', 'q', 'phone', 'sort']) if (P.get(k)) p.set(k, P.get(k));
+    exp = { total: r.rows.length, done: 0, chips: condChips(qy), qs: p.toString(), fname: `寄养单清单-${TODAY}.xlsx` };
+    // 演示：每秒约 900 张，至少 2 秒
+    const step = Math.max(Math.ceil(exp.total / 8), 120);
+    exp.timer = setInterval(() => {
+      exp.done = Math.min(exp.total, exp.done + step);
+      if (exp.done >= exp.total) clearInterval(exp.timer);
+      const panel = app.querySelector('.export-panel');
+      if (exp.done >= exp.total || !panel) render();
+      else {
+        const pct = Math.floor((exp.done / exp.total) * 100);
+        panel.querySelector('.bar i').style.width = `${pct}%`;
+        panel.querySelector('.small').textContent = `已完成 ${pct}%`;
+      }
+    }, 250);
+    render();
+  }
+
+  // 列表内的链接在本页重画；导出进行中点去别的页面时先提示（待定 R1）
+  app.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    if (a.hasAttribute('data-nav')) { e.preventDefault(); go(JSON.parse(a.getAttribute('data-set'))); return; }
+    if (exp && exp.done < exp.total) { e.preventDefault(); confirmLeave(a.href); }
+  });
+  document.querySelector('.topbar').addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (a && exp && exp.done < exp.total) { e.preventDefault(); confirmLeave(a.href); }
+  });
+  function confirmLeave(href) {
+    const d = openDialog('导出还没完成', `<h2>导出还没完成</h2><p>正在导出 ${exp.total} 张寄养单，离开列表页后导出会中断，需要回来重新导出。${tbd('R1')}</p>
+      <div class="actions"><button class="btn" type="button" data-close>留在本页</button><a class="btn primary" id="leave" href="${esc(href)}">离开</a></div>`);
+    d.querySelector('#leave').addEventListener('click', () => { if (exp) clearInterval(exp.timer); });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

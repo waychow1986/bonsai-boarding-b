@@ -1,6 +1,7 @@
 'use strict';
 // 寄养单详情（FR-050～FR-092、LF-005～LF-011；002 LF-005～LF-015）：基本信息、参展暂停、盆栽、结算、取回通知记录、
 // 转待处置、转苗圃记录、续寄链，以及记录通知、登记出园、续寄、转待处置、作废、转苗圃等对话框。可办理的操作以接口返回的 actions 为准。
+// 004：“客户信息”一节、补填/修改对话框与记录（LF-015～LF-020）；“← 返回列表”带回原来的列表（FR-020、LF-021）。
 
 (async function () {
   const app = document.getElementById('app');
@@ -14,7 +15,7 @@
     if (r.status === 404) {
       clear(app).appendChild(h('div', { class: 'card empty' }, h('div', { class: 'icon' }, '🔍'),
         h('div', { role: 'alert' }, `找不到寄养单 ${id}。`), h('div', {}, '可能单号有误，请回到列表查找。'),
-        h('div', { class: 'mt12' }, h('a', { class: 'btn', href: '/orders' }, '返回列表'))));
+        h('div', { class: 'mt12' }, h('a', { class: 'btn', href: listUrl() }, '返回列表'))));
     } else showFatal(app, r.error.message);
     return;
   }
@@ -55,7 +56,7 @@
     if (a.canVoid) voidButton = h('button', { class: 'btn ghost-danger', type: 'button', onclick: () => voidDialog(o) }, '作废');
     else if (isOpen && !isSup) voidButton = h('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'void-note' }, '作废');
     append(app, [
-      h('div', { class: 'small' }, h('a', { href: '/orders' }, '← 寄养单列表')),
+      h('div', { class: 'small' }, h('a', { href: listUrl() }, '← 返回列表')),
       h('div', { class: 'page-head mt8' },
         h('div', {},
           h('div', { class: 'title-row' }, h('h1', { class: 'mono' }, o.id), badge(o.status, o.statusLabel, { 'aria-label': '状态' }), pauseTag(o.activePause)),
@@ -73,12 +74,14 @@
       app.appendChild(h('section', { class: 'void-banner', 'aria-label': '作废说明' },
         h('b', {}, '已作废'), `　${fd(o.void.date)}由主管 ${o.void.by ? o.void.by.name : ''} 作废`,
         h('div', { class: 'reason' }, `原因：${o.void.reason}`),
-        h('div', { class: 'small mt8' }, `作废后不能恢复，也不能再记录通知、登记或修改暂停、登记出园、续寄、转苗圃、转待处置；单号 ${o.id} 不再分配给其他单子。`)));
+        h('div', { class: 'small mt8' }, `作废后不能恢复，也不能再记录通知、登记或修改暂停、登记出园、续寄、转苗圃、转待处置；单号 ${o.id} 不再分配给其他单子。`),
+        h('div', { class: 'small' }, '客户信息照常可以补填、修改。')));
     }
 
-    // 续寄链（LF-006）
+    // 续寄链（LF-006）：放在右栏最上方，左栏第一节为客户信息（004 LF-020，按原型 detail.html）
+    let chain = null;
     if (o.chain.length > 1) {
-      app.appendChild(card('续寄链', h('h2', {}, '续寄链'),
+      chain = card('续寄链', h('h2', {}, '续寄链'),
         h('div', { class: 'chain' }, o.chain.map((c, i) => [
           i ? h('span', { class: 'muted', 'aria-hidden': 'true' }, '→') : null,
           h('a', { class: `node${c.current ? ' cur' : ''}`, href: `/orders/${encodeURIComponent(c.id)}`, 'aria-current': c.current ? 'page' : null },
@@ -87,7 +90,8 @@
               c.endReason === 'renewal' ? `，${fd(c.endDate)} 续寄` : c.endReason === 'checkout' ? `，${fd(c.endDate)} 出园` : '',
               c.pauseCount ? `，暂停 ${c.pauseCount} 次` : '')),
         ])),
-        h('div', { class: 'small muted mt8' }, '续寄单以续寄日为进园日，按自己的约定取回日重新判断状态；整条链在最后一张单出园时合并结算，各单登记的参展暂停都扣掉。')));
+        h('div', { class: 'small muted mt8' }, '续寄单以续寄日为进园日，按自己的约定取回日重新判断状态；整条链在最后一张单出园时合并结算，各单登记的参展暂停都扣掉。'),
+        h('div', { class: 'small muted' }, '续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。'));
     }
 
     // 左栏：基本信息、盆栽、结算
@@ -201,10 +205,92 @@
         h('span', {}, `${fd(m.date)} · ${m.from} → ${m.to} · `,
           m.idChanged ? h('span', { class: 'mono' }, `${m.oldId} → ${m.newId}`) : '单号不变（旧单）'),
         h('span', { class: 'small muted who' }, m.by ? m.by.name : '')))),
-      o.formerIds.length ? h('div', { class: 'small muted mt8' }, '原单号停用、不再分配给其他单子；按原单号查找仍能找到这张单。') : null) : null;
+      o.formerIds.length ? h('div', { class: 'small muted mt8' }, '原单号停用、不再分配给其他单子；按原单号查找仍能找到这张单。') : null,
+      h('div', { class: 'small muted mt8' }, '转苗圃不改变客户姓名和电话。')) : null;
 
     const pauseCtx = { path, done: (data, msg) => render(data, msg), reload: () => reload() };
-    app.appendChild(h('div', { class: 'layout' }, h('div', {}, basic, pauseSection(o, pauseCtx), pots, settlement), h('div', {}, notices, transfer, moves)));
+    app.appendChild(h('div', { class: 'layout' }, h('div', {}, customerSection(o), basic, pauseSection(o, pauseCtx), pots, settlement), h('div', {}, chain, notices, transfer, moves)));
+  }
+
+  /* ---------- 客户信息（004 LF-015～LF-018） ---------- */
+
+  function customerSection(o) {
+    const c = o.customer;
+    const head = h('div', { class: 'card-head' }, h('h2', {}, '客户信息'),
+      c ? h('button', { class: 'btn small', type: 'button', onclick: () => customerDialog(o) }, '修改') : null);
+    const body = c
+      ? h('div', { class: 'cust-box mt12' },
+        h('div', {}, h('span', { class: 'k' }, '客户姓名'), h('div', { class: 'v' }, c.name)),
+        h('div', {}, h('span', { class: 'k' }, '客户电话'), h('div', { class: 'v phone-txt' }, showPhone(c.phone))))
+      : h('div', { class: 'cust-empty mt12' },
+        h('div', {}, h('b', {}, '这张单还没有客户信息'), '，按电话查不到；导出时客户姓名、客户电话两列为空。'),
+        h('button', { class: 'btn warn', type: 'button', onclick: () => customerDialog(o) }, '补填客户信息'));
+    const records = o.customerRecords.length ? [
+      h('h3', {}, '修改记录'),
+      h('ul', { class: 'timeline', 'aria-label': '客户信息记录' }, o.customerRecords.map((rec) => h('li', {},
+        h('span', {}, RECORD_LABELS[rec.kind] || rec.kind),
+        h('span', { class: 'small muted who' }, `${rec.by ? rec.by.name : ''} · ${fd(rec.date)}`)))),
+    ] : null;
+    return card('客户信息', head, body, records);
+  }
+
+  function customerDialog(o) {
+    const first = !o.customer;
+    const title = first ? '补填客户信息' : '修改客户信息';
+    const name = fieldWithError('cust-name', ['客户姓名', h('span', { class: 'req', 'aria-hidden': 'true' }, '*')],
+      h('input', { type: 'text', class: 'full', autocomplete: 'off' }), '1～50 个字');
+    const phone = fieldWithError('cust-phone', ['客户电话', h('span', { class: 'req', 'aria-hidden': 'true' }, '*')],
+      h('input', { type: 'text', class: 'full', inputmode: 'tel', autocomplete: 'off', placeholder: '11 位手机号' }),
+      '1 开头的 11 位手机号；中间的空格、短横线会自动去掉');
+    if (o.customer) {
+      name.input.value = o.customer.name;
+      phone.input.value = o.customer.phone;
+    }
+    const top = h('div', {});
+    const save = h('button', { class: 'btn primary', type: 'submit' }, '保存');
+    const form = h('form', { novalidate: true }, top, name.el, phone.el,
+      h('p', { class: 'small muted' }, `保存后记录办理人（${ME.account.name}）和日期（${fd(ME.today)}）；只改这一张单，不连带修改续寄链上的其他单。`),
+      h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: closeDialog }, '取消'), save));
+    const showErrors = (problems) => {
+      name.err.textContent = '';
+      phone.err.textContent = '';
+      name.input.classList.remove('invalid');
+      phone.input.classList.remove('invalid');
+      for (const p of problems) {
+        const f = p.field === 'customerName' ? name : p.field === 'customerPhone' ? phone : null;
+        if (f) { f.err.textContent = p.message; f.input.classList.add('invalid'); }
+      }
+      if (problems.length === 1 && problems[0].field === 'customer') {
+        clear(top).appendChild(h('div', { class: 'alert warn', role: 'alert' }, '客户信息没有改动，没有保存。'));
+      } else {
+        clear(top).appendChild(h('div', { class: 'alert err', role: 'alert' }, `没有保存：${problems.map((p) => p.message).join('；')}`));
+      }
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      // 先在页面上检查（只为提示），保存以服务端为准
+      const local = [];
+      const en = checkName(name.input.value);
+      if (en) local.push({ field: 'customerName', message: en });
+      const ep = checkPhone(phone.input.value);
+      if (ep) local.push({ field: 'customerPhone', message: ep });
+      if (!local.length && o.customer && name.input.value.trim() === o.customer.name && normPhone(phone.input.value) === o.customer.phone) {
+        local.push({ field: 'customer', message: '客户信息没有改动' });
+      }
+      if (local.length) { showErrors(local); return; }
+      save.disabled = true;
+      const res = await api('POST', `${path}/customer`, { customerName: name.input.value, customerPhone: phone.input.value });
+      save.disabled = false;
+      if (res.ok) {
+        closeDialog();
+        render(res.data, '客户信息已保存。按这个电话可以在列表查到这张单。');
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (res.status === 400 && res.error.problems) { showErrors(res.error.problems); return; }
+      clear(top).appendChild(conflictBox(res.error.message));
+    });
+    openDialog(title, [h('h2', {}, `${title} · `, h('span', { class: 'mono' }, o.id)), form]);
   }
 
   /* ---------- 对话框与操作 ---------- */

@@ -1,0 +1,33 @@
+{
+  "stay": {
+    "dialogVisible": true,
+    "dialogText": "导出还没完成\n\n正在导出 7 张寄养单，离开列表页后导出会中断，需要回来重新导出。\n\n留在本页\n离开",
+    "urlAfter": "/orders?nursery=QA1",
+    "progress": "正在导出 7 张寄养单…… 已完成 0%",
+    "done": "导出完成：寄养单清单-2026-12-29.xlsx，共 7 张寄养单"
+  },
+  "leave": {
+    "dialogVisible": true,
+    "url": "/orders/JY26QA10003",
+    "downloadsAfterLeave": 0,
+    "routeAborted": 0,
+    "backOnList": {
+      "url": "/orders?nursery=QA1",
+      "exportArea": 0,
+      "downloadLink": 0,
+      "btn": true
+    }
+  },
+  "requestFailed": 1,
+  "logout": {
+    "dialogVisible": true
+  },
+  "reloadErr": "page.reload: Timeout 5000ms exceeded.",
+  "beforeunload": {
+    "dialogs": [
+      "beforeunload"
+    ],
+    "urlAfter": "/orders?nursery=QA1",
+    "progressStill": "正在导出 7 张寄养单…… 已完成 0%"
+  }
+}

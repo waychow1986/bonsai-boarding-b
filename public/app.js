@@ -160,10 +160,11 @@ function shell(active) {
     h('div', { class: 'muted small' }, `今天：${fd(ME.today)}`),
     h('div', { class: 'user' },
       h('span', { 'aria-label': '当前账号' }, `${ME.account.name} `, h('span', { class: `role ${ME.account.role}` }, ME.account.roleLabel)),
-      h('button', { type: 'button', class: 'linkish', onclick: logout }, '退出')));
+      h('button', { type: 'button', class: 'linkish', 'data-leave': 'logout', onclick: logout }, '退出')));
   document.body.insertBefore(bar, document.body.firstChild);
 }
 async function logout() {
+  sessionStorage.removeItem(LIST_URL_KEY); // 004 FR-021：下次打开列表恢复默认
   await fetch('/api/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});
   location.assign('/login');
 }
@@ -191,4 +192,43 @@ function closeDialog() {
 
 function showFatal(container, message) {
   clear(container).appendChild(h('div', { class: 'card empty', role: 'alert' }, message));
+}
+
+/* ---------- 004 客户信息：电话规范化、校验、显示（与 src/domain/customer.mjs 同样的规则与消息，只为即时提示，保存以服务端为准） ---------- */
+function normPhone(v) { return String(v == null ? '' : v).trim().replace(/[\s-]/g, ''); }
+function checkName(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (!t) return '请填写客户姓名';
+  const n = [...t].length;
+  if (n > 50) return `客户姓名最多 50 个字，现在是 ${n} 个字`;
+  return '';
+}
+function checkPhone(v) {
+  const t = normPhone(v);
+  if (!t) return '请填写客户电话';
+  if (!/^\d+$/.test(t)) return '客户电话只能填数字';
+  if (t.length !== 11) return `客户电话应为 11 位手机号，现在是 ${t.length} 位`;
+  if (t[0] !== '1') return '客户电话应为 1 开头的 11 位手机号';
+  return '';
+}
+// 电话查询框：{ mode: 'full' | 'last4', digits } / { empty: true } / { invalid: true }
+function phoneMode(v) {
+  const t = normPhone(v);
+  if (!t) return { empty: true };
+  if (/^\d{11}$/.test(t)) return { mode: 'full', digits: t };
+  if (/^\d{4}$/.test(t)) return { mode: 'last4', digits: t };
+  return { invalid: true };
+}
+// 页面上按 3-4-4 分段显示完整号码（人的答案 R3）
+function showPhone(p) { return p ? `${p.slice(0, 3)} ${p.slice(3, 7)} ${p.slice(7)}` : ''; }
+const RECORD_LABELS = {
+  created: '新建时登记客户信息', renewal: '续寄时沿用原单客户信息', filled: '补填客户信息', edited: '修改客户信息',
+};
+
+/* ---------- 004 “返回列表”带回原来的列表（FR-020、FR-021） ---------- */
+const LIST_URL_KEY = 'pb_list_url';
+function rememberListUrl() { sessionStorage.setItem(LIST_URL_KEY, location.pathname + location.search); }
+function listUrl() {
+  const u = sessionStorage.getItem(LIST_URL_KEY);
+  return u && /^\/orders(\?|$)/.test(u) ? u : '/orders';
 }

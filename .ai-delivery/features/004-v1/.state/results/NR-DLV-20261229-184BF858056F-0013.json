@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见与产品负责人决定修订编码计划第 2 版：记录产品负责人已接受 FR-029 离开提示的浏览器限制收窄；new-order 端到端用例盆数断言改取第 7 格；新端到端标题改为 004 AC-10、004 AC-14 以避开冒烟筛选串；写明导出路由排在详情路由之前、角色拒绝页与原样字节响应的发出方式。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/004-v1/plan.md"
+  ],
+  "narrowings": [
+    "规格 FR-029（导出进行中离开列表页先提示“导出还没完成，离开后需要重新导出”）：页面内的链接与按钮按规格弹出该提示；由浏览器自身的刷新、关闭、地址栏跳转、后退离开本站页面时，只能弹出浏览器自带文字的离开确认（同样可选留下或离开），因为 HTML 标准规定 beforeunload 的提示文字由浏览器决定；产品负责人已接受（决定 DC-HT-DLV-20261229-184BF858056F-0001，计划第 7.4 节第 6 项、第 14 节 K-2）。"
+  ],
+  "testChanges": [
+    "tests/integration/helpers.mjs",
+    "tests/integration/auth.test.mjs",
+    "tests/unit/query.test.mjs",
+    "tests/e2e/support/env.mjs",
+    "tests/e2e/new-order.spec.mjs",
+    "tests/e2e/number.spec.mjs",
+    "tests/e2e/renewal.spec.mjs"
+  ]
+}

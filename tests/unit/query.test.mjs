@@ -15,7 +15,9 @@ const fail = (fn) => {
 };
 
 test('列表参数缺省值', () => {
-  assert.deepEqual(parseQuery(q(''), LIST_QUERY), { status: 'all', nursery: null, q: null, page: '1' });
+  assert.deepEqual(parseQuery(q(''), LIST_QUERY), {
+    status: 'all', nursery: null, q: null, page: '1', phone: null, pageSize: '20', sort: 'checkin_desc',
+  });
 });
 
 test('AC-106 状态取值不在允许的取值里', () => {
