@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码把系统现状更新为发布后的整体状态：技术层补上计费口径模块 src/domain/rulebook.mjs（两版口径、分界日写在代码里、没有开关）、领域函数显式传口径、列表改为同一只读快照里由领域函数判断状态再交给 SQL 筛选计数、接口新增字段（/api/me 的 rules/nextRules，详情的 rules/upcomingRules/potRules/pots[].largeFromSwitch，Settlement.rules 及 preRelease 规则）、orders.custody_from 只按原口径写回且现行代码不读、旧单造数入口的可选 checkOut、新的可测控件名称，并按现行代码重核全部受影响文件的行号；产品层改写状态、大盆、加价、转待处置等规则为按口径的整体表述，更新新建页与详情页内容，新增“计费口径”一节（规则 54～60）。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
