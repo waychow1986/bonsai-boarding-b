@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page wide" id="app"></main>
+<script src="app.js"></script>
+<script>
+(function () {
+  shell('list');
+  const app = document.getElementById('app');
+  const TABS = ['all', 'boarding', 'awaiting_pickup', 'custody', 'pending_disposal', 'closed', 'voided'];
+  const status = TABS.includes(Q.get('status')) ? Q.get('status') : 'all';
+  const nursery = ['QS', 'HQ'].includes(Q.get('nursery')) ? Q.get('nursery') : '';
+  const page = Math.max(1, parseInt(Q.get('page') || '1', 10) || 1);
+  const PAGE = 20;
+  const inNursery = [...ORDERS.values()].filter((o) => !nursery || o.nursery === nursery);
+  const counts = Object.fromEntries(TABS.map((t) => [t, 0]));
+  inNursery.forEach((o) => { counts.all += 1; counts[statusOf(o)] += 1; });
+  const rows = inNursery.filter((o) => status === 'all' || statusOf(o) === status)
+    .sort((a, b) => (a.checkIn < b.checkIn ? 1 : a.checkIn > b.checkIn ? -1 : (a.id < b.id ? 1 : -1)));
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE));
+  const shown = rows.slice((page - 1) * PAGE, page * PAGE);
+  const isFin = ME.role === 'finance';
+  const changedTabs = ['awaiting_pickup', 'custody', 'pending_disposal', 'boarding'];
+  const tabLabel = { all: '全部', ...STATUS_LABEL };
+
+  const ready = (o) => statusOf(o) === 'custody' && transferCheck(o).allMet ? '<span class="tag ready ready-tag">可转待处置</span>' : '';
+  const body = shown.length ? shown.map((o) => `<tr${statusOf(o) === 'voided' ? ' class="voided"' : ''}>
+      <td class="mono"><a href="${url('detail.html', { id: o.id })}">${o.id}</a>${o.renewedFrom ? `<div class="small muted">续自 ${o.renewedFrom}</div>` : ''}</td>
+      <td>${esc(o.name)}</td><td class="nowrap">${phone344(o.phone)}</td><td>${o.nursery}</td>
+      <td class="nowrap">${fmd(o.checkIn)}</td><td class="nowrap">${fmd(o.pickup)}</td><td class="num">${o.pots.length}</td>
+      <td>${badge(statusOf(o))}</td>
+      <td class="small"><span class="${ACTIVE.includes(statusOf(o)) ? 'changed' : ''}">${statusNote(o)}</span>${ready(o)} ${pauseTag(o)}</td>
+      <td class="small nowrap">${noticesOf(o).length ? `${fmd(noticesOf(o).slice(-1)[0])} · 共 ${noticesOf(o).length} 次` : '<span class="muted">—</span>'}</td>
+      <td><a href="${url('detail.html', { id: o.id })}">查看</a></td></tr>`).join('')
+    : `<tr><td colspan="11"><div class="empty"><div class="icon">🪴</div>${nursery ? `${nursery} 苗圃` : ''}没有“${tabLabel[status]}”的寄养单</div></td></tr>`;
+
+  const pages = [];
+  for (let i = 1; i <= pageCount; i += 1) pages.push(i === page ? `<span aria-current="page">${i}</span>` : `<a href="${here({ page: i })}">${i}</a>`);
+
+  app.innerHTML = `<div class="page-head"><div class="title-row"><h1>寄养单</h1>${isFin ? '<span class="muted small">财务账号只能查看，不能办理寄养单的操作</span>' : ''}</div>
+      <div class="head-actions">${ME.role === 'supervisor' ? '<button class="btn" disabled title="本次没有改动，原型从略">导出 Excel</button>' : ''}${isFin ? '' : `<a class="btn primary" href="${url('new.html')}">＋ 新建寄养单</a>`}</div></div>
+    <div class="card">
+      <nav class="tabs" aria-label="按状态筛选">${TABS.map((t) => `<a href="${here({ status: t === 'all' ? null : t, page: null })}" aria-selected="${t === status}">${tabLabel[t]} <span class="cnt${changedTabs.includes(t) ? ' changed' : ''}">${counts[t]}</span></a>`).join('')}</nav>
+      <div class="filters"><input type="search" placeholder="客户电话（完整手机号或后四位）" disabled title="本次没有改动，原型从略"><input type="search" placeholder="单号" disabled title="本次没有改动，原型从略">
+        <label class="small">苗圃 <select id="nursery"><option value="">全部苗圃</option><option${nursery === 'QS' ? ' selected' : ''}>QS</option><option${nursery === 'HQ' ? ' selected' : ''}>HQ</option></select></label>
+        <span class="muted small" style="margin-left:auto">共 ${rows.length} 张</span></div>
+      <div class="table-wrap"><table class="orders"><thead><tr><th>单号</th><th>客户姓名</th><th>客户电话</th><th>苗圃</th><th>进园日 ↓</th><th>约定取回日</th><th class="num">盆数</th><th>状态</th><th>说明</th><th>最近通知</th><th></th></tr></thead>
+      <tbody>${body}</tbody></table></div>
+      <div class="pager"><span class="small muted">排序：进园日从新到旧 · 每页 20 张</span><span class="small">第 ${Math.min(page, pageCount)} / ${pageCount} 页</span><div class="pages">${pages.join('')}</div></div>
+    </div>
+    <p class="small muted">浅黄底色：随“今天”适用的口径变化的地方（状态、张数、说明、“可转待处置”）。列表上不显示计费口径，与现在一样。${tbd('R4')}</p>`;
+  document.getElementById('nursery').addEventListener('change', (e) => { location.href = here({ nursery: e.target.value || null, page: null }); });
+})();
+</script>
+</body>
+</html>

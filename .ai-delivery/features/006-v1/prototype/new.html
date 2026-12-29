@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page narrow" id="app"></main>
+<script src="app.js"></script>
+<script>
+(function () {
+  shell('new');
+  const app = document.getElementById('app');
+  if (ME.role === 'finance') {
+    app.innerHTML = `<div class="card"><p>财务账号只能查看，不能办理寄养单的操作</p><p class="muted">新建寄养单由前台或主管办理。</p><a href="${url('list.html')}">← 返回列表</a></div>`;
+    return;
+  }
+  app.innerHTML = `<div class="page-head"><h1>新建寄养单</h1></div>
+    <div class="card"><p class="small muted" style="margin-top:0">新建页本次只有“约定取回日”下方的说明随今天适用的口径变化；其余与现在相同，原型只画出相关部分。</p>
+      <div class="grid2"><div class="field"><label>进园日</label><input class="date-in" type="date" value="${TODAY}" disabled></div>
+      <div class="field"><label>约定取回日</label><input class="date-in" type="date" value="${addD(TODAY, 14)}" disabled>
+        <div class="hint changed">从这天起为“待取”，之后第 ${TODAY_RULE.custodyNth} 个养护日起为“代管”。${tbd('R5')}</div></div></div>
+      <h3>盆栽</h3><p class="small muted">大盆按${TODAY_RULE.label}：盆径 ${TODAY_RULE.largeCm} 厘米及以上（含 ${TODAY_RULE.largeCm} 厘米整），日单价按 1.5 倍计。</p>
+      <div class="form-actions"><a class="btn" href="${url('list.html')}">取消</a><button class="btn primary" disabled title="原型里不保存">保存</button></div></div>`;
+})();
+</script>
+</body>
+</html>
