@@ -1,0 +1,232 @@
+{
+ "orderUnderTest": "JY26QV0019",
+ "results": [
+  {
+   "req": "POST /api/orders",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/customer",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/notices",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "GET /api/orders/JY26QV0019/checkout-preview?date=2026-12-29",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/checkout",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/transfer",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/renewals",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/pauses",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/pauses/20/end",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/pauses/20/cancel",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "GET /api/orders/JY26QV0019/void-preview",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/void",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "GET /api/orders/JY26QV0019/move-preview?nursery=QW",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/orders/JY26QV0019/moves",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/joint-checkouts/options",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/joint-checkouts/preview",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "POST /api/joint-checkouts",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  {
+   "req": "GET /api/orders/export",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "只有主管能导出寄养单清单"
+    }
+   }
+  }
+ ],
+ "exportHtml": {
+  "status": 403,
+  "title": "只有主管能导出寄养单清单"
+ },
+ "orderUnchanged": true,
+ "orderCountBefore": 31,
+ "orderCountAfter": 31,
+ "finDetailActions": {
+  "canCheckOut": false,
+  "canNotice": false,
+  "canRenew": false,
+  "canTransfer": false,
+  "transferDisabledReason": "财务账号只能查看，不能办理寄养单的操作",
+  "canPause": false,
+  "pauseDisabledReason": "财务账号只能查看，不能办理寄养单的操作",
+  "canVoid": false,
+  "voidDisabledReason": "财务账号只能查看，不能办理寄养单的操作",
+  "canMove": false,
+  "moveDisabledReason": "财务账号只能查看，不能办理寄养单的操作",
+  "moveTargets": []
+ },
+ "finSeesCustomer": {
+  "name": "核验客户丙",
+  "phone": "13912340077"
+ },
+ "supDetailActions": {
+  "canCheckOut": true,
+  "canNotice": true,
+  "canRenew": false,
+  "canTransfer": false,
+  "transferDisabledReason": "只有“代管”的单子才能转待处置",
+  "canPause": true,
+  "pauseDisabledReason": null,
+  "canVoid": true,
+  "voidDisabledReason": null,
+  "canMove": true,
+  "moveDisabledReason": null,
+  "moveTargets": [
+   "E2ESUP",
+   "QW"
+  ]
+ },
+ "finListTotal": 27,
+ "finListFirstItemCustomer": {
+  "name": "核验客户丁",
+  "phone": "13912340009"
+ }
+}

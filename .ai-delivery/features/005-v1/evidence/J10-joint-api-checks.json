@@ -1,0 +1,585 @@
+{
+ "ac107_duplicate": {
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "JOINT_CHECKOUT_REJECTED",
+    "message": "选中的单子里有 2 张在2026年11月20日不能一起结账",
+    "orders": [
+     {
+      "id": "JY26QV0015",
+      "reason": "已结束，不能再登记出园"
+     },
+     {
+      "id": "JY26QV0016",
+      "reason": "已结束，不能再登记出园"
+     }
+    ]
+   }
+  },
+  "before": {
+   "jointCheckout": {
+    "id": "HJ26QV001",
+    "nursery": "QV",
+    "date": "2026-11-20",
+    "recordedOn": "2026-12-29",
+    "by": {
+     "name": "核验前台"
+    },
+    "count": 2,
+    "total": "20.7",
+    "orders": [
+     {
+      "id": "JY26QV0015",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "total": "11.5"
+     },
+     {
+      "id": "JY26QV0016",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "total": "9.2"
+     }
+    ]
+   },
+   "total": "11.5",
+   "checkOut": {
+    "date": "2026-11-20",
+    "by": {
+     "name": "核验前台"
+    },
+    "reason": "checkout"
+   }
+  },
+  "after": {
+   "jointCheckout": {
+    "id": "HJ26QV001",
+    "nursery": "QV",
+    "date": "2026-11-20",
+    "recordedOn": "2026-12-29",
+    "by": {
+     "name": "核验前台"
+    },
+    "count": 2,
+    "total": "20.7",
+    "orders": [
+     {
+      "id": "JY26QV0015",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "total": "11.5"
+     },
+     {
+      "id": "JY26QV0016",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "total": "9.2"
+     }
+    ]
+   },
+   "total": "11.5",
+   "checkOut": {
+    "date": "2026-11-20",
+    "by": {
+     "name": "核验前台"
+    },
+    "reason": "checkout"
+   }
+  }
+ },
+ "ac107_concurrent": [
+  {
+   "status": 201,
+   "body": {
+    "jointCheckout": {
+     "id": "HJ26QV002",
+     "nursery": "QV",
+     "date": "2026-12-29",
+     "recordedOn": "2026-12-29",
+     "by": {
+      "name": "核验前台"
+     },
+     "count": 2,
+     "total": "60.0",
+     "orders": [
+      {
+       "id": "JY26QV0020",
+       "status": "closed",
+       "statusLabel": "已结束",
+       "total": "30.0"
+      },
+      {
+       "id": "JY26QV0021",
+       "status": "closed",
+       "statusLabel": "已结束",
+       "total": "30.0"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "JOINT_CHECKOUT_REJECTED",
+     "message": "选中的单子里有 2 张在2026年12月29日不能一起结账",
+     "orders": [
+      {
+       "id": "JY26QV0020",
+       "reason": "已结束，不能再登记出园"
+      },
+      {
+       "id": "JY26QV0021",
+       "reason": "已结束，不能再登记出园"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "ac107_concurrent_after": {
+  "c1": {
+   "id": "HJ26QV002",
+   "nursery": "QV",
+   "date": "2026-12-29",
+   "recordedOn": "2026-12-29",
+   "by": {
+    "name": "核验前台"
+   },
+   "count": 2,
+   "total": "60.0",
+   "orders": [
+    {
+     "id": "JY26QV0020",
+     "status": "closed",
+     "statusLabel": "已结束",
+     "total": "30.0"
+    },
+    {
+     "id": "JY26QV0021",
+     "status": "closed",
+     "statusLabel": "已结束",
+     "total": "30.0"
+    }
+   ]
+  },
+  "c2": {
+   "id": "HJ26QV002",
+   "nursery": "QV",
+   "date": "2026-12-29",
+   "recordedOn": "2026-12-29",
+   "by": {
+    "name": "核验前台"
+   },
+   "count": 2,
+   "total": "60.0",
+   "orders": [
+    {
+     "id": "JY26QV0020",
+     "status": "closed",
+     "statusLabel": "已结束",
+     "total": "30.0"
+    },
+    {
+     "id": "JY26QV0021",
+     "status": "closed",
+     "statusLabel": "已结束",
+     "total": "30.0"
+    }
+   ]
+  }
+ },
+ "a6_preview": {
+  "status": 200,
+  "body": {
+   "from": "JY26QV0022",
+   "date": "2026-12-29",
+   "rules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "largePotCm": "40",
+    "custodyNthDay": 8,
+    "basis": {
+     "kind": "checkout",
+     "date": "2026-12-29"
+    }
+   },
+   "orders": [
+    {
+     "id": "JY26QV0022",
+     "total": "30.0",
+     "settlement": {
+      "total": "30.0",
+      "unroundedTotal": "30",
+      "merged": false,
+      "checkOutDate": "2026-12-29",
+      "totalCareDays": 28,
+      "pausedDays": 0,
+      "minimum": {
+       "applied": false,
+       "topUpDays": 0,
+       "potAmounts": []
+      },
+      "pots": [
+       {
+        "position": 1,
+        "diameterCm": "20",
+        "dailyPrice": "1",
+        "multiplier": "1",
+        "baseDays": 26,
+        "surchargedDays": 2,
+        "amount": "30"
+       }
+      ],
+      "segments": [
+       {
+        "orderId": "JY26QV0022",
+        "checkIn": "2026-12-01",
+        "endDate": "2026-12-29",
+        "endReason": "checkout",
+        "careDays": 28,
+        "pausedDays": 0,
+        "pauses": [],
+        "rows": [
+         {
+          "from": "2026-12-02",
+          "to": "2026-12-19",
+          "status": "boarding",
+          "days": 18,
+          "statusLabel": "在养",
+          "surcharged": false,
+          "potAmounts": [
+           "18"
+          ],
+          "paused": false,
+          "pause": null
+         },
+         {
+          "from": "2026-12-20",
+          "to": "2026-12-27",
+          "status": "awaiting_pickup",
+          "days": 8,
+          "statusLabel": "待取",
+          "surcharged": false,
+          "potAmounts": [
+           "8"
+          ],
+          "paused": false,
+          "pause": null
+         },
+         {
+          "from": "2026-12-28",
+          "to": "2026-12-29",
+          "status": "custody",
+          "days": 2,
+          "statusLabel": "代管",
+          "surcharged": true,
+          "potAmounts": [
+           "4"
+          ],
+          "paused": false,
+          "pause": null
+         }
+        ]
+       }
+      ],
+      "rules": {
+       "version": "original",
+       "label": "原口径（2027年3月1日前）",
+       "largePotCm": "40",
+       "custodyNthDay": 8,
+       "basis": {
+        "kind": "checkout",
+        "date": "2026-12-29"
+       },
+       "preRelease": false
+      }
+     }
+    },
+    {
+     "id": "JY26QV0023",
+     "total": "30.0",
+     "settlement": {
+      "total": "30.0",
+      "unroundedTotal": "30",
+      "merged": false,
+      "checkOutDate": "2026-12-29",
+      "totalCareDays": 28,
+      "pausedDays": 0,
+      "minimum": {
+       "applied": false,
+       "topUpDays": 0,
+       "potAmounts": []
+      },
+      "pots": [
+       {
+        "position": 1,
+        "diameterCm": "20",
+        "dailyPrice": "1",
+        "multiplier": "1",
+        "baseDays": 26,
+        "surchargedDays": 2,
+        "amount": "30"
+       }
+      ],
+      "segments": [
+       {
+        "orderId": "JY26QV0023",
+        "checkIn": "2026-12-01",
+        "endDate": "2026-12-29",
+        "endReason": "checkout",
+        "careDays": 28,
+        "pausedDays": 0,
+        "pauses": [],
+        "rows": [
+         {
+          "from": "2026-12-02",
+          "to": "2026-12-19",
+          "status": "boarding",
+          "days": 18,
+          "statusLabel": "在养",
+          "surcharged": false,
+          "potAmounts": [
+           "18"
+          ],
+          "paused": false,
+          "pause": null
+         },
+         {
+          "from": "2026-12-20",
+          "to": "2026-12-27",
+          "status": "awaiting_pickup",
+          "days": 8,
+          "statusLabel": "待取",
+          "surcharged": false,
+          "potAmounts": [
+           "8"
+          ],
+          "paused": false,
+          "pause": null
+         },
+         {
+          "from": "2026-12-28",
+          "to": "2026-12-29",
+          "status": "custody",
+          "days": 2,
+          "statusLabel": "代管",
+          "surcharged": true,
+          "potAmounts": [
+           "4"
+          ],
+          "paused": false,
+          "pause": null
+         }
+        ]
+       }
+      ],
+      "rules": {
+       "version": "original",
+       "label": "原口径（2027年3月1日前）",
+       "largePotCm": "40",
+       "custodyNthDay": 8,
+       "basis": {
+        "kind": "checkout",
+        "date": "2026-12-29"
+       },
+       "preRelease": false
+      }
+     }
+    }
+   ],
+   "count": 2,
+   "total": "60.0"
+  }
+ },
+ "a6_solo_checkout_q2": {
+  "status": 200,
+  "total": "28.0",
+  "jointCheckout": null
+ },
+ "a6_confirm_after_change": {
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "JOINT_CHECKOUT_REJECTED",
+    "message": "选中的单子里有 1 张在2026年12月29日不能一起结账",
+    "orders": [
+     {
+      "id": "JY26QV0023",
+      "reason": "已结束，不能再登记出园"
+     }
+    ]
+   }
+  }
+ },
+ "a6_q1_after": {
+  "status": "custody",
+  "checkOut": null,
+  "settlement": null,
+  "jointCheckout": null
+ },
+ "ac106_next_joint": {
+  "status": 201,
+  "body": {
+   "jointCheckout": {
+    "id": "HJ26QV003",
+    "nursery": "QV",
+    "date": "2026-12-29",
+    "recordedOn": "2026-12-29",
+    "by": {
+     "name": "核验前台"
+    },
+    "count": 2,
+    "total": "60.0",
+    "orders": [
+     {
+      "id": "JY26QV0022",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "total": "30.0"
+     },
+     {
+      "id": "JY26QV0024",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "total": "30.0"
+     }
+    ]
+   }
+  }
+ },
+ "ac106_new_order_after_joints": "JY26QV0025",
+ "options_same_phone_closed_voided": {
+  "status": 200,
+  "body": {
+   "from": {
+    "id": "JY26QV0018",
+    "nursery": "QV",
+    "customer": {
+     "name": "核验客户乙",
+     "phone": "13912340009"
+    }
+   },
+   "date": "2026-12-29",
+   "today": "2026-12-29",
+   "orders": [
+    {
+     "id": "JY26QV0018",
+     "source": "from",
+     "nursery": "QV",
+     "status": "boarding",
+     "statusLabel": "在养",
+     "checkIn": "2026-11-25",
+     "pickupDate": "2026-12-31",
+     "potCount": 1,
+     "customer": {
+      "name": "核验客户乙",
+      "phone": "13912340009"
+     },
+     "eligible": true,
+     "reason": null
+    },
+    {
+     "id": "JY26QV0016",
+     "source": "added",
+     "nursery": "QV",
+     "status": "closed",
+     "statusLabel": "已结束",
+     "checkIn": "2026-11-12",
+     "pickupDate": "2026-11-25",
+     "potCount": 1,
+     "customer": {
+      "name": "核验客户乙",
+      "phone": "13912340009"
+     },
+     "eligible": false,
+     "reason": "已结束，不能再登记出园"
+    },
+    {
+     "id": "JY26QV0026",
+     "source": "added",
+     "nursery": "QV",
+     "status": "voided",
+     "statusLabel": "已作废",
+     "checkIn": "2026-12-01",
+     "pickupDate": "2026-12-20",
+     "potCount": 1,
+     "customer": {
+      "name": "核验客户丁",
+      "phone": "13912340009"
+     },
+     "eligible": false,
+     "reason": "已作废，不能登记出园"
+    },
+    {
+     "id": "JY26QV0019",
+     "source": "added",
+     "nursery": "QV",
+     "status": "boarding",
+     "statusLabel": "在养",
+     "checkIn": "2026-11-12",
+     "pickupDate": "2026-12-31",
+     "potCount": 1,
+     "customer": {
+      "name": "核验客户丙",
+      "phone": "13912340077"
+     },
+     "eligible": false,
+     "reason": "客户电话与 JY26QV0018（139 1234 0009）不同，不能一起结账"
+    }
+   ],
+   "missing": []
+  }
+ },
+ "preview_one_order": {
+  "status": 400,
+  "body": {
+   "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "至少选 2 张单才能一起结账；只结一张请用“登记出园”。",
+    "problems": [
+     {
+      "field": "orderIds",
+      "message": "至少选 2 张单才能一起结账；只结一张请用“登记出园”。"
+     }
+    ]
+   }
+  }
+ },
+ "finance_joint": {
+  "options": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  "preview": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  "confirm": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "财务账号只能查看，不能办理寄养单的操作"
+    }
+   }
+  },
+  "o18_status_before_after": [
+   "boarding",
+   "boarding",
+   null
+  ]
+ }
+}

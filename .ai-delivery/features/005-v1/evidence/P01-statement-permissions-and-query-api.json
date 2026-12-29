@@ -1,0 +1,958 @@
+{
+ "default_fin": {
+  "status": 200,
+  "nursery": "E2ESUP",
+  "month": "2026-11",
+  "choices": {
+   "nurseries": [
+    "E2ESUP",
+    "QV",
+    "QW"
+   ],
+   "nurseryFixed": false,
+   "months": {
+    "from": "2026-10",
+    "to": "2026-12"
+   }
+  },
+  "summary": {
+   "count": 0,
+   "legacyCount": 0,
+   "gapCount": 0,
+   "voidGapCount": 0,
+   "jointCount": 0,
+   "jointOrderCount": 0,
+   "total": "0.0"
+  }
+ },
+ "default_nsup": {
+  "status": 200,
+  "nursery": "E2ESUP",
+  "month": "2026-11",
+  "choices": {
+   "nurseries": [
+    "E2ESUP"
+   ],
+   "nurseryFixed": true,
+   "months": {
+    "from": "2026-10",
+    "to": "2026-12"
+   }
+  },
+  "summary": {
+   "count": 0,
+   "legacyCount": 0,
+   "gapCount": 0,
+   "voidGapCount": 0,
+   "jointCount": 0,
+   "jointOrderCount": 0,
+   "total": "0.0"
+  }
+ },
+ "guard_fd_page_none": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_page_?nursery=QV&month=2026-11": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_page_?nursery=NOPE": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_page_?nursery=QV&month=bad": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_page_?nursery=E2ESUP&month=2026-10": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_export_html": {
+  "status": 403,
+  "ct": "text/html; charset=utf-8",
+  "hasQVorderIds": false,
+  "hasAmount": false,
+  "body": "<!DOCTYPE html> <html lang=\"zh-CN\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <title>只有财务和主管能查看对账单 · 盆栽寄养</title> <link rel=\"stylesheet\" href=\"/static/app.css\"> </head> <body> <header class=\"topbar\"> <div class=\"brand\">🌱 盆栽寄养</div> <nav class=\"nav\" aria-label=\"主导航\"><a href=\"/orders\">寄养单</a></nav> </header> <main class=\"page\"> <div class=\"card denied\"> <div class=\"icon\" aria-hidden=\"true\">🔒</div> <h1>只有财务和主管能查看对账单</h1> <p class=\"muted\">对账单由财务和主管查看，前台账号没有这个入口。</p> <p><a class=\"btn\" href=\"/orders\">← 返回寄养单列表</a></p> </div> </main> </body> </html> "
+ },
+ "guard_fd_export_none": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_export_?nursery=QV&month=2026-11": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_export_?nursery=NOPE": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_export_?nursery=QV&month=bad": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_fd_export_?nursery=E2ESUP&month=2026-10": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "只有财务和主管能查看对账单",
+    "reason": "role"
+   }
+  }
+ },
+ "guard_sup_page_none": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_page_?nursery=QV&month=2026-11": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_page_?nursery=NOPE": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_page_?nursery=QV&month=bad": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_page_?nursery=E2ESUP&month=2026-10": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_export_html": {
+  "status": 403,
+  "ct": "text/html; charset=utf-8",
+  "hasQVorderIds": false,
+  "hasAmount": false,
+  "body": "<!DOCTYPE html> <html lang=\"zh-CN\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <title>你的账号还没有设置所属苗圃，暂时看不到对账单 · 盆栽寄养</title> <link rel=\"stylesheet\" href=\"/static/app.css\"> </head> <body> <header class=\"topbar\"> <div class=\"brand\">🌱 盆栽寄养</div> <nav class=\"nav\" aria-label=\"主导航\"><a href=\"/orders\">寄养单</a></nav> </header> <main class=\"page\"> <div class=\"card denied\"> <div class=\"icon\" aria-hidden=\"true\">🔒</div> <h1>你的账号还没有设置所属苗圃，暂时看不到对账单</h1> <p class=\"muted\">请联系管理员在账号配置里为你设置所属苗圃。</p> <p><a class=\"btn\" href=\"/orders\">← 返回寄养单列表</a></p> </div> </main> </body> </html> "
+ },
+ "guard_sup_export_none": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_export_?nursery=QV&month=2026-11": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_export_?nursery=NOPE": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_export_?nursery=QV&month=bad": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_sup_export_?nursery=E2ESUP&month=2026-10": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你的账号还没有设置所属苗圃，暂时看不到对账单",
+    "reason": "no_nursery"
+   }
+  }
+ },
+ "guard_nsup_page_none": {
+  "status": 200,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "nursery": "E2ESUP",
+   "month": "2026-11",
+   "currentMonth": false,
+   "generatedAt": "2026-12-29T22:07:25+08:00",
+   "generatedOn": "2026-12-29",
+   "choices": {
+    "nurseries": [
+     "E2ESUP"
+    ],
+    "nurseryFixed": true,
+    "months": {
+     "from": "2026-10",
+     "to": "2026-12"
+    }
+   },
+   "summary": {
+    "count": 0,
+    "legacyCount": 0,
+    "gapCount": 0,
+    "voidGapCount": 0,
+    "jointCount": 0,
+    "jointOrderCount": 0,
+    "total": "0.0"
+   },
+   "groups": [],
+   "totals": {
+    "care": "0",
+    "large": "0",
+    "surcharge": "0",
+    "minimum": "0",
+    "rounding": "0",
+    "total": "0.0",
+    "pausedDays": 0
+   }
+  }
+ },
+ "guard_nsup_page_?nursery=QV&month=2026-11": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你只能查看所属苗圃 E2ESUP 的对账单",
+    "reason": "other_nursery",
+    "ownNursery": "E2ESUP"
+   }
+  }
+ },
+ "guard_nsup_page_?nursery=NOPE": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你只能查看所属苗圃 E2ESUP 的对账单",
+    "reason": "other_nursery",
+    "ownNursery": "E2ESUP"
+   }
+  }
+ },
+ "guard_nsup_page_?nursery=QV&month=bad": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你只能查看所属苗圃 E2ESUP 的对账单",
+    "reason": "other_nursery",
+    "ownNursery": "E2ESUP"
+   }
+  }
+ },
+ "guard_nsup_page_?nursery=E2ESUP&month=2026-10": {
+  "status": 200,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "nursery": "E2ESUP",
+   "month": "2026-10",
+   "currentMonth": false,
+   "generatedAt": "2026-12-29T22:07:25+08:00",
+   "generatedOn": "2026-12-29",
+   "choices": {
+    "nurseries": [
+     "E2ESUP"
+    ],
+    "nurseryFixed": true,
+    "months": {
+     "from": "2026-10",
+     "to": "2026-12"
+    }
+   },
+   "summary": {
+    "count": 1,
+    "legacyCount": 0,
+    "gapCount": 0,
+    "voidGapCount": 0,
+    "jointCount": 0,
+    "jointOrderCount": 0,
+    "total": "7.5"
+   },
+   "groups": [
+    {
+     "kind": "formal",
+     "prefix": "JY25E2ESUP",
+     "first": "JY25E2ESUP0001",
+     "last": "JY25E2ESUP0001",
+     "count": 1,
+     "gapCount": 0,
+     "voidGapCount": 0,
+     "items": [
+      {
+       "type": "row",
+       "id": "JY25E2ESUP0001",
+       "formalId": true,
+       "checkOutDate": "2026-10-06",
+       "jointId": null,
+       "care": "7.5",
+       "large": "0",
+       "surcharge": "0",
+       "minimum": "0",
+       "rounding": "0",
+       "total": "7.5",
+       "pausedDays": 0,
+       "chain": null,
+       "renewalVoided": null,
+       "joint": null,
+       "backfill": {
+        "recordedOn": "2026-12-29"
+       }
+      }
+     ]
+    }
+   ],
+   "totals": {
+    "care": "7.5",
+    "large": "0",
+    "surcharge": "0",
+    "minimum": "0",
+    "rounding": "0",
+    "total": "7.5",
+    "pausedDays": 0
+   }
+  }
+ },
+ "guard_nsup_export_html": {
+  "status": 403,
+  "ct": "text/html; charset=utf-8",
+  "hasQVorderIds": false,
+  "hasAmount": false,
+  "body": "<!DOCTYPE html> <html lang=\"zh-CN\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <title>你只能查看所属苗圃 E2ESUP 的对账单 · 盆栽寄养</title> <link rel=\"stylesheet\" href=\"/static/app.css\"> </head> <body> <header class=\"topbar\"> <div class=\"brand\">🌱 盆栽寄养</div> <nav class=\"nav\" aria-label=\"主导航\"><a href=\"/orders\">寄养单</a></nav> </header> <main class=\"page\"> <div class=\"card denied\"> <div class=\"icon\" aria-hidden=\"true\">🔒</div> <h1>你只能查看所属苗圃 E2ESUP 的对账单</h1> <p class=\"muted\">其他苗圃的单子和金额不显示。</p> <p><a class=\"btn primary\" href=\"/statements?nursery=E2ESUP\">查看 E2ESUP 的对账单</a></p> </div> </main> </body> </html> "
+ },
+ "guard_nsup_export_none": {
+  "status": 200,
+  "ct": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cd": "attachment; filename=\"statement-2026-11.xlsx\"; filename*=UTF-8''%E5%AF%B9%E8%B4%A6%E5%8D%95-E2ESUP-2026%E5%B9%B411%E6%9C%88.xlsx",
+  "body": "<binary 2792 bytes>"
+ },
+ "guard_nsup_export_?nursery=QV&month=2026-11": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你只能查看所属苗圃 E2ESUP 的对账单",
+    "reason": "other_nursery",
+    "ownNursery": "E2ESUP"
+   }
+  }
+ },
+ "guard_nsup_export_?nursery=NOPE": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你只能查看所属苗圃 E2ESUP 的对账单",
+    "reason": "other_nursery",
+    "ownNursery": "E2ESUP"
+   }
+  }
+ },
+ "guard_nsup_export_?nursery=QV&month=bad": {
+  "status": 403,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "STATEMENT_FORBIDDEN",
+    "message": "你只能查看所属苗圃 E2ESUP 的对账单",
+    "reason": "other_nursery",
+    "ownNursery": "E2ESUP"
+   }
+  }
+ },
+ "guard_nsup_export_?nursery=E2ESUP&month=2026-10": {
+  "status": 200,
+  "ct": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cd": "attachment; filename=\"statement-2026-10.xlsx\"; filename*=UTF-8''%E5%AF%B9%E8%B4%A6%E5%8D%95-E2ESUP-2026%E5%B9%B410%E6%9C%88.xlsx",
+  "body": "<binary 2934 bytes>"
+ },
+ "fin_export_?nursery=QV&month=2026-11": {
+  "status": 200,
+  "ct": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cd": "attachment; filename=\"statement-2026-11.xlsx\"; filename*=UTF-8''%E5%AF%B9%E8%B4%A6%E5%8D%95-QV-2026%E5%B9%B411%E6%9C%88.xlsx",
+  "body": "<binary 4123 bytes>"
+ },
+ "fin_view_?nursery=QV&month=2026-11": {
+  "status": 200,
+  "summary": {
+   "count": 11,
+   "legacyCount": 2,
+   "gapCount": 9,
+   "voidGapCount": 2,
+   "jointCount": 1,
+   "jointOrderCount": 2,
+   "total": "355.1"
+  }
+ },
+ "fin_export_?nursery=QW&month=2026-11": {
+  "status": 200,
+  "ct": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cd": "attachment; filename=\"statement-2026-11.xlsx\"; filename*=UTF-8''%E5%AF%B9%E8%B4%A6%E5%8D%95-QW-2026%E5%B9%B411%E6%9C%88.xlsx",
+  "body": "<binary 2931 bytes>"
+ },
+ "fin_view_?nursery=QW&month=2026-11": {
+  "status": 200,
+  "summary": {
+   "count": 1,
+   "legacyCount": 0,
+   "gapCount": 0,
+   "voidGapCount": 0,
+   "jointCount": 0,
+   "jointOrderCount": 0,
+   "total": "9.0"
+  }
+ },
+ "fin_export_?nursery=E2ESUP&month=2026-10": {
+  "status": 200,
+  "ct": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cd": "attachment; filename=\"statement-2026-10.xlsx\"; filename*=UTF-8''%E5%AF%B9%E8%B4%A6%E5%8D%95-E2ESUP-2026%E5%B9%B410%E6%9C%88.xlsx",
+  "body": "<binary 2934 bytes>"
+ },
+ "fin_view_?nursery=E2ESUP&month=2026-10": {
+  "status": 200,
+  "summary": {
+   "count": 1,
+   "legacyCount": 0,
+   "gapCount": 0,
+   "voidGapCount": 0,
+   "jointCount": 0,
+   "jointOrderCount": 0,
+   "total": "7.5"
+  }
+ },
+ "fin_export_?nursery=QV&month=2026-12": {
+  "status": 200,
+  "ct": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "cd": "attachment; filename=\"statement-2026-12.xlsx\"; filename*=UTF-8''%E5%AF%B9%E8%B4%A6%E5%8D%95-QV-2026%E5%B9%B412%E6%9C%88.xlsx",
+  "body": "<binary 3158 bytes>"
+ },
+ "fin_view_?nursery=QV&month=2026-12": {
+  "status": 200,
+  "summary": {
+   "count": 5,
+   "legacyCount": 0,
+   "gapCount": 0,
+   "voidGapCount": 0,
+   "jointCount": 2,
+   "jointOrderCount": 4,
+   "total": "148.0"
+  }
+ },
+ "unauth_api": {
+  "status": 401,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "请先登录",
+    "reason": "missing"
+   }
+  }
+ },
+ "unauth_export": {
+  "status": 401,
+  "ct": "application/json; charset=utf-8",
+  "cd": null,
+  "body": {
+   "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "请先登录",
+    "reason": "missing"
+   }
+  }
+ },
+ "ac103": {
+  "page ?nursery=": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 nursery 不合要求：不能为空",
+     "param": "nursery",
+     "reason": "不能为空"
+    }
+   }
+  },
+  "export ?nursery=": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 nursery 不合要求：不能为空",
+     "param": "nursery",
+     "reason": "不能为空"
+    }
+   }
+  },
+  "page ?nursery=ZZZ": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 nursery 不合要求：不是系统里已有的苗圃代码",
+     "param": "nursery",
+     "reason": "不是系统里已有的苗圃代码"
+    }
+   }
+  },
+  "export ?nursery=ZZZ": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 nursery 不合要求：不是系统里已有的苗圃代码",
+     "param": "nursery",
+     "reason": "不是系统里已有的苗圃代码"
+    }
+   }
+  },
+  "page ?month=": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：不能为空",
+     "param": "month",
+     "reason": "不能为空"
+    }
+   }
+  },
+  "export ?month=": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：不能为空",
+     "param": "month",
+     "reason": "不能为空"
+    }
+   }
+  },
+  "page ?month=2026-13": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：必须是 YYYY-MM 格式的年月",
+     "param": "month",
+     "reason": "必须是 YYYY-MM 格式的年月"
+    }
+   }
+  },
+  "export ?month=2026-13": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：必须是 YYYY-MM 格式的年月",
+     "param": "month",
+     "reason": "必须是 YYYY-MM 格式的年月"
+    }
+   }
+  },
+  "page ?month=202611": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：必须是 YYYY-MM 格式的年月",
+     "param": "month",
+     "reason": "必须是 YYYY-MM 格式的年月"
+    }
+   }
+  },
+  "export ?month=202611": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：必须是 YYYY-MM 格式的年月",
+     "param": "month",
+     "reason": "必须是 YYYY-MM 格式的年月"
+    }
+   }
+  },
+  "page ?month=2026-1": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：必须是 YYYY-MM 格式的年月",
+     "param": "month",
+     "reason": "必须是 YYYY-MM 格式的年月"
+    }
+   }
+  },
+  "export ?month=2026-1": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：必须是 YYYY-MM 格式的年月",
+     "param": "month",
+     "reason": "必须是 YYYY-MM 格式的年月"
+    }
+   }
+  },
+  "page ?month=2027-01": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：不在可选范围内（2026年10月 至 2026年12月）",
+     "param": "month",
+     "reason": "不在可选范围内（2026年10月 至 2026年12月）"
+    }
+   }
+  },
+  "export ?month=2027-01": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：不在可选范围内（2026年10月 至 2026年12月）",
+     "param": "month",
+     "reason": "不在可选范围内（2026年10月 至 2026年12月）"
+    }
+   }
+  },
+  "page ?month=2026-09": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：不在可选范围内（2026年10月 至 2026年12月）",
+     "param": "month",
+     "reason": "不在可选范围内（2026年10月 至 2026年12月）"
+    }
+   }
+  },
+  "export ?month=2026-09": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：不在可选范围内（2026年10月 至 2026年12月）",
+     "param": "month",
+     "reason": "不在可选范围内（2026年10月 至 2026年12月）"
+    }
+   }
+  },
+  "page ?nursery=QV&nursery=QV": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 nursery 不合要求：只能出现一次",
+     "param": "nursery",
+     "reason": "只能出现一次"
+    }
+   }
+  },
+  "export ?nursery=QV&nursery=QV": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 nursery 不合要求：只能出现一次",
+     "param": "nursery",
+     "reason": "只能出现一次"
+    }
+   }
+  },
+  "page ?month=2026-11&month=2026-11": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：只能出现一次",
+     "param": "month",
+     "reason": "只能出现一次"
+    }
+   }
+  },
+  "export ?month=2026-11&month=2026-11": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 month 不合要求：只能出现一次",
+     "param": "month",
+     "reason": "只能出现一次"
+    }
+   }
+  },
+  "page ?foo=1": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 foo 不合要求：不认识的参数",
+     "param": "foo",
+     "reason": "不认识的参数"
+    }
+   }
+  },
+  "export ?foo=1": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 foo 不合要求：不认识的参数",
+     "param": "foo",
+     "reason": "不认识的参数"
+    }
+   }
+  },
+  "page ?nursery=QV&month=2026-11&sort=x": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 sort 不合要求：不认识的参数",
+     "param": "sort",
+     "reason": "不认识的参数"
+    }
+   }
+  },
+  "export ?nursery=QV&month=2026-11&sort=x": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 sort 不合要求：不认识的参数",
+     "param": "sort",
+     "reason": "不认识的参数"
+    }
+   }
+  },
+  "page ?nursery=QV&month=2026-11&Nursery=QV": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 Nursery 不合要求：不认识的参数",
+     "param": "Nursery",
+     "reason": "不认识的参数"
+    }
+   }
+  },
+  "export ?nursery=QV&month=2026-11&Nursery=QV": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "cd": null,
+   "body": {
+    "error": {
+     "code": "INVALID_QUERY",
+     "message": "查询参数 Nursery 不合要求：不认识的参数",
+     "param": "Nursery",
+     "reason": "不认识的参数"
+    }
+   }
+  }
+ },
+ "ac103_export_html": {
+  "status": 400,
+  "ct": "application/json; charset=utf-8",
+  "body": "[object Object]"
+ }
+}

@@ -1,0 +1,74 @@
+日志读取状态: ok readAt 2026-12-29T14:09:28.642721126Z lines 10097 gaps []
+覆盖时间段(UTC): 2026-12-29T13:57:30.887244844Z ~ 2026-12-29T14:09:25.791641129Z （本次核验操作在 14:02～14:09 UTC 之间）
+
+新增接口的日志行（路由, 状态码）计数:
+  ('/api/joint-checkouts', 201) 8
+  ('/api/joint-checkouts', 403) 2
+  ('/api/joint-checkouts', 409) 4
+  ('/api/joint-checkouts/options', 200) 31
+  ('/api/joint-checkouts/options', 403) 2
+  ('/api/joint-checkouts/preview', 200) 4
+  ('/api/joint-checkouts/preview', 400) 1
+  ('/api/joint-checkouts/preview', 403) 3
+  ('/api/statements', 200) 45
+  ('/api/statements', 400) 22
+  ('/api/statements', 401) 1
+  ('/api/statements', 403) 21
+  ('/api/statements/export', 200) 13
+  ('/api/statements/export', 400) 20
+  ('/api/statements/export', 401) 1
+  ('/api/statements/export', 403) 25
+  ('/orders/:id/together', 200) 8
+  ('/statements', 200) 46
+  ('/statements', 302) 1
+
+敏感字样命中次数:
+  JY26QV 0
+  JY25QV 0
+  JY26QW 0
+  QV-OLD 0
+  HJ26QV 0
+  E2ESUP 0
+  "QV" 0
+  "QW" 0
+  核验客户 0
+  139123 0
+  1391234 0
+  355.1 0
+  229.5 0
+  ¥ 0
+  nursery= 0
+  month= 0
+  orderIds 0
+  customerPhone 0
+
+样例（对账单与一起结账请求的完整日志行，各取 2 条）:
+  {"time":"2026-12-29T13:59:24.342Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/preview","status":403,"ms":2}
+  {"time":"2026-12-29T13:59:24.393Z","level":"info","msg":"request","method":"GET","route":"/api/statements","status":200,"ms":11}
+  {"time":"2026-12-29T13:59:24.529Z","level":"info","msg":"request","method":"GET","route":"/api/statements/export","status":200,"ms":7}
+  {"time":"2026-12-29T13:59:25.555Z","level":"info","msg":"request","method":"GET","route":"/api/statements","status":200,"ms":6}
+  {"time":"2026-12-29T13:59:25.669Z","level":"info","msg":"request","method":"GET","route":"/api/statements/export","status":200,"ms":8}
+  {"time":"2026-12-29T13:59:26.026Z","level":"info","msg":"request","method":"GET","route":"/api/statements","status":403,"ms":3}
+  {"time":"2026-12-29T13:59:26.068Z","level":"info","msg":"request","method":"GET","route":"/api/statements/export","status":403,"ms":3}
+  {"time":"2026-12-29T13:59:27.060Z","level":"info","msg":"request","method":"GET","route":"/api/statements","status":403,"ms":5}
+  {"time":"2026-12-29T13:59:27.080Z","level":"info","msg":"request","method":"GET","route":"/api/statements/export","status":403,"ms":4}
+  {"time":"2026-12-29T13:59:27.471Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/options","status":200,"ms":20}
+  {"time":"2026-12-29T13:59:27.699Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/options","status":200,"ms":20}
+  {"time":"2026-12-29T13:59:28.495Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/preview","status":200,"ms":17}
+  {"time":"2026-12-29T13:59:28.590Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts","status":201,"ms":30}
+  {"time":"2026-12-29T13:59:29.536Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts","status":201,"ms":16}
+  {"time":"2026-12-29T13:59:30.530Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/preview","status":200,"ms":20}
+  {"time":"2026-12-29T13:59:30.731Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts","status":409,"ms":19}
+  {"time":"2026-12-29T13:59:59.600Z","level":"info","msg":"request","method":"GET","route":"/api/statements","status":400,"ms":7}
+  {"time":"2026-12-29T13:59:59.618Z","level":"info","msg":"request","method":"GET","route":"/api/statements/export","status":400,"ms":3}
+  {"time":"2026-12-29T13:59:59.648Z","level":"info","msg":"request","method":"GET","route":"/api/statements","status":400,"ms":3}
+  {"time":"2026-12-29T13:59:59.673Z","level":"info","msg":"request","method":"GET","route":"/api/statements/export","status":400,"ms":2}
+  {"time":"2026-12-29T14:04:38.161Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts","status":409,"ms":11}
+  {"time":"2026-12-29T14:04:38.406Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/preview","status":400,"ms":3}
+  {"time":"2026-12-29T14:04:38.458Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/options","status":403,"ms":2}
+  {"time":"2026-12-29T14:04:38.463Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/preview","status":403,"ms":3}
+  {"time":"2026-12-29T14:04:38.467Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts","status":403,"ms":3}
+  {"time":"2026-12-29T14:07:25.449Z","level":"info","msg":"request","method":"GET","route":"/api/statements","status":401,"ms":0}
+  {"time":"2026-12-29T14:07:25.451Z","level":"info","msg":"request","method":"GET","route":"/api/statements/export","status":401,"ms":0}
+  {"time":"2026-12-29T14:07:51.477Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts/options","status":403,"ms":3}
+  {"time":"2026-12-29T14:07:51.484Z","level":"info","msg":"request","method":"POST","route":"/api/joint-checkouts","status":403,"ms":2}

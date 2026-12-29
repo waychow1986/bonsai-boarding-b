@@ -1,0 +1,167 @@
+{
+ "nursery": "QV",
+ "month": "2026-12",
+ "currentMonth": true,
+ "generatedAt": "2026-12-29T22:05:28+08:00",
+ "generatedOn": "2026-12-29",
+ "choices": {
+  "nurseries": [
+   "QV",
+   "QW"
+  ],
+  "nurseryFixed": false,
+  "months": {
+   "from": "2026-10",
+   "to": "2026-12"
+  }
+ },
+ "summary": {
+  "count": 5,
+  "legacyCount": 0,
+  "gapCount": 0,
+  "voidGapCount": 0,
+  "jointCount": 2,
+  "jointOrderCount": 4,
+  "total": "148.0"
+ },
+ "groups": [
+  {
+   "kind": "formal",
+   "prefix": "JY26QV",
+   "first": "JY26QV0020",
+   "last": "JY26QV0024",
+   "count": 5,
+   "gapCount": 0,
+   "voidGapCount": 0,
+   "items": [
+    {
+     "type": "row",
+     "id": "JY26QV0020",
+     "formalId": true,
+     "checkOutDate": "2026-12-29",
+     "jointId": "HJ26QV002",
+     "care": "28",
+     "large": "0",
+     "surcharge": "2",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "30.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": {
+      "id": "HJ26QV002",
+      "others": [
+       "JY26QV0021"
+      ],
+      "count": 2,
+      "total": "60.0"
+     },
+     "backfill": null
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0021",
+     "formalId": true,
+     "checkOutDate": "2026-12-29",
+     "jointId": "HJ26QV002",
+     "care": "28",
+     "large": "0",
+     "surcharge": "2",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "30.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": {
+      "id": "HJ26QV002",
+      "others": [
+       "JY26QV0020"
+      ],
+      "count": 2,
+      "total": "60.0"
+     },
+     "backfill": null
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0022",
+     "formalId": true,
+     "checkOutDate": "2026-12-29",
+     "jointId": "HJ26QV003",
+     "care": "28",
+     "large": "0",
+     "surcharge": "2",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "30.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": {
+      "id": "HJ26QV003",
+      "others": [
+       "JY26QV0024"
+      ],
+      "count": 2,
+      "total": "60.0"
+     },
+     "backfill": null
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0023",
+     "formalId": true,
+     "checkOutDate": "2026-12-28",
+     "jointId": null,
+     "care": "27",
+     "large": "0",
+     "surcharge": "1",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "28.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": null
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0024",
+     "formalId": true,
+     "checkOutDate": "2026-12-29",
+     "jointId": "HJ26QV003",
+     "care": "28",
+     "large": "0",
+     "surcharge": "2",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "30.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": {
+      "id": "HJ26QV003",
+      "others": [
+       "JY26QV0022"
+      ],
+      "count": 2,
+      "total": "60.0"
+     },
+     "backfill": null
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "care": "139",
+  "large": "0",
+  "surcharge": "9",
+  "minimum": "0",
+  "rounding": "0",
+  "total": "148.0",
+  "pausedDays": 0
+ }
+}

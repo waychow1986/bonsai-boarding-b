@@ -1,0 +1,695 @@
+[
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340002",
+   "nursery": "QW",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-01",
+   "pickupDate": "2026-11-05",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QW0001",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QW0001/checkout",
+  "body": {
+   "date": "2026-11-10"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QW0001",
+   "status": "closed",
+   "total": "9.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-01",
+   "pickupDate": "2026-11-05",
+   "pots": [
+    {
+     "diameterCm": 30,
+     "dailyPrice": 2.31
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0001",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-10-01",
+   "pickupDate": "2026-10-05",
+   "pots": [
+    {
+     "diameterCm": 45,
+     "dailyPrice": 3
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0002",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-10",
+   "pickupDate": "2026-11-12",
+   "pots": [
+    {
+     "diameterCm": 42,
+     "dailyPrice": 1.333
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0003",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-01",
+   "pickupDate": "2026-11-30",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0004",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-10-01",
+   "pickupDate": "2026-10-05",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0005",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-10-01",
+   "pickupDate": "2026-10-05",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0006",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-10-01",
+   "pickupDate": "2026-10-05",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0007",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-01",
+   "pickupDate": "2027-06-30",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0008",
+   "status": "boarding"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-10-20",
+   "pickupDate": "2026-10-25",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0009",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0009/renewals",
+  "body": {
+   "renewDate": "2026-11-01",
+   "pickupDate": "2026-11-05"
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0010",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-01",
+   "pickupDate": "2027-01-10",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0011",
+   "status": "boarding"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/test-support/used-serials",
+  "body": {
+   "nursery": "QV",
+   "orderedOn": "2026-10-01"
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0012"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-10-01",
+   "pickupDate": "2026-10-10",
+   "pots": [
+    {
+     "diameterCm": 30,
+     "dailyPrice": 0.5
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0013",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0013/renewals",
+  "body": {
+   "renewDate": "2026-11-08",
+   "pickupDate": "2026-11-30"
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0014",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户乙",
+   "customerPhone": "13912340009",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-10",
+   "pickupDate": "2026-11-25",
+   "pots": [
+    {
+     "diameterCm": 25,
+     "dailyPrice": 1.15
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0015",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户乙",
+   "customerPhone": "13912340009",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-12",
+   "pickupDate": "2026-11-25",
+   "pots": [
+    {
+     "diameterCm": 50,
+     "dailyPrice": 0.77
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0016",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-25",
+   "pickupDate": "2026-11-28",
+   "pots": [
+    {
+     "diameterCm": 10,
+     "dailyPrice": 4
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0017",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户乙",
+   "customerPhone": "13912340009",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-25",
+   "pickupDate": "2026-12-31",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0018",
+   "status": "boarding"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户丙",
+   "customerPhone": "13912340077",
+   "nursery": "QV",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-12",
+   "pickupDate": "2026-12-31",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0019",
+   "status": "boarding"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户乙",
+   "customerPhone": "13912340009",
+   "nursery": "QW",
+   "orderedOn": "2026-10-01",
+   "checkIn": "2026-11-12",
+   "pickupDate": "2026-12-31",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QW0002",
+   "status": "boarding"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders",
+  "body": {
+   "customerName": "核验客户甲",
+   "customerPhone": "13912340001",
+   "nursery": "QV",
+   "orderedOn": "2025-12-20",
+   "checkIn": "2026-11-01",
+   "pickupDate": "2026-11-03",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ]
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY25QV0001",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/test-support/legacy-orders",
+  "body": {
+   "id": "QV-OLD-B",
+   "nursery": "QV",
+   "orderedOn": "2026-11-01",
+   "checkIn": "2026-11-10",
+   "pickupDate": "2026-11-20",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ],
+   "checkOut": {
+    "date": "2026-11-15"
+   }
+  },
+  "status": 201,
+  "resp": {
+   "id": "QV-OLD-B",
+   "status": "closed",
+   "total": "5.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/test-support/legacy-orders",
+  "body": {
+   "id": "QV-OLD-A",
+   "nursery": "QV",
+   "orderedOn": "2026-11-01",
+   "checkIn": "2026-11-10",
+   "pickupDate": "2026-11-20",
+   "pots": [
+    {
+     "diameterCm": 20,
+     "dailyPrice": 1
+    }
+   ],
+   "checkOut": {
+    "date": "2026-11-15"
+   }
+  },
+  "status": 201,
+  "resp": {
+   "id": "QV-OLD-A",
+   "status": "closed",
+   "total": "5.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0001/checkout",
+  "body": {
+   "date": "2026-11-04"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0001",
+   "status": "closed",
+   "total": "6.9"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0002/pauses",
+  "body": {
+   "start": "2026-10-03",
+   "end": "2026-10-04"
+  },
+  "status": 201,
+  "resp": {
+   "id": "JY26QV0002",
+   "status": "custody"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0002/checkout",
+  "body": {
+   "date": "2026-11-02"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0002",
+   "status": "closed",
+   "total": "229.5"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0003/checkout",
+  "body": {
+   "date": "2026-11-11"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0003",
+   "status": "closed",
+   "total": "6.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0004/void",
+  "body": {
+   "reason": "核验：客户取消"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0004",
+   "status": "voided"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0005/checkout",
+  "body": {
+   "date": "2026-10-03"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0005",
+   "status": "closed",
+   "total": "3.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0006/checkout",
+  "body": {
+   "date": "2026-10-03"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0006",
+   "status": "closed",
+   "total": "3.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0007/checkout",
+  "body": {
+   "date": "2026-10-03"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0007",
+   "status": "closed",
+   "total": "3.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0010/checkout",
+  "body": {
+   "date": "2026-11-15"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0010",
+   "status": "closed",
+   "total": "29.0"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0011/moves",
+  "body": {
+   "nursery": "QW"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QW0003",
+   "status": "boarding"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY26QV0014/void",
+  "body": {
+   "reason": "核验：续寄取消"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY26QV0014",
+   "status": "voided"
+  }
+ },
+ {
+  "who": "sup",
+  "req": "POST /api/orders/JY25QV0001/checkout",
+  "body": {
+   "date": "2026-11-03"
+  },
+  "status": 200,
+  "resp": {
+   "id": "JY25QV0001",
+   "status": "closed",
+   "total": "3.0"
+  }
+ }
+]
