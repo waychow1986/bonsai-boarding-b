@@ -12,6 +12,7 @@
 - 剩余：无。
 - 关键决定：H-1（自引用外键改 `ON UPDATE CASCADE` 后改主键立即级联）由 `db.test.mjs` 验证成立，未用后备做法。其余见“偏离计划的说明”与结果信封中的自定事项。
 - 下一步：平台准备测试环境（执行全量端到端与冒烟集）。
+- 第 2 次会话（准备测试环境退回 SMK-001、SMK-002）：已完成。判断为冒烟命令没有先安装依赖，不是产品错误。在 `smokeUpdates` 中提出新命令，产品代码和用例代码都没有改，见“修复说明”。
 
 ## 改了什么
 
@@ -112,8 +113,16 @@
 - `tests/e2e/renewal.spec.mjs`（含冒烟 SMK-001）：不再填写续寄单号，断言只读的“续寄单号（自动生成）”与前缀，从跳转地址读取续寄单号；AC14 中“基本信息含 QS”改为含本用例苗圃代码（含义仍是“苗圃同原单”）；AC-107 删去“单号已存在”。合并结算 152.0 等断言不变。
 - `tests/e2e/transfer.spec.mjs`（含冒烟 SMK-002）、`billing.spec.mjs`、`auth.spec.mjs`、`concurrency.spec.mjs`：只改为使用返回的单号，断言不变。`concurrency.spec.mjs` 里没有计划所说的“同一单号并发保存”用例（只有 AC-117 并发出园），因此只换了造数方式；并发新建不重号由集成测试证明。
 - `tests/e2e/list.spec.mjs`：苗圃筛选改用本次运行专用的苗圃代码；分页、查找改用系统给的单号。
+- 冒烟 SMK-001、SMK-002（准备测试环境退回后）：用例文件不改，只提出改运行命令，在前面加 `npm ci --no-audit --no-fund &&`。原因：平台在没有依赖目录的全新检出上执行冒烟，原命令找不到开发依赖 `@playwright/test`，用例的清理也要用到 `pg`。详见“修复说明”。
 - 本次新写的 `tests/e2e/number.spec.mjs` 在本机第一次全量运行时失败 1 次：断言读了未筛选列表的第一行，被并行的其他用例新建的单子占住，属于用例错。已改为按本用例苗圃筛选后断言。
 
 ## 修复说明
 
-本次不是修复核验或缺陷，没有修复项。
+### 准备测试环境退回：冒烟 SMK-001、SMK-002 失败（第 2 次实现会话）
+
+- 判断：是用例的运行命令有误，产品没有问题。两条冒烟在两次检查（含重跑）里都在第 0～1 秒失败，报错都是 `Cannot find package '@playwright/test' imported from …/tests/e2e/playwright.config.mjs`，还没有执行任何测试步骤。
+- 根因：平台在全新检出上执行冒烟命令，没有依赖目录（`HOME` 也是空目录），平台不执行 `developerSetupCommands`。冒烟命令 `npx playwright test …` 前面没有安装依赖，`npx` 只能找到镜像里全局安装的 `playwright` 命令行，而用例配置和各用例文件 import 的是本仓库的开发依赖 `@playwright/test`，所以解析失败。用例公用的 `tests/e2e/support/env.mjs` 还要用 `pg` 清理自造数据，没有安装依赖时同样找不到。`functionalTests` 的命令前面带了 `npm ci`，所以同时运行的全量端到端用例通过了。测试环境准备命令用的是 `npm ci --omit=dev`，不装开发依赖，靠它也不能解决。
+- 复现：在本仓库的干净克隆上（没有 `node_modules`），对本机 localhost 上的服务执行原冒烟命令 `npx playwright test -c tests/e2e/playwright.config.mjs -g "AC14"`，报同一个错误，退出码 1。
+- 修改：不改产品代码，也不改用例代码。在结果信封的 `smokeUpdates` 中提出把 SMK-001、SMK-002 的命令改为先安装依赖再运行，写法与 `functionalTests` 相同：`npm ci --no-audit --no-fund && npx playwright test -c tests/e2e/playwright.config.mjs -g "AC14"`（或 `-g "AC10"`）。选中的用例和断言都不变。
+- 修改后：在同一个干净克隆上，用空 `HOME`、`bash -euo pipefail` 执行新命令，SMK-001 通过 1 条（AC14 续寄全流程），SMK-002 通过 1 条（AC10、AC-111），每条命令连同安装约 3 秒。每次运行后都删除了 `node_modules`。
+- 可能影响的验收标准：没有。产品行为不变。冒烟只是换了运行命令：SMK-001 仍然验证上一交付的 AC14，SMK-002 仍然验证 AC10、AC-111。
