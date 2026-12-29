@@ -1,0 +1,104 @@
+{
+  "request": "GET /api/orders/JY26QA60001/checkout-preview?date=2027-03-05 (today 2027-03-05)",
+  "status": 200,
+  "body": {
+    "total": "2910.0",
+    "unroundedTotal": "2910",
+    "merged": false,
+    "checkOutDate": "2027-03-05",
+    "totalCareDays": 105,
+    "pausedDays": 0,
+    "minimum": {
+      "applied": false,
+      "topUpDays": 0,
+      "potAmounts": []
+    },
+    "pots": [
+      {
+        "position": 1,
+        "diameterCm": "37",
+        "dailyPrice": "10",
+        "multiplier": "1.5",
+        "baseDays": 16,
+        "surchargedDays": 89,
+        "amount": "2910"
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY26QA60001",
+        "checkIn": "2026-11-20",
+        "endDate": "2027-03-05",
+        "endReason": "checkout",
+        "careDays": 105,
+        "pausedDays": 0,
+        "pauses": [],
+        "rows": [
+          {
+            "from": "2026-11-21",
+            "to": "2026-11-30",
+            "status": "boarding",
+            "days": 10,
+            "statusLabel": "在养",
+            "surcharged": false,
+            "potAmounts": [
+              "150"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2026-12-01",
+            "to": "2026-12-06",
+            "status": "awaiting_pickup",
+            "days": 6,
+            "statusLabel": "待取",
+            "surcharged": false,
+            "potAmounts": [
+              "90"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2026-12-07",
+            "to": "2027-01-09",
+            "status": "custody",
+            "days": 34,
+            "statusLabel": "代管",
+            "surcharged": true,
+            "potAmounts": [
+              "1020"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2027-01-10",
+            "to": "2027-03-05",
+            "status": "pending_disposal",
+            "days": 55,
+            "statusLabel": "待处置",
+            "surcharged": true,
+            "potAmounts": [
+              "1650"
+            ],
+            "paused": false,
+            "pause": null
+          }
+        ]
+      }
+    ],
+    "rules": {
+      "version": "new",
+      "label": "新口径（2027年3月1日起）",
+      "largePotCm": "35",
+      "custodyNthDay": 6,
+      "basis": {
+        "kind": "checkout",
+        "date": "2027-03-05"
+      },
+      "preRelease": false
+    }
+  }
+}

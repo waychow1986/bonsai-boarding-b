@@ -1,0 +1,91 @@
+{
+  "request": "GET /api/orders/JY26QA20001/checkout-preview?date=2026-12-20 (today 2026-12-20)",
+  "status": 200,
+  "body": {
+    "total": "220.0",
+    "unroundedTotal": "220",
+    "merged": false,
+    "checkOutDate": "2026-12-20",
+    "totalCareDays": 19,
+    "pausedDays": 0,
+    "minimum": {
+      "applied": false,
+      "topUpDays": 0,
+      "potAmounts": []
+    },
+    "pots": [
+      {
+        "position": 1,
+        "diameterCm": "30",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 16,
+        "surchargedDays": 3,
+        "amount": "220"
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY26QA20001",
+        "checkIn": "2026-12-01",
+        "endDate": "2026-12-20",
+        "endReason": "checkout",
+        "careDays": 19,
+        "pausedDays": 0,
+        "pauses": [],
+        "rows": [
+          {
+            "from": "2026-12-02",
+            "to": "2026-12-09",
+            "status": "boarding",
+            "days": 8,
+            "statusLabel": "在养",
+            "surcharged": false,
+            "potAmounts": [
+              "80"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2026-12-10",
+            "to": "2026-12-17",
+            "status": "awaiting_pickup",
+            "days": 8,
+            "statusLabel": "待取",
+            "surcharged": false,
+            "potAmounts": [
+              "80"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2026-12-18",
+            "to": "2026-12-20",
+            "status": "custody",
+            "days": 3,
+            "statusLabel": "代管",
+            "surcharged": true,
+            "potAmounts": [
+              "60"
+            ],
+            "paused": false,
+            "pause": null
+          }
+        ]
+      }
+    ],
+    "rules": {
+      "version": "original",
+      "label": "原口径（2027年3月1日前）",
+      "largePotCm": "40",
+      "custodyNthDay": 8,
+      "basis": {
+        "kind": "checkout",
+        "date": "2026-12-20"
+      },
+      "preRelease": false
+    }
+  }
+}

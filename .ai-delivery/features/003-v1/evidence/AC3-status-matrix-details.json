@@ -1,0 +1,533 @@
+{
+  "2027-02-28": {
+    "O5a": {
+      "id": "JY27QA50001",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-02-22",
+        "custodyFrom": "2027-03-02",
+        "custodyFromPlain": "2027-03-02",
+        "earliestTransferDate": "2027-04-01",
+        "earliestTransferDatePlain": "2027-04-01"
+      },
+      "rules": "original",
+      "upcoming": {
+        "custodyFrom": "2027-02-28",
+        "earliestTransferDate": "2027-03-30"
+      }
+    },
+    "O5b": {
+      "id": "JY27QA50002",
+      "status": "在养",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-09",
+        "custodyFromPlain": "2027-03-09",
+        "earliestTransferDate": "2027-04-08",
+        "earliestTransferDatePlain": "2027-04-08"
+      },
+      "rules": "original",
+      "upcoming": {
+        "custodyFrom": "2027-03-07",
+        "earliestTransferDate": "2027-04-06"
+      }
+    },
+    "O5c": {
+      "id": "JY27QA50003",
+      "status": "在养",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-12",
+        "custodyFromPlain": "2027-03-09",
+        "earliestTransferDate": "2027-04-11",
+        "earliestTransferDatePlain": "2027-04-08"
+      },
+      "rules": "original",
+      "upcoming": {
+        "custodyFrom": "2027-03-10",
+        "earliestTransferDate": "2027-04-09"
+      }
+    },
+    "O5d": {
+      "id": "JY27QA50004",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-02-25",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-05",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-04"
+      },
+      "rules": "original",
+      "upcoming": {
+        "custodyFrom": "2027-03-05",
+        "earliestTransferDate": "2027-04-04"
+      }
+    },
+    "O6a": {
+      "id": "JY26QA60001",
+      "status": "待处置",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2026-12-01",
+        "custodyFrom": "2026-12-09",
+        "custodyFromPlain": "2026-12-09",
+        "earliestTransferDate": "2027-01-08",
+        "earliestTransferDatePlain": "2027-01-08"
+      },
+      "rules": "original",
+      "upcoming": null
+    },
+    "O7a": {
+      "id": "JY27QA70001",
+      "status": "在养",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-09",
+        "custodyFromPlain": "2027-03-09",
+        "earliestTransferDate": "2027-04-08",
+        "earliestTransferDatePlain": "2027-04-08"
+      },
+      "rules": "original",
+      "upcoming": {
+        "custodyFrom": "2027-03-07",
+        "earliestTransferDate": "2027-04-06"
+      }
+    }
+  },
+  "2027-03-01": {
+    "O5a": {
+      "id": "JY27QA50001",
+      "status": "代管",
+      "custodyDay": 2,
+      "dates": {
+        "awaitingFrom": "2027-02-22",
+        "custodyFrom": "2027-02-28",
+        "custodyFromPlain": "2027-02-28",
+        "earliestTransferDate": "2027-03-30",
+        "earliestTransferDatePlain": "2027-03-30"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5b": {
+      "id": "JY27QA50002",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5c": {
+      "id": "JY27QA50003",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-10",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-09",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5d": {
+      "id": "JY27QA50004",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-02-25",
+        "custodyFrom": "2027-03-05",
+        "custodyFromPlain": "2027-03-03",
+        "earliestTransferDate": "2027-04-04",
+        "earliestTransferDatePlain": "2027-04-02"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O6a": {
+      "id": "JY26QA60001",
+      "status": "待处置",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2026-12-01",
+        "custodyFrom": "2026-12-07",
+        "custodyFromPlain": "2026-12-07",
+        "earliestTransferDate": "2027-01-06",
+        "earliestTransferDatePlain": "2027-01-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O7a": {
+      "id": "JY27QA70001",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    }
+  },
+  "2027-03-05": {
+    "O5a": {
+      "id": "JY27QA50001",
+      "status": "代管",
+      "custodyDay": 6,
+      "dates": {
+        "awaitingFrom": "2027-02-22",
+        "custodyFrom": "2027-02-28",
+        "custodyFromPlain": "2027-02-28",
+        "earliestTransferDate": "2027-03-30",
+        "earliestTransferDatePlain": "2027-03-30"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5b": {
+      "id": "JY27QA50002",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5c": {
+      "id": "JY27QA50003",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-10",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-09",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5d": {
+      "id": "JY27QA50004",
+      "status": "代管",
+      "custodyDay": 1,
+      "dates": {
+        "awaitingFrom": "2027-02-25",
+        "custodyFrom": "2027-03-05",
+        "custodyFromPlain": "2027-03-03",
+        "earliestTransferDate": "2027-04-04",
+        "earliestTransferDatePlain": "2027-04-02"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O6a": {
+      "id": "JY26QA60001",
+      "status": "待处置",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2026-12-01",
+        "custodyFrom": "2026-12-07",
+        "custodyFromPlain": "2026-12-07",
+        "earliestTransferDate": "2027-01-06",
+        "earliestTransferDatePlain": "2027-01-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O7a": {
+      "id": "JY27QA70001",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    }
+  },
+  "2027-03-06": {
+    "O5a": {
+      "id": "JY27QA50001",
+      "status": "代管",
+      "custodyDay": 7,
+      "dates": {
+        "awaitingFrom": "2027-02-22",
+        "custodyFrom": "2027-02-28",
+        "custodyFromPlain": "2027-02-28",
+        "earliestTransferDate": "2027-03-30",
+        "earliestTransferDatePlain": "2027-03-30"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5b": {
+      "id": "JY27QA50002",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5c": {
+      "id": "JY27QA50003",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-10",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-09",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5d": {
+      "id": "JY27QA50004",
+      "status": "代管",
+      "custodyDay": 2,
+      "dates": {
+        "awaitingFrom": "2027-02-25",
+        "custodyFrom": "2027-03-05",
+        "custodyFromPlain": "2027-03-03",
+        "earliestTransferDate": "2027-04-04",
+        "earliestTransferDatePlain": "2027-04-02"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O6a": {
+      "id": "JY26QA60001",
+      "status": "待处置",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2026-12-01",
+        "custodyFrom": "2026-12-07",
+        "custodyFromPlain": "2026-12-07",
+        "earliestTransferDate": "2027-01-06",
+        "earliestTransferDatePlain": "2027-01-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O7a": {
+      "id": "JY27QA70001",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    }
+  },
+  "2027-03-07": {
+    "O5a": {
+      "id": "JY27QA50001",
+      "status": "代管",
+      "custodyDay": 8,
+      "dates": {
+        "awaitingFrom": "2027-02-22",
+        "custodyFrom": "2027-02-28",
+        "custodyFromPlain": "2027-02-28",
+        "earliestTransferDate": "2027-03-30",
+        "earliestTransferDatePlain": "2027-03-30"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5b": {
+      "id": "JY27QA50002",
+      "status": "代管",
+      "custodyDay": 1,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5c": {
+      "id": "JY27QA50003",
+      "status": "待取",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-10",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-09",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5d": {
+      "id": "JY27QA50004",
+      "status": "代管",
+      "custodyDay": 3,
+      "dates": {
+        "awaitingFrom": "2027-02-25",
+        "custodyFrom": "2027-03-05",
+        "custodyFromPlain": "2027-03-03",
+        "earliestTransferDate": "2027-04-04",
+        "earliestTransferDatePlain": "2027-04-02"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O6a": {
+      "id": "JY26QA60001",
+      "status": "待处置",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2026-12-01",
+        "custodyFrom": "2026-12-07",
+        "custodyFromPlain": "2026-12-07",
+        "earliestTransferDate": "2027-01-06",
+        "earliestTransferDatePlain": "2027-01-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O7a": {
+      "id": "JY27QA70001",
+      "status": "代管",
+      "custodyDay": 1,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    }
+  },
+  "2027-03-12": {
+    "O5a": {
+      "id": "JY27QA50001",
+      "status": "代管",
+      "custodyDay": 13,
+      "dates": {
+        "awaitingFrom": "2027-02-22",
+        "custodyFrom": "2027-02-28",
+        "custodyFromPlain": "2027-02-28",
+        "earliestTransferDate": "2027-03-30",
+        "earliestTransferDatePlain": "2027-03-30"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5b": {
+      "id": "JY27QA50002",
+      "status": "代管",
+      "custodyDay": 6,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5c": {
+      "id": "JY27QA50003",
+      "status": "代管",
+      "custodyDay": 3,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-10",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-09",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O5d": {
+      "id": "JY27QA50004",
+      "status": "代管",
+      "custodyDay": 8,
+      "dates": {
+        "awaitingFrom": "2027-02-25",
+        "custodyFrom": "2027-03-05",
+        "custodyFromPlain": "2027-03-03",
+        "earliestTransferDate": "2027-04-04",
+        "earliestTransferDatePlain": "2027-04-02"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O6a": {
+      "id": "JY26QA60001",
+      "status": "待处置",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2026-12-01",
+        "custodyFrom": "2026-12-07",
+        "custodyFromPlain": "2026-12-07",
+        "earliestTransferDate": "2027-01-06",
+        "earliestTransferDatePlain": "2027-01-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    },
+    "O7a": {
+      "id": "JY27QA70001",
+      "status": "代管",
+      "custodyDay": 6,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "rules": "new",
+      "upcoming": null
+    }
+  }
+}

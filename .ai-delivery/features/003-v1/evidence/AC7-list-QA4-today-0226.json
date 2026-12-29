@@ -1,0 +1,62 @@
+{
+  "items": [
+    {
+      "id": "JY27QA40001",
+      "nursery": "QA4",
+      "checkIn": "2027-02-10",
+      "pickupDate": "2027-02-20",
+      "potCount": 2,
+      "status": "awaiting_pickup",
+      "statusLabel": "待取",
+      "renewedFrom": null,
+      "noteFacts": {
+        "checkIn": "2027-02-10",
+        "pickupDate": "2027-02-20",
+        "custodyFrom": "2027-02-28",
+        "custodyFromPlain": "2027-02-28",
+        "custodyShifted": false,
+        "custodyDay": null,
+        "custodyPauseNote": false,
+        "transferEligible": false,
+        "transferredOn": null,
+        "transferredBy": null,
+        "checkedOutOn": null,
+        "renewedTo": null,
+        "renewedOn": null,
+        "voidedOn": null,
+        "voidedBy": null
+      },
+      "lastNotice": null,
+      "formerIds": [],
+      "matchedFormerId": null,
+      "moved": false,
+      "activePause": null
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "pageSize": 20,
+  "pageCount": 1,
+  "statusCounts": {
+    "all": 1,
+    "boarding": 0,
+    "awaiting_pickup": 1,
+    "custody": 0,
+    "pending_disposal": 0,
+    "closed": 0,
+    "voided": 0
+  },
+  "nurseries": [
+    "QA1",
+    "QA2",
+    "QA3",
+    "QA4",
+    "QA5",
+    "QA6",
+    "QA7",
+    "QA8",
+    "QA9",
+    "QAN",
+    "QAX"
+  ]
+}

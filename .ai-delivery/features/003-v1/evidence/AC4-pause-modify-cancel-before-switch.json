@@ -1,0 +1,316 @@
+{
+  "orders": {
+    "O5e": "JY27QA50005",
+    "O5f": "JY27QA50006"
+  },
+  "log": [
+    {
+      "step": "O5e pause 2/25-2/27 registered 2/23, end modified to 2/26 on 2/24",
+      "pauses": [
+        {
+          "start": "2027-02-25",
+          "end": "2027-02-26",
+          "state": "upcoming",
+          "edits": 1
+        }
+      ]
+    },
+    {
+      "step": "O5f pause 2/25-2/27 registered 2/23, cancelled 2/24",
+      "pauses": [
+        {
+          "start": "2027-02-25",
+          "end": "2027-02-27",
+          "state": "cancelled"
+        }
+      ]
+    },
+    {
+      "day": "2027-02-28",
+      "O5e": {
+        "status": "awaiting_pickup",
+        "custodyDay": null,
+        "custodyFrom": "2027-03-06",
+        "plain": "2027-03-04",
+        "earliest": "2027-04-05",
+        "upcoming": "2027-03-04"
+      },
+      "O5f": {
+        "status": "awaiting_pickup",
+        "custodyDay": null,
+        "custodyFrom": "2027-03-04",
+        "plain": "2027-03-04",
+        "earliest": "2027-04-03",
+        "upcoming": "2027-03-02"
+      },
+      "list": [
+        {
+          "id": "JY27QA50006",
+          "status": "awaiting_pickup",
+          "custodyFrom": "2027-03-04"
+        },
+        {
+          "id": "JY27QA50005",
+          "status": "awaiting_pickup",
+          "custodyFrom": "2027-03-06"
+        }
+      ],
+      "counts": {
+        "all": 6,
+        "boarding": 2,
+        "awaiting_pickup": 4,
+        "custody": 0,
+        "pending_disposal": 0,
+        "closed": 0,
+        "voided": 0
+      },
+      "filter_custody": {
+        "total": 0,
+        "ids": [],
+        "allMatch": true
+      },
+      "filter_awaiting_pickup": {
+        "total": 4,
+        "ids": [
+          "JY27QA50006",
+          "JY27QA50005",
+          "JY27QA50004",
+          "JY27QA50001"
+        ],
+        "allMatch": true
+      }
+    },
+    {
+      "day": "2027-03-01",
+      "O5e": {
+        "status": "awaiting_pickup",
+        "custodyDay": null,
+        "custodyFrom": "2027-03-04",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-03",
+        "upcoming": null
+      },
+      "O5f": {
+        "status": "awaiting_pickup",
+        "custodyDay": null,
+        "custodyFrom": "2027-03-02",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-01",
+        "upcoming": null
+      },
+      "list": [
+        {
+          "id": "JY27QA50006",
+          "status": "awaiting_pickup",
+          "custodyFrom": "2027-03-02"
+        },
+        {
+          "id": "JY27QA50005",
+          "status": "awaiting_pickup",
+          "custodyFrom": "2027-03-04"
+        }
+      ],
+      "counts": {
+        "all": 6,
+        "boarding": 0,
+        "awaiting_pickup": 5,
+        "custody": 1,
+        "pending_disposal": 0,
+        "closed": 0,
+        "voided": 0
+      },
+      "filter_custody": {
+        "total": 1,
+        "ids": [
+          "JY27QA50001"
+        ],
+        "allMatch": true
+      },
+      "filter_awaiting_pickup": {
+        "total": 5,
+        "ids": [
+          "JY27QA50006",
+          "JY27QA50005",
+          "JY27QA50004",
+          "JY27QA50003",
+          "JY27QA50002"
+        ],
+        "allMatch": true
+      }
+    },
+    {
+      "day": "2027-03-02",
+      "O5e": {
+        "status": "awaiting_pickup",
+        "custodyDay": null,
+        "custodyFrom": "2027-03-04",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-03",
+        "upcoming": null
+      },
+      "O5f": {
+        "status": "custody",
+        "custodyDay": 1,
+        "custodyFrom": "2027-03-02",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-01",
+        "upcoming": null
+      },
+      "list": [
+        {
+          "id": "JY27QA50006",
+          "status": "custody",
+          "custodyFrom": "2027-03-02"
+        },
+        {
+          "id": "JY27QA50005",
+          "status": "awaiting_pickup",
+          "custodyFrom": "2027-03-04"
+        }
+      ],
+      "counts": {
+        "all": 6,
+        "boarding": 0,
+        "awaiting_pickup": 4,
+        "custody": 2,
+        "pending_disposal": 0,
+        "closed": 0,
+        "voided": 0
+      },
+      "filter_custody": {
+        "total": 2,
+        "ids": [
+          "JY27QA50006",
+          "JY27QA50001"
+        ],
+        "allMatch": true
+      },
+      "filter_awaiting_pickup": {
+        "total": 4,
+        "ids": [
+          "JY27QA50005",
+          "JY27QA50004",
+          "JY27QA50003",
+          "JY27QA50002"
+        ],
+        "allMatch": true
+      }
+    },
+    {
+      "day": "2027-03-03",
+      "O5e": {
+        "status": "awaiting_pickup",
+        "custodyDay": null,
+        "custodyFrom": "2027-03-04",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-03",
+        "upcoming": null
+      },
+      "O5f": {
+        "status": "custody",
+        "custodyDay": 2,
+        "custodyFrom": "2027-03-02",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-01",
+        "upcoming": null
+      },
+      "list": [
+        {
+          "id": "JY27QA50006",
+          "status": "custody",
+          "custodyFrom": "2027-03-02"
+        },
+        {
+          "id": "JY27QA50005",
+          "status": "awaiting_pickup",
+          "custodyFrom": "2027-03-04"
+        }
+      ],
+      "counts": {
+        "all": 6,
+        "boarding": 0,
+        "awaiting_pickup": 4,
+        "custody": 2,
+        "pending_disposal": 0,
+        "closed": 0,
+        "voided": 0
+      },
+      "filter_custody": {
+        "total": 2,
+        "ids": [
+          "JY27QA50006",
+          "JY27QA50001"
+        ],
+        "allMatch": true
+      },
+      "filter_awaiting_pickup": {
+        "total": 4,
+        "ids": [
+          "JY27QA50005",
+          "JY27QA50004",
+          "JY27QA50003",
+          "JY27QA50002"
+        ],
+        "allMatch": true
+      }
+    },
+    {
+      "day": "2027-03-04",
+      "O5e": {
+        "status": "custody",
+        "custodyDay": 1,
+        "custodyFrom": "2027-03-04",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-03",
+        "upcoming": null
+      },
+      "O5f": {
+        "status": "custody",
+        "custodyDay": 3,
+        "custodyFrom": "2027-03-02",
+        "plain": "2027-03-02",
+        "earliest": "2027-04-01",
+        "upcoming": null
+      },
+      "list": [
+        {
+          "id": "JY27QA50006",
+          "status": "custody",
+          "custodyFrom": "2027-03-02"
+        },
+        {
+          "id": "JY27QA50005",
+          "status": "custody",
+          "custodyFrom": "2027-03-04"
+        }
+      ],
+      "counts": {
+        "all": 6,
+        "boarding": 0,
+        "awaiting_pickup": 3,
+        "custody": 3,
+        "pending_disposal": 0,
+        "closed": 0,
+        "voided": 0
+      },
+      "filter_custody": {
+        "total": 3,
+        "ids": [
+          "JY27QA50006",
+          "JY27QA50005",
+          "JY27QA50001"
+        ],
+        "allMatch": true
+      },
+      "filter_awaiting_pickup": {
+        "total": 3,
+        "ids": [
+          "JY27QA50004",
+          "JY27QA50003",
+          "JY27QA50002"
+        ],
+        "allMatch": true
+      }
+    }
+  ]
+}

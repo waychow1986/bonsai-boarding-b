@@ -1,0 +1,175 @@
+{
+  "id": "JY27QA50001",
+  "nursery": "QA5",
+  "orderedOn": "2027-02-10",
+  "checkIn": "2027-02-10",
+  "pickupDate": "2027-02-22",
+  "status": "custody",
+  "statusLabel": "代管",
+  "formalId": true,
+  "formerIds": [],
+  "openedByFormerId": null,
+  "rules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6
+  },
+  "upcomingRules": null,
+  "dates": {
+    "awaitingFrom": "2027-02-22",
+    "custodyFrom": "2027-02-28",
+    "custodyFromPlain": "2027-02-28",
+    "earliestTransferDate": "2027-03-30",
+    "earliestTransferDatePlain": "2027-03-30"
+  },
+  "custodyDay": 2,
+  "potRules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "basis": "today"
+  },
+  "pots": [
+    {
+      "position": 1,
+      "diameterCm": "30",
+      "dailyPrice": "10",
+      "large": false,
+      "largeFromSwitch": false,
+      "multiplier": "1",
+      "dailyBase": "10",
+      "dailySurcharged": "20"
+    }
+  ],
+  "notices": [],
+  "pauses": [],
+  "activePause": null,
+  "moves": [],
+  "void": null,
+  "transfer": null,
+  "transferCheck": {
+    "conditions": [
+      {
+        "key": "status",
+        "met": true,
+        "facts": {
+          "status": "custody"
+        },
+        "detail": "当前状态是“代管”",
+        "text": "当前状态为代管"
+      },
+      {
+        "key": "custodyDays",
+        "met": false,
+        "facts": {
+          "custodyFrom": "2027-02-28",
+          "custodyDay": 2,
+          "earliestDate": "2027-03-30",
+          "daysShort": 29
+        },
+        "detail": "代管养护日还没满 30 个：今天是第 2 个，还差 29 天，最早 2027年3月30日 可以转",
+        "text": "代管满 30 个养护日（从第 31 个代管养护日起可转）"
+      },
+      {
+        "key": "noticeCount",
+        "met": false,
+        "facts": {
+          "validCount": 0,
+          "countShort": 2,
+          "ignoredDates": []
+        },
+        "detail": "有效通知 0 次，还差 2 次通知",
+        "text": "取回通知至少 2 次（只计约定取回日当天及之后的）"
+      },
+      {
+        "key": "noticeSpan",
+        "met": false,
+        "facts": {
+          "firstDate": null,
+          "lastDate": null,
+          "gapDays": null,
+          "daysShort": null
+        },
+        "detail": "有效通知不足 2 次，无法计算相隔天数",
+        "text": "最早与最晚两次有效通知相隔不少于 5 天"
+      }
+    ],
+    "allMet": false,
+    "shortfalls": [
+      {
+        "key": "custodyDays",
+        "message": "代管养护日还没满 30 个：今天是第 2 个，还差 29 天，最早 2027年3月30日 可以转"
+      },
+      {
+        "key": "noticeCount",
+        "message": "有效通知 0 次，还差 2 次通知"
+      },
+      {
+        "key": "noticeSpan",
+        "message": "有效通知不足 2 次，无法计算相隔天数"
+      }
+    ]
+  },
+  "checkOut": null,
+  "renewedFrom": null,
+  "renewal": null,
+  "voidedRenewal": null,
+  "chain": [
+    {
+      "id": "JY27QA50001",
+      "status": "custody",
+      "statusLabel": "代管",
+      "checkIn": "2027-02-10",
+      "endDate": null,
+      "endReason": null,
+      "pauseCount": 0,
+      "current": true
+    }
+  ],
+  "settlement": null,
+  "settledAt": null,
+  "noteFacts": {
+    "checkIn": "2027-02-10",
+    "pickupDate": "2027-02-22",
+    "custodyFrom": "2027-02-28",
+    "custodyFromPlain": "2027-02-28",
+    "custodyShifted": false,
+    "custodyDay": 2,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": null,
+    "transferredBy": null,
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+  },
+  "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": true,
+    "canTransfer": false,
+    "transferDisabledReason": "只有主管能转待处置",
+    "canPause": true,
+    "pauseDisabledReason": null,
+    "canVoid": false,
+    "voidDisabledReason": "只有主管能作废",
+    "canMove": true,
+    "moveDisabledReason": null,
+    "moveTargets": [
+      "QA1",
+      "QA2",
+      "QA3",
+      "QA4",
+      "QA6",
+      "QA7",
+      "QA8",
+      "QA9",
+      "QAN",
+      "QAX"
+    ]
+  }
+}

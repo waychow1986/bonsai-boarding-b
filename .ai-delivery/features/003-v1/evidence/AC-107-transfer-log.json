@@ -1,0 +1,159 @@
+[
+  {
+    "day": "2027-04-05",
+    "list": {
+      "status": "custody",
+      "noteFacts": {
+        "checkIn": "2027-02-20",
+        "pickupDate": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "custodyShifted": false,
+        "custodyDay": 30,
+        "custodyPauseNote": false,
+        "transferEligible": false,
+        "transferredOn": null,
+        "transferredBy": null,
+        "checkedOutOn": null,
+        "renewedTo": null,
+        "renewedOn": null,
+        "voidedOn": null,
+        "voidedBy": null
+      }
+    }
+  },
+  {
+    "day": "2027-04-05",
+    "transferButtonEnabled": true
+  },
+  {
+    "day": "2027-04-05",
+    "detail": {
+      "status": "custody",
+      "custodyDay": 30,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "transfer": null,
+      "transferCheck": {
+        "conditions": [
+          {
+            "key": "status",
+            "met": true,
+            "facts": {
+              "status": "custody"
+            },
+            "detail": "当前状态是“代管”",
+            "text": "当前状态为代管"
+          },
+          {
+            "key": "custodyDays",
+            "met": false,
+            "facts": {
+              "custodyFrom": "2027-03-07",
+              "custodyDay": 30,
+              "earliestDate": "2027-04-06",
+              "daysShort": 1
+            },
+            "detail": "代管养护日还没满 30 个：今天是第 30 个，还差 1 天，最早 2027年4月6日 可以转",
+            "text": "代管满 30 个养护日（从第 31 个代管养护日起可转）"
+          },
+          {
+            "key": "noticeCount",
+            "met": true,
+            "facts": {
+              "validCount": 2,
+              "countShort": 0,
+              "ignoredDates": []
+            },
+            "detail": "有效通知 2 次",
+            "text": "取回通知至少 2 次（只计约定取回日当天及之后的）"
+          },
+          {
+            "key": "noticeSpan",
+            "met": true,
+            "facts": {
+              "firstDate": "2027-03-10",
+              "lastDate": "2027-03-16",
+              "gapDays": 6,
+              "daysShort": 0
+            },
+            "detail": "最早、最晚两次有效通知 3月10日与3月16日相隔 6 天",
+            "text": "最早与最晚两次有效通知相隔不少于 5 天"
+          }
+        ],
+        "allMet": false,
+        "shortfalls": [
+          {
+            "key": "custodyDays",
+            "message": "代管养护日还没满 30 个：今天是第 30 个，还差 1 天，最早 2027年4月6日 可以转"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "day": "2027-04-06",
+    "list": {
+      "status": "custody",
+      "noteFacts": {
+        "checkIn": "2027-02-20",
+        "pickupDate": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "custodyShifted": false,
+        "custodyDay": 31,
+        "custodyPauseNote": false,
+        "transferEligible": true,
+        "transferredOn": null,
+        "transferredBy": null,
+        "checkedOutOn": null,
+        "renewedTo": null,
+        "renewedOn": null,
+        "voidedOn": null,
+        "voidedBy": null
+      }
+    }
+  },
+  {
+    "day": "2027-04-06",
+    "transferButtonEnabled": true
+  },
+  {
+    "day": "2027-04-06",
+    "detail": {
+      "status": "pending_disposal",
+      "custodyDay": null,
+      "dates": {
+        "awaitingFrom": "2027-03-01",
+        "custodyFrom": "2027-03-07",
+        "custodyFromPlain": "2027-03-07",
+        "earliestTransferDate": "2027-04-06",
+        "earliestTransferDatePlain": "2027-04-06"
+      },
+      "transfer": {
+        "date": "2027-04-06",
+        "by": {
+          "name": "核验主管"
+        }
+      },
+      "transferCheck": null
+    }
+  },
+  {
+    "step": "frontdesk POST transfer on O5b (custody) today 2027-04-06",
+    "status": 403,
+    "body": {
+      "code": "FORBIDDEN_ROLE",
+      "message": "只有主管能转待处置"
+    }
+  },
+  {
+    "step": "frontdesk transfer button enabled on O5b",
+    "enabled": false
+  }
+]

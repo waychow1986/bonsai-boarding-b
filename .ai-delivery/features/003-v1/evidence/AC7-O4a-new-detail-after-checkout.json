@@ -1,0 +1,216 @@
+{
+  "id": "JY27QA40001",
+  "nursery": "QA4",
+  "orderedOn": "2027-02-10",
+  "checkIn": "2027-02-10",
+  "pickupDate": "2027-02-20",
+  "status": "closed",
+  "statusLabel": "已结束",
+  "formalId": true,
+  "formerIds": [],
+  "openedByFormerId": null,
+  "rules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6
+  },
+  "upcomingRules": null,
+  "dates": {
+    "awaitingFrom": "2027-02-20",
+    "custodyFrom": "2027-02-26",
+    "custodyFromPlain": "2027-02-26",
+    "earliestTransferDate": "2027-03-28",
+    "earliestTransferDatePlain": "2027-03-28"
+  },
+  "custodyDay": null,
+  "potRules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "basis": "settlement"
+  },
+  "pots": [
+    {
+      "position": 1,
+      "diameterCm": "38",
+      "dailyPrice": "10",
+      "large": true,
+      "largeFromSwitch": false,
+      "multiplier": "1.5",
+      "dailyBase": "15",
+      "dailySurcharged": "30"
+    },
+    {
+      "position": 2,
+      "diameterCm": "30",
+      "dailyPrice": "10",
+      "large": false,
+      "largeFromSwitch": false,
+      "multiplier": "1",
+      "dailyBase": "10",
+      "dailySurcharged": "20"
+    }
+  ],
+  "notices": [],
+  "pauses": [],
+  "activePause": null,
+  "moves": [],
+  "void": null,
+  "transfer": null,
+  "transferCheck": null,
+  "checkOut": {
+    "date": "2027-03-05",
+    "by": {
+      "name": "核验前台"
+    },
+    "reason": "checkout"
+  },
+  "renewedFrom": null,
+  "renewal": null,
+  "voidedRenewal": null,
+  "chain": [
+    {
+      "id": "JY27QA40001",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "checkIn": "2027-02-10",
+      "endDate": "2027-03-05",
+      "endReason": "checkout",
+      "pauseCount": 0,
+      "current": true
+    }
+  ],
+  "settlement": {
+    "pots": [
+      {
+        "amount": "465",
+        "baseDays": 15,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "38",
+        "multiplier": "1.5",
+        "surchargedDays": 8
+      },
+      {
+        "amount": "310",
+        "baseDays": 15,
+        "position": 2,
+        "dailyPrice": "10",
+        "diameterCm": "30",
+        "multiplier": "1",
+        "surchargedDays": 8
+      }
+    ],
+    "rules": {
+      "version": "new",
+      "label": "新口径（2027年3月1日起）",
+      "largePotCm": "35",
+      "custodyNthDay": 6,
+      "basis": {
+        "date": "2027-03-05",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    },
+    "total": "775.0",
+    "merged": false,
+    "minimum": {
+      "applied": false,
+      "topUpDays": 0,
+      "potAmounts": []
+    },
+    "segments": [
+      {
+        "rows": [
+          {
+            "to": "2027-02-19",
+            "days": 9,
+            "from": "2027-02-11",
+            "pause": null,
+            "paused": false,
+            "status": "boarding",
+            "potAmounts": [
+              "135",
+              "90"
+            ],
+            "surcharged": false,
+            "statusLabel": "在养"
+          },
+          {
+            "to": "2027-02-25",
+            "days": 6,
+            "from": "2027-02-20",
+            "pause": null,
+            "paused": false,
+            "status": "awaiting_pickup",
+            "potAmounts": [
+              "90",
+              "60"
+            ],
+            "surcharged": false,
+            "statusLabel": "待取"
+          },
+          {
+            "to": "2027-03-05",
+            "days": 8,
+            "from": "2027-02-26",
+            "pause": null,
+            "paused": false,
+            "status": "custody",
+            "potAmounts": [
+              "240",
+              "160"
+            ],
+            "surcharged": true,
+            "statusLabel": "代管"
+          }
+        ],
+        "pauses": [],
+        "checkIn": "2027-02-10",
+        "endDate": "2027-03-05",
+        "orderId": "JY27QA40001",
+        "careDays": 23,
+        "endReason": "checkout",
+        "pausedDays": 0
+      }
+    ],
+    "pausedDays": 0,
+    "checkOutDate": "2027-03-05",
+    "totalCareDays": 23,
+    "unroundedTotal": "775"
+  },
+  "settledAt": null,
+  "noteFacts": {
+    "checkIn": "2027-02-10",
+    "pickupDate": "2027-02-20",
+    "custodyFrom": "2027-02-26",
+    "custodyFromPlain": "2027-02-26",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": null,
+    "transferredBy": null,
+    "checkedOutOn": "2027-03-05",
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+  },
+  "actions": {
+    "canCheckOut": false,
+    "canNotice": false,
+    "canRenew": false,
+    "canTransfer": false,
+    "transferDisabledReason": "只有主管能转待处置",
+    "canPause": false,
+    "pauseDisabledReason": "该单已结束，不能登记参展暂停",
+    "canVoid": false,
+    "voidDisabledReason": "只有主管能作废",
+    "canMove": false,
+    "moveDisabledReason": "该单已结束，不能转苗圃",
+    "moveTargets": []
+  }
+}
