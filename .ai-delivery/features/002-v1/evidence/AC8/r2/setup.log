@@ -1,0 +1,23 @@
+（第 1 次运行在续寄时因测试时钟跨天会话过期而中断，留下在养单 JY26PZ0011（暂停 10-02～10-04）；修好登录后重跑如下）
+[2026-10-01 前台] 链A 新建原单 POST /api/orders {"nursery":"PZ","orderedOn":"2026-10-01","checkIn":"2026-10-01","pickupDate":"2026-10-05","pots":[{"diameterCm":30,"dailyPrice":10},{"diameterCm":45,"dailyPrice":8}]} -> 201
+A0 = JY26PZ0012
+[2026-10-01 前台] 链A 原单暂停 POST /api/orders/JY26PZ0012/pauses {"start":"2026-10-02","end":"2026-10-04"} -> 201
+[2026-10-05 前台] 链A 续寄 POST /api/orders/JY26PZ0012/renewals {"renewDate":"2026-10-05","pickupDate":"2026-10-10"} -> 201
+A1 = JY26PZ0013
+[2026-10-05 前台] 链A 续寄单暂停 POST /api/orders/JY26PZ0013/pauses {"start":"2026-10-06","end":"2026-10-07"} -> 201
+[2026-11-01 前台] 链B 新建原单 POST /api/orders {"nursery":"PZ","orderedOn":"2026-11-01","checkIn":"2026-11-01","pickupDate":"2026-11-03","pots":[{"diameterCm":30,"dailyPrice":10},{"diameterCm":45,"dailyPrice":8}]} -> 201
+B0 = JY26PZ0014
+[2026-11-01 前台] 链B 原单暂停 POST /api/orders/JY26PZ0014/pauses {"start":"2026-11-02","end":"2026-11-03"} -> 201
+[2026-11-04 前台] 链B 续寄 B0→B1 POST /api/orders/JY26PZ0014/renewals {"renewDate":"2026-11-04","pickupDate":"2026-11-06"} -> 201
+B1 = JY26PZ0015
+[2026-11-06 前台] 链B 续寄 B1→B2 POST /api/orders/JY26PZ0015/renewals {"renewDate":"2026-11-06","pickupDate":"2026-11-30"} -> 201
+B2 = JY26PZ0016
+[2026-11-06 前台] 链B 续寄单B2暂停1 POST /api/orders/JY26PZ0016/pauses {"start":"2026-11-07","end":"2026-11-08"} -> 201
+[2026-11-06 前台] 链B 续寄单B2暂停2 POST /api/orders/JY26PZ0016/pauses {"start":"2026-11-10","end":"2026-11-11"} -> 201
+[2026-11-06 前台] 链B 续寄单B2暂停3 POST /api/orders/JY26PZ0016/pauses {"start":"2026-11-13","end":"2026-11-14"} -> 400 同年第 3 次：“这张单 2026 年已暂停 2 次（2026年11月7日至11月8日；2026年11月10日至11月11日），同一自然年最多 2 次，按开始日期所在年份计”
+（脚本误重跑一次，只多建了在养单 JY26PZ0017（进园 10-01，暂停 10-02～10-04，未续寄），不参与本条判定）
+（上一行 400 为同年第 3 次被拒，符合 AC2；改为先撤销 11-10～11-11 再登记 11-12～11-13）
+[2026-11-06 前台] 链B 撤销B2暂停 11-10～11-11 POST /api/orders/JY26PZ0016/pauses/77/cancel -> 200
+[2026-11-06 前台] 链B 续寄单B2暂停3 POST /api/orders/JY26PZ0016/pauses {"start":"2026-11-12","end":"2026-11-13"} -> 201
+B2 pauses: [{"start":"2026-11-07","end":"2026-11-08","state":"returned"},{"start":"2026-11-10","end":"2026-11-11","state":"cancelled","cancelled":{"date":"2026-11-06","by":{"name":"核验前台"}}},{"start":"2026-11-12","end":"2026-11-13","state":"returned"}]
+B2 chain[]: [{"id":"JY26PZ0014","status":"closed","statusLabel":"已结束","checkIn":"2026-11-01","endDate":"2026-11-04","endReason":"renewal","pauseCount":1,"current":false},{"id":"JY26PZ0015","status":"closed","statusLabel":"已结束","checkIn":"2026-11-04","endDate":"2026-11-06","endReason":"renewal","pauseCount":0,"current":false},{"id":"JY26PZ0016","status":"boarding","statusLabel":"在养","checkIn":"2026-11-06","endDate":null,"endReason":null,"pauseCount":2,"current":true}]
