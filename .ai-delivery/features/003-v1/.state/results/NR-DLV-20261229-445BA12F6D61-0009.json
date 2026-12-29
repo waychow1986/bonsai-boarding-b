@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出 spec.md：两版口径与判断日（出园日／链尾出园日／续寄日／今天），计费、状态、列表、大盆提示、结算明细口径标注的功能需求 FR-001～FR-070，AC1～AC9 的细化与 AC-101～AC-108，观感检查点 LF-001～LF-009，受影响功能 IM-1～IM-10；原型待定规则 R1～R4 按人的答案写入，无待定问题。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/003-v1/spec.md"
+  ]
+}
