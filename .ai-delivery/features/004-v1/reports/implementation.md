@@ -10,12 +10,35 @@
   - 第 3 步：列表查询参数 `phone`、`pageSize`、`sort`，电话条件进公共筛选条件（状态张数同条件统计），排序 `check_in` + `seq DESC`（AC1～AC6、AC15、AC17、AC-113）；集成测试 `tests/integration/list-query.test.mjs`。
   - 第 4 步：`src/server/xlsx.mjs`；导出接口 `GET /api/orders/export`（路由级 `roles` 先于参数检查、排在详情路由之前、原样字节响应沿用安全响应头）；拒绝页 `public/export-denied.html`（AC7～AC10、AC15、AC16、AC-114、FR-033）；测试 `tests/support/xlsx-read.mjs`、`tests/unit/xlsx.test.mjs`、`tests/integration/export.test.mjs`。另用 Python openpyxl（仓库外临时虚拟环境）读过一次生成的文件：表头、内联文字（`=1+1` 读回为文字）、数字格、冻结首行正确，无警告。
   - 第 5 步：页面 `public/app.js`、`orders.js`（重写为本页内导航）、`new.js`、`order.js`、`app.css`；端到端用例 `tests/e2e/customer.spec.mjs`、`list-query.spec.mjs`、`export.spec.mjs`（12 条，标题以“004 ”开头）；`docs/api.md`（第 10、11 节与查询参数表）、`README.md`；截图 `reports/screenshots/`。
+  - 修复核验退回的 LF-020（详情页“续寄链”一节的位置，见“修复说明”）。
 - **正在做**：无。
 - **剩余**：无。测试环境上的部署、全量端到端与冒烟由平台在准备测试环境时执行（本会话没有测试环境）。
 - **关键决定**：见“偏离计划的说明”“自定的做法”；交接给后续步骤的自定事项清单在结果信封中。
 - **下一步**：准备测试环境（第 8 步）。
 
+## 修复说明（核验退回 LF-020）
+
+- **现象**：续寄单详情页的“续寄链”是页面顶部的通栏卡片，位于“客户信息”与右栏之上；已批准原型 `prototype/detail.html` 把它画在右栏，左栏最上方为“客户信息”。
+- **根因**：“续寄链”一节沿用了 001 交付时的写法（`public/order.js` 在两栏布局之前直接追加到页面），本次加“客户信息”一节时只改了左栏，没有按原型把续寄链移进右栏。
+- **修改**：`public/order.js` 把续寄链一节放进右栏最上方（右栏依次为续寄链、取回通知记录、转待处置、转苗圃记录）；内容、文字与链接不变。窄屏（单栏）时它随右栏排在左栏各节之后，与原型的单栏折叠一致。
+- **测试**：在 `tests/e2e/customer.spec.mjs` 的“004 AC12、AC-110”用例中加断言：续寄链在右栏、左栏第一节是“客户信息”、页面顶层没有续寄链卡片。修改前运行该用例失败（右栏找不到“续寄链”）；修改后通过。
+- **可能影响的验收标准**：AC12（续寄单详情）、LF-020；以及已有用例中涉及续寄链一节的 001/002/003 用例（续寄、参展暂停、计费口径）——这些用例按区域名称定位，已在本机重跑通过（见下表）。
+
 ## 本会话运行的验证
+
+修复 LF-020 这一轮（本机 `localhost:8080`，dev 库的独立 schema，本机生成的测试令牌与核验账号口令，均在仓库外）：
+
+| 类别 | 命令 | 结果 | 用时 |
+| --- | --- | --- | --- |
+| 端到端（修改前） | `npx playwright test -c tests/e2e/playwright.config.mjs -g "004 AC12"` | 1 失败（新断言：右栏没有“续寄链”），符合预期 | 约 15 秒 |
+| 端到端（修改后） | `npx playwright test -c tests/e2e/playwright.config.mjs tests/e2e/customer.spec.mjs tests/e2e/renewal.spec.mjs tests/e2e/pause.spec.mjs tests/e2e/rules.spec.mjs tests/e2e/transfer.spec.mjs` | 39 通过，0 失败 | 约 18 秒 |
+| 静态检查、构建 | 同下表 | 通过 | 约 2 秒 |
+| 单元测试 | `node --test tests/orders.test.mjs tests/unit/` | 142 通过，0 失败 | 不到 1 秒 |
+| 集成测试 | `node --test --test-concurrency=1 tests/integration/` | 117 通过，0 失败 | 约 47 秒 |
+
+这一轮没有运行：其余端到端用例文件（列表、导出、新建等，本次未改动相关页面）；测试环境上的全量端到端与冒烟（由平台执行）。
+
+首次实现时：
 
 | 类别 | 命令 | 结果 | 用时 |
 | --- | --- | --- | --- |
@@ -51,6 +74,7 @@
 | `tests/e2e/renewal.spec.mjs` | 经新建页建单处加填客户两项 | 计划第 11 节 |
 | `tests/unit/input.test.mjs`（计划未列） | 夹具 `body()` 默认加 `customerName`、`customerPhone`；断言不改 | 与 `helpers.mjs` 同理：不加时 7 个用例都多出“请填写客户姓名/电话”。只补夹具，期望不变 |
 | `tests/integration/db.test.mjs`（计划未列） | “迁移可重复执行”期望的版本 `[1, 2]` → `[1, 2, 3]`；“只执行过 001 的库再执行迁移”期望 `[2]` → `[2, 3]` | 这两处枚举“全部迁移各执行一次”，计划新增的迁移 003 必然加入；断言含义（已执行的不再执行、旧行各列不变）不变 |
+| `tests/e2e/customer.spec.mjs`（本次新写的用例） | “004 AC12、AC-110”加三条断言：续寄链在右栏、左栏第一节是客户信息、页面顶层没有续寄链卡片 | 修复核验退回的 LF-020，把原型的位置要求写成可判定的断言 |
 | `tests/e2e/transfer.spec.mjs`（计划未列） | AC9、AC-102 中 `page.getByRole('button', { name: /删除\|修改/ })` 改为在“取回通知记录”一节内查找，期望仍为 0 个 | 规格 LF-015 要求详情页“客户信息”标题旁有“修改”按钮，原定位在整页查找会命中它。这条用例验证的是“通知记录不能删除或修改”，收窄到通知一节后含义不变 |
 
 ## 截图清单（`reports/screenshots/`，桌面 1366×900，不截整页）
@@ -78,7 +102,7 @@
 | `LF-017.png` | 详情：修改对话框，不合规则时“没有保存：…” | LF-017、AC14 |
 | `LF-018.png` | 详情：保存后顶部“客户信息已保存。按这个电话可以在列表查到这张单。” | LF-018 |
 | `LF-019.png` | 详情：已作废单的作废说明“客户信息照常可以补填、修改。” | LF-019、AC-109 |
-| `LF-020.png` | 详情（续寄单、转过苗圃）：续寄链与转苗圃记录下的注、“续寄时沿用原单客户信息” | LF-020、AC12 |
+| `LF-020.png` | 详情（续寄单、转过苗圃）：左栏最上方客户信息（“续寄时沿用原单客户信息”），右栏续寄链与转苗圃记录及其下的注（修复 LF-020 后重截） | LF-020、AC12 |
 | `LF-021.png` | 从按电话查询的列表打开详情：“← 返回列表” | LF-021、AC-103 |
 | `LF-023.png` | 前台在浏览器打开 `/api/orders/export`：拒绝页 | LF-023、AC16 |
 

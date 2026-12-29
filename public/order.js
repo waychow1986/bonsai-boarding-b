@@ -78,9 +78,10 @@
         h('div', { class: 'small' }, '客户信息照常可以补填、修改。')));
     }
 
-    // 续寄链（LF-006）
+    // 续寄链（LF-006）：放在右栏最上方，左栏第一节为客户信息（004 LF-020，按原型 detail.html）
+    let chain = null;
     if (o.chain.length > 1) {
-      app.appendChild(card('续寄链', h('h2', {}, '续寄链'),
+      chain = card('续寄链', h('h2', {}, '续寄链'),
         h('div', { class: 'chain' }, o.chain.map((c, i) => [
           i ? h('span', { class: 'muted', 'aria-hidden': 'true' }, '→') : null,
           h('a', { class: `node${c.current ? ' cur' : ''}`, href: `/orders/${encodeURIComponent(c.id)}`, 'aria-current': c.current ? 'page' : null },
@@ -90,7 +91,7 @@
               c.pauseCount ? `，暂停 ${c.pauseCount} 次` : '')),
         ])),
         h('div', { class: 'small muted mt8' }, '续寄单以续寄日为进园日，按自己的约定取回日重新判断状态；整条链在最后一张单出园时合并结算，各单登记的参展暂停都扣掉。'),
-        h('div', { class: 'small muted' }, '续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。')));
+        h('div', { class: 'small muted' }, '续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。'));
     }
 
     // 左栏：基本信息、盆栽、结算
@@ -208,7 +209,7 @@
       h('div', { class: 'small muted mt8' }, '转苗圃不改变客户姓名和电话。')) : null;
 
     const pauseCtx = { path, done: (data, msg) => render(data, msg), reload: () => reload() };
-    app.appendChild(h('div', { class: 'layout' }, h('div', {}, customerSection(o), basic, pauseSection(o, pauseCtx), pots, settlement), h('div', {}, notices, transfer, moves)));
+    app.appendChild(h('div', { class: 'layout' }, h('div', {}, customerSection(o), basic, pauseSection(o, pauseCtx), pots, settlement), h('div', {}, chain, notices, transfer, moves)));
   }
 
   /* ---------- 客户信息（004 LF-015～LF-018） ---------- */

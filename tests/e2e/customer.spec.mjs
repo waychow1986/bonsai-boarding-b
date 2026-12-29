@@ -80,6 +80,11 @@ test('004 AC12、AC-110 续寄单显示与原单相同的客户信息与“续�
   await expect(records(page).first()).toContainText('续寄时沿用原单客户信息');
   await expect(records(page).first()).toContainText('核验主管 · 2026年12月20日');
   await expect(page.getByRole('region', { name: '续寄链' })).toContainText('续寄单沿用原单的客户姓名和电话；之后修改其中一张，不连带修改另一张。');
+  // LF-020：按原型，“续寄链”在右栏；左栏第一节是“客户信息”
+  const cols = page.locator('.layout > div');
+  await expect(cols.nth(1).getByRole('region', { name: '续寄链' })).toBeVisible();
+  await expect(cols.nth(0).locator(':scope > section').first()).toHaveAttribute('aria-label', '客户信息');
+  await expect(page.locator('#app > section[aria-label="续寄链"]')).toHaveCount(0);
 
   await searchPhone(page, phone);
   await expect(page.getByRole('link', { name: `查看 ${a}` })).toBeVisible();
