@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型导览 · 计费和代管按公司新口径调整</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="guide" id="app"></div>
+<script src="app.js"></script>
+<script>
+(function () {
+  const go = (page, today, extra, text) => `<a href="${page}?${new URLSearchParams({ as: 'front', today, ...(extra || {}) }).toString()}">${text}</a>`;
+  const sup = (page, today, extra, text) => `<a href="${page}?${new URLSearchParams({ as: 'sup', today, ...(extra || {}) }).toString()}">${text}</a>`;
+  const scenes = [
+    ['AC1', '大盆界线：新口径 35 厘米（含）及以上按 1.5 倍，34.9 厘米按原价；原口径 35～39.9 厘米仍按原价',
+      `${go('detail.html', '2027-03-10', { id: 'JY27QS0035' }, '盆径 34.9 / 35 厘米的在养单')}（点“登记出园”看预览）；${go('detail.html', '2027-03-10', { id: 'JY27QS0005' }, '原口径结算：37 厘米按原价、42 厘米按 1.5 倍')}`],
+    ['AC2', '新口径约定取回日后第 6 个养护日起代管；参展暂停的日子不计入这 5 天',
+      `${go('detail.html', '2027-03-10', { id: 'JY27QS0031' }, '3月1日取回、3月7日起代管')}（登记出园预览：1～6 日原价，7 日起“加价 ×2”）；${go('detail.html', '2027-03-10', { id: 'JY27HQ0008' }, '有参展暂停，代管推后到 3月10日')}`],
+    ['AC3', '3月1日及以后，还没出园的单子按新口径显示待取 / 代管、代管起始日、最早可转待处置日（约定取回日 + 36 天）',
+      `${go('detail.html', '2027-02-28', { id: 'JY27QS0027' }, '2月28日看：待取第 7 天')} → ${go('detail.html', '2027-03-01', { id: 'JY27QS0027' }, '3月1日看：代管第 2 天')}；${go('list.html', '2027-03-01', {}, '3月1日的列表')}`],
+    ['AC4', '列表“代管”“待处置”标签：筛出的每张单状态一致，张数等于筛出的张数',
+      `${go('list.html', '2027-03-10', { status: 'custody' }, '代管')} · ${go('list.html', '2027-03-10', { status: 'pending_disposal' }, '待处置')} · ${go('list.html', '2027-02-28', { status: 'custody' }, '对比 2月28日的代管')} · ${go('list.html', '2027-03-10', { status: 'pending_disposal', nursery: 'BH' }, '没有结果的情况')}`],
+    ['AC5', '出园预览、已出园单子的结算明细、续寄链合并结算、作废续寄单的预览与结算，都写明按哪一版口径',
+      `${go('detail.html', '2027-03-10', { id: 'JY27QS0014' }, '续寄链合并结算（链尾 3月4日出园，整链新口径）')}；${sup('detail.html', '2027-03-10', { id: 'JY27QS0036' }, '主管作废续寄单（续寄日 3月3日，预览为新口径）')}`],
+    ['AC6', '上线前已出园结算的单子金额不变，标为原口径',
+      `${go('detail.html', '2027-03-10', { id: 'JY27QS0005' }, '2月18日出园的单子')}；${go('detail.html', '2027-03-10', { id: 'JY27HQ0003' }, '续寄单作废、已按续寄日结算的原单')}`],
+    ['AC7', '适用新口径的单子，3月1日以前的养护日也按新口径；“今天”早于 3月1日时与现在一致',
+      `${go('detail.html', '2027-03-10', { id: 'JY27QS0019' }, '2月20日取回、3月5日出园：2月26日起加价，38 厘米按大盆')}；${go('detail.html', '2027-02-26', { id: 'JY27QS0027' }, '2月26日看还没出园的单子')}`],
+    ['AC8', '新建页与详情页盆栽一节的大盆提示按“今天”适用的口径',
+      `${go('new.html', '2027-03-10', {}, '3月10日新建')} · ${go('new.html', '2027-02-26', {}, '2月26日新建')} · ${go('detail.html', '2027-02-26', { id: 'JY27QS0031' }, '2月26日的详情页盆栽')}`],
+    ['AC9', '口径按登记的出园日判断，不按办理日；续寄单作废按续寄日判断',
+      `${go('detail.html', '2027-03-02', { id: 'JY27QS0027' }, '3月2日登记出园：出园日填 2月27日 / 3月1日对比')}；${go('detail.html', '2027-03-10', { id: 'JY27HQ0011' }, '3月2日补登 2月27日出园（原口径）')}；${sup('detail.html', '2027-03-10', { id: 'JY27BH0009' }, '作废续寄日为 2月16日的续寄单（原口径预览）')}`],
+  ];
+  document.getElementById('app').innerHTML = `
+    <h1>原型导览 · 计费和代管按公司新口径调整</h1>
+    <p class="muted">盆栽寄养系统第 003 次交付的界面原型（第 1 轮）。只改现有页面上显示的状态、日期、金额，并在结算明细上加口径标注；登录、新建保存、续寄、暂停、转苗圃等本次没有改动的地方从略。</p>
+    <div class="card">
+      <h2>怎么看</h2>
+      <ul>
+        <li>数据写死在页面里，不连系统。页面顶部的深色条可以切换演示的“今天”（2027年2月26日～3月10日）和账号（林晓·前台 / 周敏·主管）。</li>
+        <li>“登记出园”“作废”在原型里可以点确认，结果只保存在网址里，换“今天”或点“撤回原型里的模拟办理”即还原。</li>
+        <li>两种口径在页面上的标注：${verTag(REG.old)} ${verTag(REG.new)}。浅黄底色的文字是这次随口径变化的地方。</li>
+        <li>紫色虚线框“待定 R…”是原型里出现、意图里没有的规则，等你决定；鼠标停在上面能看到内容，完整清单在本页最下面。</li>
+      </ul>
+      <p>直接进入：${go('list.html', '2027-03-10', {}, '以前台进入寄养单列表（今天 3月10日）')} · ${sup('list.html', '2027-03-10', {}, '以主管进入')} · ${go('list.html', '2027-02-26', {}, '新口径生效前（今天 2月26日）')}</p>
+    </div>
+    <div class="card">
+      <h2>按验收标准看</h2>
+      <div class="table-wrap"><table><thead><tr><th>编号</th><th>要看的结果</th><th>在原型里哪里看</th></tr></thead><tbody>
+        ${scenes.map(([k, t, l]) => `<tr><td class="nowrap"><b>${k}</b></td><td>${t}</td><td>${l}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>待定规则（第 1 轮）</h2>
+      <div class="table-wrap"><table><thead><tr><th>编号</th><th>原型里的做法（推荐）</th><th>状态</th></tr></thead><tbody>
+        ${Object.entries(RULES).map(([k, v]) => `<tr><td class="nowrap"><b>${k}</b></td><td>${esc(v)}</td><td class="nowrap"><span class="tbd" style="margin:0">待定</span></td></tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+})();
+</script>
+</body>
+</html>
