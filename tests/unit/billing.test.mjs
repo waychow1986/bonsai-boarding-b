@@ -190,19 +190,19 @@ test('AC5 原例：5 个养护日中 3 个暂停，按 3 个计，补足 1 个�
 });
 
 test('AC7 暂停与代管、待处置重叠的日子不收费不加价，其余照加价', () => {
-  const a = order('A', '2027-02-01', '2027-03-01', pots([30, 4]), {
-    transferredOn: '2027-03-20', pauses: [pz(1, '2027-03-10', '2027-03-13'), pz(2, '2027-03-25', '2027-03-26')],
+  const a = order('A', '2026-02-01', '2026-03-01', pots([30, 4]), {
+    transferredOn: '2026-03-20', pauses: [pz(1, '2026-03-10', '2026-03-13'), pz(2, '2026-03-25', '2026-03-26')],
   });
-  const s = settle([a], '2027-03-30');
+  const s = settle([a], '2026-03-30');
   assert.deepEqual(prow(s.segments[0]), [
-    ['2027-02-02', '2027-02-28', 'boarding', 27, false, false, '108'],
-    ['2027-03-01', '2027-03-08', 'awaiting_pickup', 8, false, false, '32'],
-    ['2027-03-09', '2027-03-09', 'custody', 1, false, true, '8'],
-    ['2027-03-10', '2027-03-13', 'custody', 4, true, false, '0'],
-    ['2027-03-14', '2027-03-19', 'custody', 6, false, true, '48'],
-    ['2027-03-20', '2027-03-24', 'pending_disposal', 5, false, true, '40'],
-    ['2027-03-25', '2027-03-26', 'pending_disposal', 2, true, false, '0'],
-    ['2027-03-27', '2027-03-30', 'pending_disposal', 4, false, true, '32'],
+    ['2026-02-02', '2026-02-28', 'boarding', 27, false, false, '108'],
+    ['2026-03-01', '2026-03-08', 'awaiting_pickup', 8, false, false, '32'],
+    ['2026-03-09', '2026-03-09', 'custody', 1, false, true, '8'],
+    ['2026-03-10', '2026-03-13', 'custody', 4, true, false, '0'],
+    ['2026-03-14', '2026-03-19', 'custody', 6, false, true, '48'],
+    ['2026-03-20', '2026-03-24', 'pending_disposal', 5, false, true, '40'],
+    ['2026-03-25', '2026-03-26', 'pending_disposal', 2, true, false, '0'],
+    ['2026-03-27', '2026-03-30', 'pending_disposal', 4, false, true, '32'],
   ]);
   // 手算：原价 35 天 × 4 = 140，加价 16 天 × 8 = 128
   assert.deepEqual(s.pots.map((p) => [p.baseDays, p.surchargedDays]), [[35, 16]]);
@@ -211,25 +211,25 @@ test('AC7 暂停与代管、待处置重叠的日子不收费不加价，其余�
 
 test('FR-025 暂停跨越在养与待取时按状态分行，每行注明同一次暂停', () => {
   // 约定取回日 3 月 1 日，暂停 2 月 27 日至 3 月 3 日
-  const a = order('A', '2027-02-01', '2027-03-01', pots([30, 4]), { pauses: [pz(1, '2027-02-27', '2027-03-03')] });
-  const s = settle([a], '2027-03-05');
+  const a = order('A', '2026-02-01', '2026-03-01', pots([30, 4]), { pauses: [pz(1, '2026-02-27', '2026-03-03')] });
+  const s = settle([a], '2026-03-05');
   const paused = s.segments[0].rows.filter((r) => r.paused);
   assert.deepEqual(paused.map((r) => [r.from, r.to, r.status, r.days, r.pause.start, r.pause.end]), [
-    ['2027-02-27', '2027-02-28', 'boarding', 2, '2027-02-27', '2027-03-03'],
-    ['2027-03-01', '2027-03-03', 'awaiting_pickup', 3, '2027-02-27', '2027-03-03'],
+    ['2026-02-27', '2026-02-28', 'boarding', 2, '2026-02-27', '2026-03-03'],
+    ['2026-03-01', '2026-03-03', 'awaiting_pickup', 3, '2026-02-27', '2026-03-03'],
   ]);
   assert.equal(s.totalCareDays, 27);
 });
 
 test('AC8 续寄链两段各有暂停，段内列出暂停，合计与手算一致', () => {
-  const a = order('A', '2027-02-01', '2027-02-10', pots([30, 4]), { renewedOn: '2027-02-20', pauses: [pz(1, '2027-02-05', '2027-02-07')] });
-  const b = order('B', '2027-02-20', '2027-03-10', pots([30, 4]), { pauses: [pz(2, '2027-02-25', '2027-02-26')] });
-  const s = settle([a, b], '2027-03-01');
+  const a = order('A', '2026-02-01', '2026-02-10', pots([30, 4]), { renewedOn: '2026-02-20', pauses: [pz(1, '2026-02-05', '2026-02-07')] });
+  const b = order('B', '2026-02-20', '2026-03-10', pots([30, 4]), { pauses: [pz(2, '2026-02-25', '2026-02-26')] });
+  const s = settle([a, b], '2026-03-01');
   assert.equal(s.merged, true);
   assert.deepEqual([s.segments[0].careDays, s.segments[0].pausedDays], [16, 3]);
-  assert.deepEqual(s.segments[0].pauses, [{ start: '2027-02-05', end: '2027-02-07' }]);
+  assert.deepEqual(s.segments[0].pauses, [{ start: '2026-02-05', end: '2026-02-07' }]);
   assert.deepEqual([s.segments[1].careDays, s.segments[1].pausedDays], [7, 2]);
-  assert.deepEqual(s.segments[1].pauses, [{ start: '2027-02-25', end: '2027-02-26' }]);
+  assert.deepEqual(s.segments[1].pauses, [{ start: '2026-02-25', end: '2026-02-26' }]);
   assert.equal(s.pausedDays, 5);
   assert.equal(s.totalCareDays, 23);
   // 手算：A 原价 13 天 52 + 代管 3 天 24 = 76；B 原价 7 天 28；共 104

@@ -7,7 +7,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
     },
-    "lastSeconds" : 8
+    "lastSeconds" : 6
   }, {
     "id" : "SMK-002",
     "title" : "转待处置起始日与记录（AC10、AC-111）",
@@ -23,7 +23,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-264F22F05DC8"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 6
   }, {
     "id" : "SMK-004",
     "title" : "002 AC-4 含参展暂停的出园结算",
@@ -31,6 +31,6 @@
     "source" : {
       "deliveryId" : "DLV-20261229-264F22F05DC8"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 3
   } ]
 }

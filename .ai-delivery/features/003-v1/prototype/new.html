@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新建寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page narrow" id="app"></main>
+<script src="app.js"></script>
+<script>
+shell('new');
+(function () {
+  const app = document.getElementById('app');
+  const reg = statusReg();
+  // 演示用的初始盆栽：覆盖 34.9 / 35 / 38 / 40 厘米几种情况
+  const init = [['34.9', '3.00'], ['35', '3.00'], ['38', '4.00'], ['40', '5.00']];
+  app.innerHTML = `
+    <div class="small"><a href="${url('list.html')}">← 寄养单列表</a></div>
+    <div class="page-head mt8"><h1>新建寄养单</h1></div>
+    <form class="card" id="f" novalidate>
+      <div class="field"><span class="label">单号（自动生成）</span><div class="idbox" role="group" aria-label="单号（自动生成）"><span class="prefix">JY27QS<span class="ph">····</span></span><span class="small muted">保存后自动生成，不能手改</span></div></div>
+      <div class="grid2">
+        <div class="field"><label for="n">苗圃</label><input type="text" id="n" value="QS" style="width:100%"></div>
+        <div class="field"><label for="od">下单日期</label><input type="date" id="od" value="${TODAY}"></div>
+        <div class="field"><label for="ci">进园日</label><input type="date" id="ci" value="${TODAY}"></div>
+        <div class="field"><label for="pk">约定取回日</label><input type="date" id="pk" value="${ds(dn(TODAY) + 20)}"></div>
+      </div>
+      <h3>盆栽</h3>
+      <div class="table-wrap"><table class="pots" aria-label="盆栽"><thead><tr><th>盆</th><th>盆径（厘米）</th><th>日单价（元）</th><th></th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <button class="btn small mt8" type="button" id="add">＋ 再加一盆</button>
+      <div class="small muted mt8">大盆按 ${verTag(reg)}：盆径 <b>${reg.large}</b> 厘米及以上（含 ${reg.large} 厘米整），日单价按 1.5 倍计。${reg.key === 'old' ? `2027年3月1日起改为 35 厘米及以上。${tbd('R1')}` : ''}</div>
+      <div class="form-actions"><a class="btn" href="${url('list.html')}">取消</a><button class="btn primary" type="submit">保存</button></div>
+    </form>`;
+  const tbody = document.getElementById('rows');
+  function hint(d) {
+    if (!d || !(Number(d) > 0)) return '';
+    if (isLarge(d, reg)) return '<span class="big-hint">大盆，日单价按 1.5 倍计</span>';
+    if (reg.key === 'old' && isLarge(d, REG.new)) return `<span class="big-hint pre">2027年3月1日（含）以后出园按大盆计 ${tbd('R1')}</span>`;
+    return '';
+  }
+  function addRow(d, p) {
+    const i = tbody.children.length + 1;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="no">第 ${i} 盆</td>
+      <td class="c-dia" data-label="盆径（厘米）"><input type="number" class="w120" step="0.1" min="0" value="${d || ''}" aria-label="第 ${i} 盆盆径（厘米）"></td>
+      <td class="c-price" data-label="日单价（元）"><input type="number" class="w120" step="0.01" min="0" value="${p || ''}" aria-label="第 ${i} 盆日单价（元）"></td>
+      <td class="big"></td><td class="c-del"><button type="button" class="btn small" aria-label="删除第 ${i} 盆">删除</button></td>`;
+    const inp = tr.querySelector('.c-dia input');
+    const upd = () => { tr.querySelector('.big').innerHTML = hint(inp.value); };
+    inp.addEventListener('input', upd); upd();
+    tr.querySelector('.c-del button').addEventListener('click', () => { if (tbody.children.length > 1) tr.remove(); });
+    tbody.appendChild(tr);
+  }
+  init.forEach(([d, p]) => addRow(d, p));
+  document.getElementById('add').addEventListener('click', () => addRow());
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    openDialog('保存', '<h2>保存</h2><p class="muted">保存本次没有改动，原型从略。保存后回到列表并提示系统给的单号。</p><div class="actions"><button class="btn" type="button" data-close>知道了</button></div>');
+  });
+})();
+</script>
+</body>
+</html>

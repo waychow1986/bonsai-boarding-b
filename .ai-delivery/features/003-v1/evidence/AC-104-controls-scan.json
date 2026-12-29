@@ -1,0 +1,162 @@
+{
+  "front-2027-02-26-list": {
+    "controls": [
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "label": "苗圃",
+        "options": [
+          "全部苗圃",
+          "QA1",
+          "QA2",
+          "QA3",
+          "QA4",
+          "QA5",
+          "QA6",
+          "QA7",
+          "QA8",
+          "QA9",
+          "QAN",
+          "QAX",
+          "QAZ"
+        ]
+      }
+    ],
+    "mentionsSwitch": false
+  },
+  "front-2027-02-26-new": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "front-2027-02-26-detail-open": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "front-2027-02-26-checkout-dialog": {
+    "controls": []
+  },
+  "front-2027-02-26-detail-settled": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "front-2027-03-05-list": {
+    "controls": [
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "label": "苗圃",
+        "options": [
+          "全部苗圃",
+          "QA1",
+          "QA2",
+          "QA3",
+          "QA4",
+          "QA5",
+          "QA6",
+          "QA7",
+          "QA8",
+          "QA9",
+          "QAN",
+          "QAX",
+          "QAZ"
+        ]
+      }
+    ],
+    "mentionsSwitch": false
+  },
+  "front-2027-03-05-new": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "front-2027-03-05-detail-open": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "front-2027-03-05-checkout-dialog": {
+    "controls": []
+  },
+  "front-2027-03-05-detail-settled": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "sup-2027-02-26-list": {
+    "controls": [
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "label": "苗圃",
+        "options": [
+          "全部苗圃",
+          "QA1",
+          "QA2",
+          "QA3",
+          "QA4",
+          "QA5",
+          "QA6",
+          "QA7",
+          "QA8",
+          "QA9",
+          "QAN",
+          "QAX",
+          "QAZ"
+        ]
+      }
+    ],
+    "mentionsSwitch": false
+  },
+  "sup-2027-02-26-new": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "sup-2027-02-26-detail-open": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "sup-2027-02-26-checkout-dialog": {
+    "controls": []
+  },
+  "sup-2027-02-26-detail-settled": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "sup-2027-03-05-list": {
+    "controls": [
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "label": "苗圃",
+        "options": [
+          "全部苗圃",
+          "QA1",
+          "QA2",
+          "QA3",
+          "QA4",
+          "QA5",
+          "QA6",
+          "QA7",
+          "QA8",
+          "QA9",
+          "QAN",
+          "QAX",
+          "QAZ"
+        ]
+      }
+    ],
+    "mentionsSwitch": false
+  },
+  "sup-2027-03-05-new": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "sup-2027-03-05-detail-open": {
+    "controls": [],
+    "mentionsSwitch": false
+  },
+  "sup-2027-03-05-checkout-dialog": {
+    "controls": []
+  },
+  "sup-2027-03-05-detail-settled": {
+    "controls": [],
+    "mentionsSwitch": false
+  }
+}

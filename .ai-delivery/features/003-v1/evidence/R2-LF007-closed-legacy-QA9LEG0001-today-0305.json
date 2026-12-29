@@ -1,0 +1,68 @@
+{
+ "tag": "R2-LF007-closed-legacy-QA9LEG0001-today-0305",
+ "id": "QA9LEG0001",
+ "today": "2027-03-05",
+ "who": "frontdesk",
+ "viewport": 1440,
+ "scrollWidth": 1440,
+ "api": {
+  "status": "closed",
+  "statusLabel": "已结束",
+  "dates": {
+   "awaitingFrom": "2027-02-10",
+   "custodyFrom": "2027-02-16",
+   "custodyFromPlain": "2027-02-16",
+   "earliestTransferDate": "2027-03-18",
+   "earliestTransferDatePlain": "2027-03-18"
+  },
+  "custodyDay": null,
+  "checkOut": {
+   "date": "2027-02-25",
+   "by": {
+    "name": "核验前台"
+   },
+   "reason": "checkout"
+  },
+  "renewal": null,
+  "void": null,
+  "transfer": null,
+  "actions": {
+   "canCheckOut": false,
+   "canNotice": false,
+   "canRenew": false,
+   "canTransfer": false,
+   "transferDisabledReason": "只有主管能转待处置",
+   "canPause": false,
+   "pauseDisabledReason": "该单已结束，不能登记参展暂停",
+   "canVoid": false,
+   "voidDisabledReason": "只有主管能作废",
+   "canMove": false,
+   "moveDisabledReason": "该单已结束，不能转苗圃",
+   "moveTargets": []
+  },
+  "settlementRules": {
+   "version": "original",
+   "label": "原口径（2027年3月1日前）",
+   "largePotCm": "40",
+   "custodyNthDay": 8,
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-02-25"
+   },
+   "preRelease": true
+  }
+ },
+ "page": {
+  "basicInfo": "基本信息\n单号\nQA9LEG0001 旧单号\n苗圃\nQA9\n下单日期\n2027年2月1日\n进园日\n2027年2月1日\n约定取回日\n2027年2月10日\n出园日\n2027年2月25日\n盆数\n2",
+  "settlementSection": null,
+  "settlementDetailHead": "结算明细\n计费口径\n原口径（2027年3月1日前）\n按出园日 2027年2月25日 判断；本次调整上线前已结算，金额不变\n2027年2月25日出园，由核验前台登记\n养护日：进园当天不计，出园当天计；整单不足 3 个养护日按 3 个计；盆径 40 厘米及以上按 1.5 倍；约定取回日后第 8 个养护日起代管；代管、待处置的养护日翻倍；节假日照常计\n整单合计（四舍五入到角）\n800.0 元\n逐盆相加 800 元\n每盆小计\n盆\t盆径\t日单价（元）\t倍率\t原价养护日\t加价养护日\t金额（元）\n盆 1\t37 厘米\t10.00\t—\t16\t8\t320\n盆 2\t42 厘米\t10.00\t大盆 ×1.5\t16\t8\t480\n按日期的明细\n日期\t当时状态\t养护日\t计价\t盆 1\n37 厘米 · 10.00 元/日\n\t盆 2\n42 厘米 · 10.00 元/日\n\n2027年2月2日至2月9日\t在养\t8\t原价\t80\t12",
+  "transferSection": null,
+  "button_登记出园并预览结算": 0,
+  "button_登记出园_header": 0
+ },
+ "checks": {
+  "has待取row": false,
+  "has代管row": false,
+  "has最早可转row": false
+ }
+}

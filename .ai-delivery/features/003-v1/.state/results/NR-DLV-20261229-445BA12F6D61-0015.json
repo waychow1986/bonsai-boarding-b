@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见修订编码计划第 13 节回退方式：回退前加留存寄养单表最大序号与时刻，重新上线前的人工核对范围扩为回退前未结算的单子与回退期间新登记的单子（含续寄生成的链尾单、补登更早出园日的单）中快照没有口径字段的单子，并给出合并查询与按登记时刻的后备做法。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/003-v1/plan.md"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/unit/status.test.mjs",
+    "tests/unit/billing.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/integration/pauses.test.mjs",
+    "tests/e2e/pause.spec.mjs",
+    "tests/e2e/support/env.mjs"
+  ]
+}

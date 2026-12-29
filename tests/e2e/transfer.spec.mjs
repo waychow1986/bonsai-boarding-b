@@ -94,7 +94,7 @@ test('AC8 转为待处置后出园：代管与待处置的养护日都标“加�
   await seed('sup', '2027-01-17', (api) => api.post(`/api/orders/${id}/transfer`));
   await setNow(context, page, at('2027-01-20'), 'front');
   await page.goto(`/orders/${id}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   await page.getByRole('dialog', { name: '登记出园' }).getByRole('button', { name: '确认出园' }).click();
   const table = page.getByRole('table', { name: '按日期的明细' });
   const custody = table.getByRole('row', { name: /代管/ }).filter({ hasText: '加价 ×2' });

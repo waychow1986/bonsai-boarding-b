@@ -1,0 +1,123 @@
+[
+  {
+    "query": "",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 date 不合要求：缺少 出园日",
+      "param": "date",
+      "reason": "缺少 出园日"
+    }
+  },
+  {
+    "query": "?date=",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 date 不合要求：缺少 出园日",
+      "param": "date",
+      "reason": "缺少 出园日"
+    }
+  },
+  {
+    "query": "?date=2027-02-30",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 date 不合要求：出园日 不是 YYYY-MM-DD 格式",
+      "param": "date",
+      "reason": "出园日 不是 YYYY-MM-DD 格式"
+    }
+  },
+  {
+    "query": "?date=2027-03-03",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 date 不合要求：出园日不能晚于今天",
+      "param": "date",
+      "reason": "出园日不能晚于今天"
+    }
+  },
+  {
+    "query": "?date=2027-02-19",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 date 不合要求：出园日不能早于进园日",
+      "param": "date",
+      "reason": "出园日不能早于进园日"
+    }
+  },
+  {
+    "query": "?date=2027-02-27&date=2027-03-01",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 date 不合要求：只能出现一次",
+      "param": "date",
+      "reason": "只能出现一次"
+    }
+  },
+  {
+    "query": "?date=2027-02-28&x=1",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 x 不合要求：不认识的参数",
+      "param": "x",
+      "reason": "不认识的参数"
+    }
+  },
+  {
+    "query": "?date=20270301",
+    "status": 400,
+    "body": {
+      "code": "INVALID_QUERY",
+      "message": "查询参数 date 不合要求：出园日 不是 YYYY-MM-DD 格式",
+      "param": "date",
+      "reason": "出园日 不是 YYYY-MM-DD 格式"
+    }
+  },
+  {
+    "step": "checkout 2027-02-28",
+    "status": 200,
+    "total": "80.0",
+    "rules": {
+      "version": "original",
+      "label": "原口径（2027年3月1日前）",
+      "largePotCm": "40",
+      "custodyNthDay": 8,
+      "basis": {
+        "date": "2027-02-28",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    }
+  },
+  {
+    "step": "repeat checkout 2027-03-01",
+    "status": 409,
+    "body": {
+      "code": "ORDER_STATE_CONFLICT",
+      "message": "该单已结束，不能登记出园",
+      "status": "closed"
+    }
+  },
+  {
+    "step": "reopen today 2027-03-10",
+    "status": 200,
+    "total": "80.0",
+    "rules": {
+      "version": "original",
+      "label": "原口径（2027年3月1日前）",
+      "largePotCm": "40",
+      "custodyNthDay": 8,
+      "basis": {
+        "date": "2027-02-28",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    }
+  }
+]

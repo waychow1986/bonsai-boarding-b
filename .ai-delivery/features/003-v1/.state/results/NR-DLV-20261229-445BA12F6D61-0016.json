@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan.review",
+  "result": "done",
+  "summary": "编码计划第 3 版已落实上一轮关于回退核对范围的意见，没有阻断问题；另记一条观察：清单 A 按单号留存，回退期间转苗圃换号的单子会对不上。",
+  "asks": [],
+  "outputs": [],
+  "review": {
+    "mode": "plan",
+    "conclusion": "上一轮只有一条非阻断意见：回退后人工核对的范围漏掉了回退期间新登记并已结算的单子。第 3 版已落实：“回退方式”一节回退前新增第三条只读查询，留存寄养单表当时的最大序号；核对范围改为两部分的并集，一是回退前还没结算的单子，二是序号大于这个最大序号的单子，两部分都要求已有结算快照、快照里没有口径字段。回退期间续寄生成并作为链尾结算的单子、补登了更早出园日的单子都能找到。没有留存最大序号时，改用登记时刻不早于回退开始时刻，这个后备做法也成立。序号只增不复用，登记时刻在补登出园日时不变，两点都与迁移文件相符。这次只改了“回退方式”一节和新增的第 17 节，各条验收标准与证明的对照、接口契约、依赖与部署声明都与上一版相同，没有新的阻断问题，可以提交技术负责人批准。另有一条观察，不阻断：清单 A 按单号留存，回退期间转过苗圃的单子换了单号，按单号会对不上。",
+    "items": [],
+    "findings": [
+      {
+        "ownerStep": "coding-plan",
+        "title": "回退前留存的清单 A 用单号，回退期间转苗圃换号的单子在核对时会对不上",
+        "text": "“回退方式”一节里，清单 A（回退前还没结算的单子）只留存了单号。合起来的核对查询按“单号在清单 A 里”去匹配。可是转苗圃换号时会直接改寄养单的单号，内部序号不变。如果回退前已登记、还没结算的单子在回退期间先转了苗圃，再出园结算，它的结算快照同样由旧代码按原口径算出、没有口径字段，但现在的单号已经不在清单 A 里了。它又是回退前登记的，序号不大于清单 C 的最大序号，所以两部分都找不到它。重新上线后它会显示“本次调整上线前已结算”，却漏在核对清单之外。建议清单 A 改为留存序号，即 SELECT seq, id FROM orders WHERE settlement IS NULL AND voided_on IS NULL，核对时用“序号在清单 A 里”匹配；或者再用转苗圃记录把原单号换成现单号。这条只影响回退时的人工核对，不影响任何一条验收标准。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "data-consistency",
+        "proof": "plan.md 第 364 行：清单 A 为 SELECT id FROM orders WHERE settlement IS NULL AND voided_on IS NULL；第 381 行：核对查询的条件为 id = ANY(:ids_a) OR seq > :max_seq。migrations/002_pause_number_void_move.sql 第 20 行注明“转苗圃换号时直接改主键”；src/server/repo.mjs 第 277 行：UPDATE orders SET id = $2, nursery = $3 WHERE seq = $1。system-current.md 第 108 行：修改操作按不变的内部序号 seq 锁行。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "request": "GET /api/orders/JY27QA40001/checkout-preview?date=2027-03-05 (today 2027-03-05)",
+  "status": 200,
+  "body": {
+    "total": "775.0",
+    "unroundedTotal": "775",
+    "merged": false,
+    "checkOutDate": "2027-03-05",
+    "totalCareDays": 23,
+    "pausedDays": 0,
+    "minimum": {
+      "applied": false,
+      "topUpDays": 0,
+      "potAmounts": []
+    },
+    "pots": [
+      {
+        "position": 1,
+        "diameterCm": "38",
+        "dailyPrice": "10",
+        "multiplier": "1.5",
+        "baseDays": 15,
+        "surchargedDays": 8,
+        "amount": "465"
+      },
+      {
+        "position": 2,
+        "diameterCm": "30",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 15,
+        "surchargedDays": 8,
+        "amount": "310"
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27QA40001",
+        "checkIn": "2027-02-10",
+        "endDate": "2027-03-05",
+        "endReason": "checkout",
+        "careDays": 23,
+        "pausedDays": 0,
+        "pauses": [],
+        "rows": [
+          {
+            "from": "2027-02-11",
+            "to": "2027-02-19",
+            "status": "boarding",
+            "days": 9,
+            "statusLabel": "在养",
+            "surcharged": false,
+            "potAmounts": [
+              "135",
+              "90"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2027-02-20",
+            "to": "2027-02-25",
+            "status": "awaiting_pickup",
+            "days": 6,
+            "statusLabel": "待取",
+            "surcharged": false,
+            "potAmounts": [
+              "90",
+              "60"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2027-02-26",
+            "to": "2027-03-05",
+            "status": "custody",
+            "days": 8,
+            "statusLabel": "代管",
+            "surcharged": true,
+            "potAmounts": [
+              "240",
+              "160"
+            ],
+            "paused": false,
+            "pause": null
+          }
+        ]
+      }
+    ],
+    "rules": {
+      "version": "new",
+      "label": "新口径（2027年3月1日起）",
+      "largePotCm": "35",
+      "custodyNthDay": 6,
+      "basis": {
+        "kind": "checkout",
+        "date": "2027-03-05"
+      },
+      "preRelease": false
+    }
+  }
+}

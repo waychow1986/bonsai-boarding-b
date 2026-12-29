@@ -26,6 +26,18 @@
   const tbody = h('tbody', {});
   errBox.pots = h('div', { class: 'err', id: 'pots-err' });
 
+  // 大盆提示按今天适用的口径（003 FR-060）；新口径生效前 35～39.9 厘米提示 3 月 1 日起按大盆计（FR-062）。
+  // 界线由 /api/me 给出，这里只比较盆径（只为提示，保存规则不变）
+  const RULES = ME.rules;
+  const NEXT = ME.nextRules;
+  function bigHint(value) {
+    const d = Number(value);
+    if (value === '' || !(d > 0)) return [];
+    if (d >= Number(RULES.largePotCm)) return [h('span', { class: 'big-hint' }, '大盆，日单价按 1.5 倍计')];
+    if (NEXT && d >= Number(NEXT.largePotCm)) return [h('span', { class: 'big-hint pre' }, '2027年3月1日（含）以后出园按大盆计')];
+    return [];
+  }
+
   function renumber() {
     [...tbody.rows].forEach((tr, i) => {
       const n = i + 1;
@@ -33,8 +45,7 @@
       tr.querySelector('.dia').setAttribute('aria-label', `第 ${n} 盆盆径（厘米）`);
       tr.querySelector('.price').setAttribute('aria-label', `第 ${n} 盆日单价（元）`);
       tr.querySelector('.del').setAttribute('aria-label', `删除第 ${n} 盆`);
-      const d = Number(tr.querySelector('.dia').value);
-      tr.querySelector('.big').textContent = d >= 40 ? '大盆，日单价按 1.5 倍计' : '';
+      tr.querySelector('.big').replaceChildren(...bigHint(tr.querySelector('.dia').value));
     });
   }
   function addRow() {
@@ -62,9 +73,12 @@
       field('nursery', h('input', { type: 'text', list: 'nurseries', placeholder: '苗圃代码，例如 QS', autocomplete: 'off' }), '苗圃代码，与已有单子的写法一致；就是单号里的苗圃代码'),
       field('orderedOn', dateInput(today), '单号的年份取下单日期的年份'),
       field('checkIn', dateInput(today), '进园当天不计养护日'),
-      field('pickupDate', dateInput(''), '不能早于进园日，可以同一天；从这天起为“待取”，之后第 8 个养护日起为“代管”')),
+      field('pickupDate', dateInput(''), `不能早于进园日，可以同一天；从这天起为“待取”，之后第 ${RULES.custodyNthDay} 个养护日起为“代管”`)),
     h('datalist', { id: 'nurseries' }, nurseries.map((n) => h('option', { value: n }))),
     h('h2', { class: 'mt12' }, '盆栽'),
+    h('div', { class: 'small muted', 'aria-label': '大盆说明' }, '大盆按 ', ruleTag(RULES),
+      `：盆径 ${RULES.largePotCm} 厘米及以上（含 ${RULES.largePotCm} 厘米整），日单价按 1.5 倍计。`,
+      NEXT ? `2027年3月1日起改为 ${NEXT.largePotCm} 厘米及以上。` : ''),
     h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '盆栽', class: 'pots' },
       h('thead', {}, h('tr', {}, h('th', {}, '盆'), h('th', {}, '盆径（厘米）'), h('th', {}, '日单价（元）'), h('th', {}, '说明'), h('th', {}, h('span', { class: 'sr-only' }, '操作')))),
       tbody)),

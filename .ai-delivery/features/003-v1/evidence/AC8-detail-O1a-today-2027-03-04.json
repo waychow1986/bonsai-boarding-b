@@ -1,0 +1,142 @@
+{
+  "id": "JY27QA10001",
+  "nursery": "QA1",
+  "orderedOn": "2027-02-20",
+  "checkIn": "2027-02-20",
+  "pickupDate": "2027-03-20",
+  "status": "boarding",
+  "statusLabel": "在养",
+  "formalId": true,
+  "formerIds": [],
+  "openedByFormerId": null,
+  "rules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6
+  },
+  "upcomingRules": null,
+  "dates": {
+    "awaitingFrom": "2027-03-20",
+    "custodyFrom": "2027-03-26",
+    "custodyFromPlain": "2027-03-26",
+    "earliestTransferDate": "2027-04-25",
+    "earliestTransferDatePlain": "2027-04-25"
+  },
+  "custodyDay": null,
+  "potRules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "basis": "today"
+  },
+  "pots": [
+    {
+      "position": 1,
+      "diameterCm": "34.9",
+      "dailyPrice": "10",
+      "large": false,
+      "largeFromSwitch": false,
+      "multiplier": "1",
+      "dailyBase": "10",
+      "dailySurcharged": "20"
+    },
+    {
+      "position": 2,
+      "diameterCm": "35",
+      "dailyPrice": "10",
+      "large": true,
+      "largeFromSwitch": false,
+      "multiplier": "1.5",
+      "dailyBase": "15",
+      "dailySurcharged": "30"
+    },
+    {
+      "position": 3,
+      "diameterCm": "39.9",
+      "dailyPrice": "10",
+      "large": true,
+      "largeFromSwitch": false,
+      "multiplier": "1.5",
+      "dailyBase": "15",
+      "dailySurcharged": "30"
+    },
+    {
+      "position": 4,
+      "diameterCm": "40",
+      "dailyPrice": "10",
+      "large": true,
+      "largeFromSwitch": false,
+      "multiplier": "1.5",
+      "dailyBase": "15",
+      "dailySurcharged": "30"
+    }
+  ],
+  "notices": [],
+  "pauses": [],
+  "activePause": null,
+  "moves": [],
+  "void": null,
+  "transfer": null,
+  "transferCheck": null,
+  "checkOut": null,
+  "renewedFrom": null,
+  "renewal": null,
+  "voidedRenewal": null,
+  "chain": [
+    {
+      "id": "JY27QA10001",
+      "status": "boarding",
+      "statusLabel": "在养",
+      "checkIn": "2027-02-20",
+      "endDate": null,
+      "endReason": null,
+      "pauseCount": 0,
+      "current": true
+    }
+  ],
+  "settlement": null,
+  "settledAt": null,
+  "noteFacts": {
+    "checkIn": "2027-02-20",
+    "pickupDate": "2027-03-20",
+    "custodyFrom": "2027-03-26",
+    "custodyFromPlain": "2027-03-26",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": null,
+    "transferredBy": null,
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+  },
+  "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": false,
+    "canTransfer": false,
+    "transferDisabledReason": "只有主管能转待处置",
+    "canPause": true,
+    "pauseDisabledReason": null,
+    "canVoid": false,
+    "voidDisabledReason": "只有主管能作废",
+    "canMove": true,
+    "moveDisabledReason": null,
+    "moveTargets": [
+      "QA2",
+      "QA3",
+      "QA4",
+      "QA5",
+      "QA6",
+      "QA7",
+      "QA8",
+      "QA9",
+      "QAX"
+    ]
+  }
+}

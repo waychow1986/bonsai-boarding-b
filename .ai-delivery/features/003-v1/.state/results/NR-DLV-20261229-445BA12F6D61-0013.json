@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见修订编码计划：回退方式补写旧代码计费说明与新口径快照不符、新口径期间提前转入的待处置单不会退回、回退期间快照重新上线后被标为上线前已结算三种情况，以及回退前留存查询与重新上线前的人工核对范围；写明 custody_from 只按原口径计算、仅供回退、不读取，并在注释与接口说明中注明。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/003-v1/plan.md"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/unit/status.test.mjs",
+    "tests/unit/billing.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/integration/pauses.test.mjs",
+    "tests/e2e/pause.spec.mjs",
+    "tests/e2e/support/env.mjs"
+  ]
+}

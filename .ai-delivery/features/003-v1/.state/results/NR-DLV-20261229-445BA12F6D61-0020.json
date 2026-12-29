@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按编码计划 4 步完成新口径（大盆 35 厘米、约定取回日后第 6 个养护日起代管，按 2027-03-01 分界、结算按出园日/链尾出园日/续寄日判断）的领域规则、接口、列表状态判断、结算口径标注、提醒与提前提示及文档；会话中运行：静态检查与构建通过（各约 1 秒），单元测试 129 个全部通过（约 0.4 秒），集成测试 95 个全部通过（dev 库，约 35 秒），本次新写与改动的端到端用例 rules.spec.mjs 13 个与 pause.spec.mjs 10 个对本机 localhost 全部通过（约 12 秒）；没有在会话里运行全量端到端与冒烟集，未在测试环境验证；本机曾出现一次与本次改动无关的数据库连接重置（ECONNRESET）导致的 500，之后未再出现，详见实现报告。",
+  "asks": [],
+  "outputs": [
+    "src/domain/rulebook.mjs",
+    "src/domain/status.mjs",
+    "src/domain/billing.mjs",
+    "src/domain/transfer.mjs",
+    "src/server/db.mjs",
+    "src/server/repo.mjs",
+    "src/server/api.mjs",
+    "src/server/input.mjs",
+    "public/app.js",
+    "public/settlement.js",
+    "public/order.js",
+    "public/new.js",
+    "public/app.css",
+    "docs/api.md",
+    "README.md",
+    "tests/unit/rulebook.test.mjs",
+    "tests/unit/rules-switch.test.mjs",
+    "tests/unit/fixtures/settle-scenarios.mjs",
+    "tests/unit/fixtures/settle-original.json",
+    "tests/unit/status.test.mjs",
+    "tests/unit/billing.test.mjs",
+    "tests/integration/rules.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/integration/pauses.test.mjs",
+    "tests/e2e/rules.spec.mjs",
+    "tests/e2e/pause.spec.mjs",
+    "tests/e2e/support/env.mjs",
+    ".ai-delivery/features/003-v1/reports/implementation.md",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-001.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-002.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-003.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-004.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-005.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-006.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-007.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-008.png",
+    ".ai-delivery/features/003-v1/reports/screenshots/LF-009.png"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "确认出园后的成功提示带上口径名称：“已登记出园，寄养单已结束。结算明细如下（按{口径名称}计算），请按整单合计向客户收款。”",
+        "note": "FR-070 惯例项；public/order.js 登记出园对话框"
+      },
+      {
+        "title": "作废续寄单后的成功提示不加口径名称，保持现有文字",
+        "note": "FR-070 惯例项；口径已在原单结算明细与作废对话框预览中写明"
+      },
+      {
+        "title": "口径标签样式：原口径为灰底、新口径为绿底的小标签（沿用原型 .ver 样式），与前后文字留 3 像素间距；结算明细顶部单独一行“计费口径 + 标签 + 判断依据”",
+        "note": "FR-070 惯例项；public/app.css、public/settlement.js"
+      },
+      {
+        "title": "登记出园对话框的口径提醒用黄色提醒框放在结算预览上方；详情页基本信息的新口径提前提示用淡紫色说明框放在本节末尾；盆栽与新建页的提前提示用紫色小字",
+        "note": "FR-070 惯例项（提示排版）"
+      },
+      {
+        "title": "新建寄养单页“约定取回日”输入框下的说明“之后第 N 个养护日起为‘代管’”按今天适用的口径显示 N（原口径 8、新口径 6）",
+        "note": "按这类产品的惯例，避免 3 月 1 日后说明与实际规则不符；public/new.js"
+      },
+      {
+        "title": "结算明细的计费说明在“盆径 N 厘米及以上按 1.5 倍”之后加“约定取回日后第 N 个养护日起代管”，两处数字都按这份结算的口径",
+        "note": "辅助显示；public/settlement.js"
+      },
+      {
+        "title": "偏离原型：盆栽一节 35～39.9 厘米的提前提示只写“2027年3月1日（含）以后出园按大盆计”，不带原型中的“每日 X 元”",
+        "note": "按规格 FR-062、LF-005 的文字；金额在 3 月 1 日起的盆栽一节与结算明细中自然显示"
+      },
+      {
+        "title": "偏离原型：基本信息的提前提示用规格文字“2027年3月1日（含）以后出园时按新口径：代管从 {日期} 起，最早 {日期} 可转待处置；现在的状态与金额仍按原口径。”，不用原型中“约定取回日后第 6 个养护日起代管，即 {日期} 起代管”的写法",
+        "note": "按规格 FR-062、LF-005 与编码计划第 6 节"
+      },
+      {
+        "title": "偏离原型：还没出园的单子结算一节的说明用纯文字“出园日在 2027年3月1日（含）以后按新口径，之前按原口径。”，不在句中嵌入两个口径标签",
+        "note": "按规格 LF-008 的文字"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}

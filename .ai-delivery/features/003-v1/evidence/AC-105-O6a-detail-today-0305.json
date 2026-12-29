@@ -1,0 +1,139 @@
+{
+  "id": "JY26QA60001",
+  "nursery": "QA6",
+  "orderedOn": "2026-11-20",
+  "checkIn": "2026-11-20",
+  "pickupDate": "2026-12-01",
+  "status": "pending_disposal",
+  "statusLabel": "待处置",
+  "formalId": true,
+  "formerIds": [],
+  "openedByFormerId": null,
+  "rules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6
+  },
+  "upcomingRules": null,
+  "dates": {
+    "awaitingFrom": "2026-12-01",
+    "custodyFrom": "2026-12-07",
+    "custodyFromPlain": "2026-12-07",
+    "earliestTransferDate": "2027-01-06",
+    "earliestTransferDatePlain": "2027-01-06"
+  },
+  "custodyDay": null,
+  "potRules": {
+    "version": "new",
+    "label": "新口径（2027年3月1日起）",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "basis": "today"
+  },
+  "pots": [
+    {
+      "position": 1,
+      "diameterCm": "37",
+      "dailyPrice": "10",
+      "large": true,
+      "largeFromSwitch": false,
+      "multiplier": "1.5",
+      "dailyBase": "15",
+      "dailySurcharged": "30"
+    }
+  ],
+  "notices": [
+    {
+      "id": "32",
+      "date": "2026-12-10",
+      "recordedBy": {
+        "name": "核验前台"
+      },
+      "recordedAt": "2026-12-10T01:00:00.000Z",
+      "countsForTransfer": true
+    },
+    {
+      "id": "33",
+      "date": "2026-12-16",
+      "recordedBy": {
+        "name": "核验前台"
+      },
+      "recordedAt": "2026-12-16T01:00:00.000Z",
+      "countsForTransfer": true
+    }
+  ],
+  "pauses": [],
+  "activePause": null,
+  "moves": [],
+  "void": null,
+  "transfer": {
+    "date": "2027-01-10",
+    "by": {
+      "name": "核验主管"
+    }
+  },
+  "transferCheck": null,
+  "checkOut": null,
+  "renewedFrom": null,
+  "renewal": null,
+  "voidedRenewal": null,
+  "chain": [
+    {
+      "id": "JY26QA60001",
+      "status": "pending_disposal",
+      "statusLabel": "待处置",
+      "checkIn": "2026-11-20",
+      "endDate": null,
+      "endReason": null,
+      "pauseCount": 0,
+      "current": true
+    }
+  ],
+  "settlement": null,
+  "settledAt": null,
+  "noteFacts": {
+    "checkIn": "2026-11-20",
+    "pickupDate": "2026-12-01",
+    "custodyFrom": "2026-12-07",
+    "custodyFromPlain": "2026-12-07",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": "2027-01-10",
+    "transferredBy": {
+      "name": "核验主管"
+    },
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+  },
+  "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": true,
+    "canTransfer": false,
+    "transferDisabledReason": "只有主管能转待处置",
+    "canPause": false,
+    "pauseDisabledReason": "该单当前状态是“待处置”，不能登记参展暂停（只受理在养、待取、代管的单子）",
+    "canVoid": false,
+    "voidDisabledReason": "只有主管能作废",
+    "canMove": true,
+    "moveDisabledReason": null,
+    "moveTargets": [
+      "QA1",
+      "QA2",
+      "QA3",
+      "QA4",
+      "QA5",
+      "QA7",
+      "QA8",
+      "QA9",
+      "QAN",
+      "QAX"
+    ]
+  }
+}

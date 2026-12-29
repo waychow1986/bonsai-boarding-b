@@ -1,0 +1,95 @@
+{
+  "request": "GET /api/orders/JY27QA10002/checkout-preview?date=2027-02-27 (today 2027-03-02)",
+  "status": 200,
+  "body": {
+    "total": "315.0",
+    "unroundedTotal": "315",
+    "merged": false,
+    "checkOutDate": "2027-02-27",
+    "totalCareDays": 7,
+    "pausedDays": 0,
+    "minimum": {
+      "applied": false,
+      "topUpDays": 0,
+      "potAmounts": []
+    },
+    "pots": [
+      {
+        "position": 1,
+        "diameterCm": "34.9",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 7,
+        "surchargedDays": 0,
+        "amount": "70"
+      },
+      {
+        "position": 2,
+        "diameterCm": "35",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 7,
+        "surchargedDays": 0,
+        "amount": "70"
+      },
+      {
+        "position": 3,
+        "diameterCm": "39.9",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 7,
+        "surchargedDays": 0,
+        "amount": "70"
+      },
+      {
+        "position": 4,
+        "diameterCm": "40",
+        "dailyPrice": "10",
+        "multiplier": "1.5",
+        "baseDays": 7,
+        "surchargedDays": 0,
+        "amount": "105"
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27QA10002",
+        "checkIn": "2027-02-20",
+        "endDate": "2027-02-27",
+        "endReason": "checkout",
+        "careDays": 7,
+        "pausedDays": 0,
+        "pauses": [],
+        "rows": [
+          {
+            "from": "2027-02-21",
+            "to": "2027-02-27",
+            "status": "boarding",
+            "days": 7,
+            "statusLabel": "在养",
+            "surcharged": false,
+            "potAmounts": [
+              "70",
+              "70",
+              "70",
+              "105"
+            ],
+            "paused": false,
+            "pause": null
+          }
+        ]
+      }
+    ],
+    "rules": {
+      "version": "original",
+      "label": "原口径（2027年3月1日前）",
+      "largePotCm": "40",
+      "custodyNthDay": 8,
+      "basis": {
+        "kind": "checkout",
+        "date": "2027-02-27"
+      },
+      "preRelease": false
+    }
+  }
+}

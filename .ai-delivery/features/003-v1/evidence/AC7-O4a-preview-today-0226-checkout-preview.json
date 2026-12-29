@@ -1,0 +1,89 @@
+{
+  "request": "GET /api/orders/JY27QA40001/checkout-preview?date=2027-02-26 (today 2027-02-26)",
+  "status": 200,
+  "body": {
+    "total": "320.0",
+    "unroundedTotal": "320",
+    "merged": false,
+    "checkOutDate": "2027-02-26",
+    "totalCareDays": 16,
+    "pausedDays": 0,
+    "minimum": {
+      "applied": false,
+      "topUpDays": 0,
+      "potAmounts": []
+    },
+    "pots": [
+      {
+        "position": 1,
+        "diameterCm": "38",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 16,
+        "surchargedDays": 0,
+        "amount": "160"
+      },
+      {
+        "position": 2,
+        "diameterCm": "30",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 16,
+        "surchargedDays": 0,
+        "amount": "160"
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27QA40001",
+        "checkIn": "2027-02-10",
+        "endDate": "2027-02-26",
+        "endReason": "checkout",
+        "careDays": 16,
+        "pausedDays": 0,
+        "pauses": [],
+        "rows": [
+          {
+            "from": "2027-02-11",
+            "to": "2027-02-19",
+            "status": "boarding",
+            "days": 9,
+            "statusLabel": "在养",
+            "surcharged": false,
+            "potAmounts": [
+              "90",
+              "90"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2027-02-20",
+            "to": "2027-02-26",
+            "status": "awaiting_pickup",
+            "days": 7,
+            "statusLabel": "待取",
+            "surcharged": false,
+            "potAmounts": [
+              "70",
+              "70"
+            ],
+            "paused": false,
+            "pause": null
+          }
+        ]
+      }
+    ],
+    "rules": {
+      "version": "original",
+      "label": "原口径（2027年3月1日前）",
+      "largePotCm": "40",
+      "custodyNthDay": 8,
+      "basis": {
+        "kind": "checkout",
+        "date": "2027-02-26"
+      },
+      "preRelease": false
+    }
+  }
+}

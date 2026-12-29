@@ -1,0 +1,26 @@
+[
+  {
+    "X-Test-Now": "2027-02-28T23:59:59+08:00",
+    "today": "2027-02-28",
+    "rules": "original",
+    "nextRules": "new"
+  },
+  {
+    "X-Test-Now": "2027-03-01T00:00:00+08:00",
+    "today": "2027-03-01",
+    "rules": "new",
+    "nextRules": null
+  },
+  {
+    "X-Test-Now": "2027-02-28T16:30:00Z",
+    "today": "2027-03-01",
+    "rules": "new",
+    "nextRules": null
+  },
+  {
+    "X-Test-Now": "2027-02-28T15:59:00Z",
+    "today": "2027-02-28",
+    "rules": "original",
+    "nextRules": "new"
+  }
+]

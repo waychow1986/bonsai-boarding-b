@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page" id="app"></main>
+<script src="app.js"></script>
+<script>
+shell('list');
+(function () {
+  const app = document.getElementById('app');
+  const status = ['all', 'boarding', 'awaiting_pickup', 'custody', 'pending_disposal', 'closed', 'voided'].includes(Q.get('status')) ? Q.get('status') : 'all';
+  const nursery = Q.get('nursery') || '';
+  const q = Q.get('q') || '';
+  const page = Math.max(1, Number(Q.get('page')) || 1);
+
+  const all = [...ORDERS.values()].filter(visible).sort((a, b) => (a.createdOn === b.createdOn ? (a.id < b.id ? 1 : -1) : a.createdOn < b.createdOn ? 1 : -1));
+  const nurseries = [...new Set(all.map((o) => o.nursery))].sort();
+  const base = all.filter((o) => (!nursery || o.nursery === nursery) && (!q || o.id.includes(q)));
+  const counts = { all: base.length };
+  for (const k of Object.keys(STATUS_LABEL)) counts[k] = base.filter((o) => statusOf(o) === k).length;
+  const rows = status === 'all' ? base : base.filter((o) => statusOf(o) === status);
+  const pageCount = Math.max(1, Math.ceil(rows.length / 20));
+  const items = rows.slice((page - 1) * 20, page * 20);
+
+  const tabs = [['all', '全部'], ...Object.entries(STATUS_LABEL)].map(([k, t]) =>
+    `<a role="tab" href="${here({ status: k, page: null })}" aria-selected="${k === status}">${t}<span class="cnt">${counts[k]}</span></a>`).join('');
+
+  const tr = items.map((o) => {
+    const st = statusOf(o);
+    const tc = st === 'custody' ? transferCheck(o) : null;
+    const ap = activePause(o);
+    const ln = (o.notices || []).filter((x) => x.date <= TODAY);
+    const lastN = ln.length ? `${fmd(ln[ln.length - 1].date)}<div class="small muted">共 ${ln.length} 次</div>` : '<span class="muted">—</span>';
+    return `<tr class="${st === 'voided' ? 'voided' : ''}">
+      <td class="nowrap"><a class="mono" href="${url('detail.html', { id: o.id })}">${o.id}</a>${o.renewedFrom ? `<div class="small muted">续自 ${o.renewedFrom}</div>` : ''}</td>
+      <td>${o.nursery}</td><td class="nowrap">${fmd(o.checkIn)}</td><td class="nowrap">${fmd(o.pickup)}</td><td class="num">${o.pots.length}</td>
+      <td>${badge(st)}</td>
+      <td>${statusNote(o)}${tc && tc.allMet ? ' <span class="tag ready">可转待处置</span>' : ''}${ap ? ` <span class="tag pause">参展暂停中 · ${fmd(ap.end)}回园</span>` : ''}</td>
+      <td class="nowrap">${lastN}</td>
+      <td><a href="${url('detail.html', { id: o.id })}" aria-label="查看 ${o.id}">查看</a></td></tr>`;
+  }).join('');
+
+  const empty = `<div class="empty"><div class="icon">🪴</div><div>没有符合条件的寄养单</div>
+    <div class="small mt8">${status !== 'all' || nursery || q ? `<a href="${here({ status: null, nursery: null, q: null, page: null })}">清除筛选条件</a>` : ''}</div></div>`;
+
+  const pages = [];
+  for (let i = 1; i <= pageCount; i++) pages.push(i === page ? `<span aria-current="page">${i}</span>` : `<a href="${here({ page: i })}" aria-label="第 ${i} 页">${i}</a>`);
+
+  app.innerHTML = `
+    <div class="page-head"><div class="title-row"><h1>寄养单</h1></div><a class="btn primary" href="${url('new.html')}">＋ 新建寄养单</a></div>
+    <div class="card">
+      <div class="tabs" role="tablist" aria-label="按状态筛选">${tabs}</div>
+      <form class="toolbar" id="f">
+        <input type="search" name="q" aria-label="按单号查找" placeholder="按单号查找（含原单号）" value="${esc(q)}">
+        <select name="nursery" aria-label="苗圃"><option value="">全部苗圃</option>${nurseries.map((n) => `<option${n === nursery ? ' selected' : ''}>${n}</option>`).join('')}</select>
+        <button class="btn" type="submit">查找</button>
+        <span class="note muted small" role="status">共 ${rows.length} 张</span>
+      </form>
+      ${items.length ? `<div class="table-wrap"><table aria-label="寄养单列表"><thead><tr><th>单号</th><th>苗圃</th><th>进园日</th><th>约定取回日</th><th class="num">盆数</th><th>状态</th><th>说明</th><th>最近通知</th><th>查看</th></tr></thead><tbody>${tr}</tbody></table></div>` : empty}
+      ${pageCount > 1 ? `<nav class="pager" aria-label="分页"><span class="muted small">第 ${page} / ${pageCount} 页，每页 20 张</span><div class="pages">
+        ${page > 1 ? `<a href="${here({ page: page - 1 })}">上一页</a>` : '<span class="off">上一页</span>'}${pages.join('')}${page < pageCount ? `<a href="${here({ page: page + 1 })}">下一页</a>` : '<span class="off">下一页</span>'}</div></nav>` : ''}
+    </div>`;
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd2 = new FormData(e.target);
+    location.href = here({ q: fd2.get('q') || null, nursery: fd2.get('nursery') || null, page: null });
+  });
+})();
+</script>
+</body>
+</html>

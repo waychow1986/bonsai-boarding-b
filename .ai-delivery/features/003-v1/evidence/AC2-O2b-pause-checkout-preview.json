@@ -1,0 +1,125 @@
+{
+  "request": "GET /api/orders/JY27QA20002/checkout-preview?date=2027-12-20 (today 2027-12-20)",
+  "status": 200,
+  "body": {
+    "total": "200.0",
+    "unroundedTotal": "200",
+    "merged": false,
+    "checkOutDate": "2027-12-20",
+    "totalCareDays": 17,
+    "pausedDays": 2,
+    "minimum": {
+      "applied": false,
+      "topUpDays": 0,
+      "potAmounts": []
+    },
+    "pots": [
+      {
+        "position": 1,
+        "diameterCm": "30",
+        "dailyPrice": "10",
+        "multiplier": "1",
+        "baseDays": 14,
+        "surchargedDays": 3,
+        "amount": "200"
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27QA20002",
+        "checkIn": "2027-12-01",
+        "endDate": "2027-12-20",
+        "endReason": "checkout",
+        "careDays": 17,
+        "pausedDays": 2,
+        "pauses": [
+          {
+            "start": "2027-12-12",
+            "end": "2027-12-13"
+          }
+        ],
+        "rows": [
+          {
+            "from": "2027-12-02",
+            "to": "2027-12-09",
+            "status": "boarding",
+            "days": 8,
+            "statusLabel": "在养",
+            "surcharged": false,
+            "potAmounts": [
+              "80"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2027-12-10",
+            "to": "2027-12-11",
+            "status": "awaiting_pickup",
+            "days": 2,
+            "statusLabel": "待取",
+            "surcharged": false,
+            "potAmounts": [
+              "20"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2027-12-12",
+            "to": "2027-12-13",
+            "status": "awaiting_pickup",
+            "days": 2,
+            "statusLabel": "待取",
+            "surcharged": false,
+            "potAmounts": [
+              "0"
+            ],
+            "paused": true,
+            "pause": {
+              "start": "2027-12-12",
+              "end": "2027-12-13"
+            }
+          },
+          {
+            "from": "2027-12-14",
+            "to": "2027-12-17",
+            "status": "awaiting_pickup",
+            "days": 4,
+            "statusLabel": "待取",
+            "surcharged": false,
+            "potAmounts": [
+              "40"
+            ],
+            "paused": false,
+            "pause": null
+          },
+          {
+            "from": "2027-12-18",
+            "to": "2027-12-20",
+            "status": "custody",
+            "days": 3,
+            "statusLabel": "代管",
+            "surcharged": true,
+            "potAmounts": [
+              "60"
+            ],
+            "paused": false,
+            "pause": null
+          }
+        ]
+      }
+    ],
+    "rules": {
+      "version": "new",
+      "label": "新口径（2027年3月1日起）",
+      "largePotCm": "35",
+      "custodyNthDay": 6,
+      "basis": {
+        "kind": "checkout",
+        "date": "2027-12-20"
+      },
+      "preRelease": false
+    }
+  }
+}

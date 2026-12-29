@@ -1,0 +1,679 @@
+{
+  "allPass": true,
+  "days": {
+    "2027-02-28": {
+      "counts": {
+        "all": 26,
+        "boarding": 6,
+        "awaiting_pickup": 2,
+        "custody": 0,
+        "pending_disposal": 1,
+        "closed": 17,
+        "voided": 0
+      },
+      "listVsDetailMismatch": [],
+      "filters": {
+        "all": {
+          "tabCount": 26,
+          "total": 26,
+          "returned": 26,
+          "expectedFromDetails": 26,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY26QA60001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA50001",
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA50004",
+            "JY27QA70001",
+            "JY27QA80001",
+            "JY27QA80002",
+            "JY27QA80003",
+            "JY27QA80004",
+            "JY27QAN0001",
+            "JY27QAX0001",
+            "QA9LEG0001"
+          ]
+        },
+        "boarding": {
+          "tabCount": 6,
+          "total": 6,
+          "returned": 6,
+          "expectedFromDetails": 6,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA70001",
+            "JY27QA80002",
+            "JY27QA80004",
+            "JY27QAX0001"
+          ]
+        },
+        "awaiting_pickup": {
+          "tabCount": 2,
+          "total": 2,
+          "returned": 2,
+          "expectedFromDetails": 2,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50001",
+            "JY27QA50004"
+          ]
+        },
+        "custody": {
+          "tabCount": 0,
+          "total": 0,
+          "returned": 0,
+          "expectedFromDetails": 0,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": []
+        },
+        "pending_disposal": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA60001"
+          ]
+        },
+        "closed": {
+          "tabCount": 17,
+          "total": 17,
+          "returned": 17,
+          "expectedFromDetails": 17,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA80001",
+            "JY27QA80003",
+            "JY27QAN0001",
+            "QA9LEG0001"
+          ]
+        },
+        "voided": {
+          "tabCount": 0,
+          "total": 0,
+          "returned": 0,
+          "expectedFromDetails": 0,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": []
+        }
+      }
+    },
+    "2027-03-01": {
+      "counts": {
+        "all": 26,
+        "boarding": 3,
+        "awaiting_pickup": 4,
+        "custody": 1,
+        "pending_disposal": 1,
+        "closed": 17,
+        "voided": 0
+      },
+      "listVsDetailMismatch": [],
+      "filters": {
+        "all": {
+          "tabCount": 26,
+          "total": 26,
+          "returned": 26,
+          "expectedFromDetails": 26,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY26QA60001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA50001",
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA50004",
+            "JY27QA70001",
+            "JY27QA80001",
+            "JY27QA80002",
+            "JY27QA80003",
+            "JY27QA80004",
+            "JY27QAN0001",
+            "JY27QAX0001",
+            "QA9LEG0001"
+          ]
+        },
+        "boarding": {
+          "tabCount": 3,
+          "total": 3,
+          "returned": 3,
+          "expectedFromDetails": 3,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA80002",
+            "JY27QA80004",
+            "JY27QAX0001"
+          ]
+        },
+        "awaiting_pickup": {
+          "tabCount": 4,
+          "total": 4,
+          "returned": 4,
+          "expectedFromDetails": 4,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA50004",
+            "JY27QA70001"
+          ]
+        },
+        "custody": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50001"
+          ]
+        },
+        "pending_disposal": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA60001"
+          ]
+        },
+        "closed": {
+          "tabCount": 17,
+          "total": 17,
+          "returned": 17,
+          "expectedFromDetails": 17,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA80001",
+            "JY27QA80003",
+            "JY27QAN0001",
+            "QA9LEG0001"
+          ]
+        },
+        "voided": {
+          "tabCount": 0,
+          "total": 0,
+          "returned": 0,
+          "expectedFromDetails": 0,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": []
+        }
+      }
+    },
+    "2027-03-05": {
+      "counts": {
+        "all": 26,
+        "boarding": 3,
+        "awaiting_pickup": 3,
+        "custody": 2,
+        "pending_disposal": 1,
+        "closed": 17,
+        "voided": 0
+      },
+      "listVsDetailMismatch": [],
+      "filters": {
+        "all": {
+          "tabCount": 26,
+          "total": 26,
+          "returned": 26,
+          "expectedFromDetails": 26,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY26QA60001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA50001",
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA50004",
+            "JY27QA70001",
+            "JY27QA80001",
+            "JY27QA80002",
+            "JY27QA80003",
+            "JY27QA80004",
+            "JY27QAN0001",
+            "JY27QAX0001",
+            "QA9LEG0001"
+          ]
+        },
+        "boarding": {
+          "tabCount": 3,
+          "total": 3,
+          "returned": 3,
+          "expectedFromDetails": 3,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA80002",
+            "JY27QA80004",
+            "JY27QAX0001"
+          ]
+        },
+        "awaiting_pickup": {
+          "tabCount": 3,
+          "total": 3,
+          "returned": 3,
+          "expectedFromDetails": 3,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA70001"
+          ]
+        },
+        "custody": {
+          "tabCount": 2,
+          "total": 2,
+          "returned": 2,
+          "expectedFromDetails": 2,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50001",
+            "JY27QA50004"
+          ]
+        },
+        "pending_disposal": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA60001"
+          ]
+        },
+        "closed": {
+          "tabCount": 17,
+          "total": 17,
+          "returned": 17,
+          "expectedFromDetails": 17,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA80001",
+            "JY27QA80003",
+            "JY27QAN0001",
+            "QA9LEG0001"
+          ]
+        },
+        "voided": {
+          "tabCount": 0,
+          "total": 0,
+          "returned": 0,
+          "expectedFromDetails": 0,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": []
+        }
+      }
+    },
+    "2027-03-07": {
+      "counts": {
+        "all": 26,
+        "boarding": 3,
+        "awaiting_pickup": 1,
+        "custody": 4,
+        "pending_disposal": 1,
+        "closed": 17,
+        "voided": 0
+      },
+      "listVsDetailMismatch": [],
+      "filters": {
+        "all": {
+          "tabCount": 26,
+          "total": 26,
+          "returned": 26,
+          "expectedFromDetails": 26,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY26QA60001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA50001",
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA50004",
+            "JY27QA70001",
+            "JY27QA80001",
+            "JY27QA80002",
+            "JY27QA80003",
+            "JY27QA80004",
+            "JY27QAN0001",
+            "JY27QAX0001",
+            "QA9LEG0001"
+          ]
+        },
+        "boarding": {
+          "tabCount": 3,
+          "total": 3,
+          "returned": 3,
+          "expectedFromDetails": 3,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA80002",
+            "JY27QA80004",
+            "JY27QAX0001"
+          ]
+        },
+        "awaiting_pickup": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50003"
+          ]
+        },
+        "custody": {
+          "tabCount": 4,
+          "total": 4,
+          "returned": 4,
+          "expectedFromDetails": 4,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50001",
+            "JY27QA50002",
+            "JY27QA50004",
+            "JY27QA70001"
+          ]
+        },
+        "pending_disposal": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA60001"
+          ]
+        },
+        "closed": {
+          "tabCount": 17,
+          "total": 17,
+          "returned": 17,
+          "expectedFromDetails": 17,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA80001",
+            "JY27QA80003",
+            "JY27QAN0001",
+            "QA9LEG0001"
+          ]
+        },
+        "voided": {
+          "tabCount": 0,
+          "total": 0,
+          "returned": 0,
+          "expectedFromDetails": 0,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": []
+        }
+      }
+    },
+    "2027-03-12": {
+      "counts": {
+        "all": 26,
+        "boarding": 2,
+        "awaiting_pickup": 1,
+        "custody": 5,
+        "pending_disposal": 1,
+        "closed": 17,
+        "voided": 0
+      },
+      "listVsDetailMismatch": [],
+      "filters": {
+        "all": {
+          "tabCount": 26,
+          "total": 26,
+          "returned": 26,
+          "expectedFromDetails": 26,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY26QA60001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA50001",
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA50004",
+            "JY27QA70001",
+            "JY27QA80001",
+            "JY27QA80002",
+            "JY27QA80003",
+            "JY27QA80004",
+            "JY27QAN0001",
+            "JY27QAX0001",
+            "QA9LEG0001"
+          ]
+        },
+        "boarding": {
+          "tabCount": 2,
+          "total": 2,
+          "returned": 2,
+          "expectedFromDetails": 2,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA80004",
+            "JY27QAX0001"
+          ]
+        },
+        "awaiting_pickup": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA80002"
+          ]
+        },
+        "custody": {
+          "tabCount": 5,
+          "total": 5,
+          "returned": 5,
+          "expectedFromDetails": 5,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY27QA50001",
+            "JY27QA50002",
+            "JY27QA50003",
+            "JY27QA50004",
+            "JY27QA70001"
+          ]
+        },
+        "pending_disposal": {
+          "tabCount": 1,
+          "total": 1,
+          "returned": 1,
+          "expectedFromDetails": 1,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA60001"
+          ]
+        },
+        "closed": {
+          "tabCount": 17,
+          "total": 17,
+          "returned": 17,
+          "expectedFromDetails": 17,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": [
+            "JY26QA20001",
+            "JY27QA10001",
+            "JY27QA10002",
+            "JY27QA10003",
+            "JY27QA20001",
+            "JY27QA20002",
+            "JY27QA20003",
+            "JY27QA20004",
+            "JY27QA30001",
+            "JY27QA30002",
+            "JY27QA30003",
+            "JY27QA30004",
+            "JY27QA40001",
+            "JY27QA80001",
+            "JY27QA80003",
+            "JY27QAN0001",
+            "QA9LEG0001"
+          ]
+        },
+        "voided": {
+          "tabCount": 0,
+          "total": 0,
+          "returned": 0,
+          "expectedFromDetails": 0,
+          "wrongStatus": [],
+          "pass": true,
+          "ids": []
+        }
+      }
+    }
+  }
+}
