@@ -24,6 +24,14 @@
     {
       "name": "E2E_SUPERVISOR_PASSWORD",
       "purpose": "核验与端到端用例的主管账号 e2e-supervisor（姓名“核验主管”）的登录口令；测试环境准备命令用它建账号"
+    },
+    {
+      "name": "E2E_FINANCE_PASSWORD",
+      "purpose": "核验与端到端用例的财务账号 e2e-finance（姓名“核验财务”）的登录口令；测试环境准备命令用它建账号（005 编码计划 9.4）"
+    },
+    {
+      "name": "E2E_NURSERY_SUPERVISOR_PASSWORD",
+      "purpose": "核验与端到端用例的主管账号 e2e-nursery-supervisor（姓名“核验苗圃主管”，所属苗圃 E2ESUP）的登录口令；测试环境准备命令用它建账号（005 编码计划 9.4）"
     }
   ],
   "operations": {

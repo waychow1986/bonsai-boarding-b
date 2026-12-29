@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出 005 编码计划：对账单按已保存的结算快照现算（拆分、按前缀分组与七类断号说明、导出 xlsx），新增财务角色与主管所属苗圃（服务端路由级与对账单守卫），一起结账在一个事务里对各单分别做现有登记出园并记 HJ 编号；一个只新增的迁移，新增两个测试身份与一个只在测试环境的造数入口，依赖不变。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/005-v1/plan.md",
+    ".ai-delivery/features/005-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/integration/auth.test.mjs",
+    "tests/integration/helpers.mjs",
+    "tests/e2e/support/env.mjs"
+  ]
+}
