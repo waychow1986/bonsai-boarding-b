@@ -1,0 +1,115 @@
+{
+ "schemaVersion": 1,
+ "stepId": "implement",
+ "result": "done",
+ "summary": "已实现参展暂停（登记、修改、撤销，计费与日期推算）、正式寄养单号自动给号、主管作废（含续寄单作废时原单按续寄日结算）和转苗圃，页面按已批准原型完成，LF-001～LF-015 已截图。本会话实际运行并通过：静态检查（约 1 秒）、构建（不到 1 秒）、单元测试 112 条（约 1 秒）、集成测试 84 条（约 27 秒，dev 库），以及对本机 localhost 的全量端到端 46 条（约 18 秒，4 个 worker），其中含本次新写与改动的用例。全量端到端第一次运行时，新用例 002 AC-9 断言了未筛选列表的第一行，被并行用例占住而失败 1 次；按用例错修正后，又以 --repeat-each 2 连跑四轮，均 92 条通过。冒烟选择 -g \"AC14\"、-g \"AC10\" 各只选中原用例并通过。没有在测试环境运行，测试环境的全量端到端与冒烟集由平台执行。",
+ "asks": [],
+ "outputs": [
+  "migrations/002_pause_number_void_move.sql",
+  "src/domain/pauses.mjs",
+  "src/domain/status.mjs",
+  "src/domain/billing.mjs",
+  "src/domain/transfer.mjs",
+  "src/domain/rules.mjs",
+  "src/domain/dates.mjs",
+  "src/server/repo.mjs",
+  "src/server/api.mjs",
+  "src/server/app.mjs",
+  "src/server/input.mjs",
+  "public/app.js",
+  "public/app.css",
+  "public/orders.js",
+  "public/new.js",
+  "public/order.js",
+  "public/order.html",
+  "public/pauses.js",
+  "public/settlement.js",
+  "tests/unit/pauses.test.mjs",
+  "tests/unit/status.test.mjs",
+  "tests/unit/billing.test.mjs",
+  "tests/unit/transfer.test.mjs",
+  "tests/unit/rules.test.mjs",
+  "tests/unit/input.test.mjs",
+  "tests/unit/query.test.mjs",
+  "tests/integration/helpers.mjs",
+  "tests/integration/db.test.mjs",
+  "tests/integration/orders.test.mjs",
+  "tests/integration/operations.test.mjs",
+  "tests/integration/auth.test.mjs",
+  "tests/integration/pauses.test.mjs",
+  "tests/integration/numbers.test.mjs",
+  "tests/integration/void.test.mjs",
+  "tests/integration/moves.test.mjs",
+  "tests/e2e/support/env.mjs",
+  "tests/e2e/new-order.spec.mjs",
+  "tests/e2e/renewal.spec.mjs",
+  "tests/e2e/transfer.spec.mjs",
+  "tests/e2e/billing.spec.mjs",
+  "tests/e2e/list.spec.mjs",
+  "tests/e2e/auth.spec.mjs",
+  "tests/e2e/concurrency.spec.mjs",
+  "tests/e2e/pause.spec.mjs",
+  "tests/e2e/number.spec.mjs",
+  "tests/e2e/void.spec.mjs",
+  "tests/e2e/move.spec.mjs",
+  "docs/api.md",
+  "README.md",
+  ".ai-delivery/features/002-v1/reports/implementation.md",
+  ".ai-delivery/features/002-v1/reports/screenshots"
+ ],
+ "implementation": {
+  "selfDecided": [
+   {
+    "title": "各操作成功后的提示文字按原型写法（如“参展暂停已登记。暂停期间不计养护日；单子状态不变。”“寄养单已保存，系统给的单号是 …，状态为“…”。请把单号告诉客户。”、转苗圃后提示新单号与停用的原单号）",
+    "note": "FR-070 按惯例的辅助显示；public/pauses.js、order.js、orders.js"
+   },
+   {
+    "title": "列表“说明”栏：代管起始日因暂停推后时，待取说明末尾加“（因参展暂停顺延）”；代管期间有暂停日不计时为“代管第 n 个养护日（暂停日不计）”，没有暂停的单子仍为原来的“代管第 n 天”；代管起始日正好在暂停期间时显示“代管（参展暂停中，暂不计代管养护日）”",
+    "note": "FR-028、R-7、计划 K-4；public/app.js statusNote"
+   },
+   {
+    "title": "详情页基本信息增加“最早可转待处置”一行（未结束、未作废、未转待处置时显示），推后时写“原为 {日期}，因参展暂停推后 N 天”；约定取回日下注明“参展暂停不顺延”",
+    "note": "按原型 detail.js 基本信息"
+   },
+   {
+    "title": "通知记录中日期落在未撤销暂停期间的通知标“暂停期间”",
+    "note": "按原型；只读展示"
+   },
+   {
+    "title": "作废对话框的原因框不设输入上限，旁边实时显示“n / 200”；超过 200 字时由服务端拒绝并说明",
+    "note": "FR-042 的提示方式"
+   },
+   {
+    "title": "前台看到的“作废”按钮置灰，在标题区按钮下方写“只有主管能作废”；已结束、已作废的单子不显示作废按钮",
+    "note": "LF-009"
+   },
+   {
+    "title": "已作废的单子详情页不显示任何操作按钮；参展暂停一节的登记按钮置灰，并写明“该单已作废，不能登记参展暂停。”；通知区写“寄养单已作废，不能再记录通知。”",
+    "note": "FR-043、FR-045"
+   },
+   {
+    "title": "偏离原型：结算明细暂停行的说明去掉“开始当天和回园当天都不计”一句，只写“暂停 {起止}（部分），不收养护费，不加价”",
+    "note": "原型全文在桌面宽度下把“按日期的明细”表撑宽，挤掉各盆金额列；表头说明已写明暂停期间含开始与回园当天"
+   },
+   {
+    "title": "偏离原型：列表中转过苗圃的旧单（单号不变）只在苗圃栏标“转入”，不另写“某日由某苗圃转入（旧单，单号不变）”一行",
+    "note": "列表接口按计划只给 moved 与 formerIds；转苗圃的日期、来源苗圃在详情页“转苗圃记录”中显示"
+   },
+   {
+    "title": "偏离原型：详情页基本信息不显示“登记人”",
+    "note": "原型新增的这一行不在本次规格与观感检查点内，现有接口也没有登记人字段"
+   },
+   {
+    "title": "转苗圃的可选苗圃取自现有寄养单（含已作废）上出现过的苗圃代码；如果某苗圃的单子全部转走，这个苗圃就不再出现在可选列表里",
+    "note": "沿用计划中 listNurseries 不变的做法，是这一做法在页面上可以看出的后果"
+   }
+  ],
+  "smokeUpdates": [
+   {
+    "id": "SMK-001",
+    "command": "npx playwright test -c tests/e2e/playwright.config.mjs -g \"AC14\"",
+    "reason": "命令不变。用例的前置条件变了：续寄单号改为系统自动给号，用例不再填写续寄单号，改为断言对话框中只读的“续寄单号（自动生成）”前缀，并从跳转地址读取系统给的续寄单号；合并结算 152.0 等断言不变"
+   }
+  ]
+ }
+}

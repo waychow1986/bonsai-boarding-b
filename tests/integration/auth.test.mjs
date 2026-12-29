@@ -78,15 +78,18 @@ test('测试时钟令牌不对时 403', async () => {
 
 test('TG-1 日志里不含口令、单号、姓名', async () => {
   const cookie = await login('front');
-  await request('POST', '/api/orders', {
+  const created = await request('POST', '/api/orders', {
     cookie,
-    body: { id: 'LOGCHECK0001', nursery: 'QS', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10', pots: [{ diameterCm: 30, dailyPrice: 4 }] },
+    body: { nursery: 'LG', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10', pots: [{ diameterCm: 30, dailyPrice: 4 }] },
   });
-  await request('GET', '/api/orders/LOGCHECK0001', { cookie });
+  // 系统给的单号同样不进日志
+  const id = created.body.id;
+  assert.match(id, /^JY26LG\d{4}$/);
+  await request('GET', `/api/orders/${id}`, { cookie });
   await request('POST', '/api/session', { body: { login: ACCOUNTS.sup.login, password: 'not-the-password' } });
   const text = logs.join('\n');
   assert.ok(logs.length > 0);
-  for (const secret of [PASSWORDS.front, PASSWORDS.sup, 'not-the-password', 'LOGCHECK0001', '测试前台', '测试主管', cookie.split('=')[1]]) {
+  for (const secret of [PASSWORDS.front, PASSWORDS.sup, 'not-the-password', id, '测试前台', '测试主管', cookie.split('=')[1]]) {
     assert.equal(text.includes(secret), false, '日志中出现了不该出现的内容');
   }
   for (const line of logs) JSON.parse(line);

@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCheckout, parseLogin, parseNewOrder, parseNotice, parseRenewal } from '../../src/server/input.mjs';
+import {
+  parseCheckout, parseLegacyOrder, parseLogin, parseMove, parseNewOrder, parseNotice, parsePause, parsePauseEnd, parseRenewal, parseVoid,
+} from '../../src/server/input.mjs';
 
 const body = (over = {}) => ({
   id: 'JY26QS0001', nursery: 'QS', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10',
@@ -21,7 +23,10 @@ test('合法输入规范化为普通十进制文字', () => {
 test('AC15 现有规则的消息原文', () => {
   assert.deepEqual(msgs(parseNewOrder(body({ pickupDate: '2026-11-30' }))), ['pickupDate:约定取回日不能早于进园日']);
   assert.deepEqual(msgs(parseNewOrder(body({ pots: [] }))), ['pots:至少要有一盆']);
-  assert.deepEqual(msgs(parseNewOrder(body({ id: '' }))), ['id:缺少 id']);
+  // 002 FR-033：单号由系统给，空的单号不产生问题，解析结果里没有 id
+  const noId = parseNewOrder(body({ id: '' }));
+  assert.deepEqual(noId.problems, []);
+  assert.equal('id' in noId.value, false);
 });
 
 test('AC-119 盆径、日单价的非法类型都按现有消息拒收', () => {
@@ -39,7 +44,10 @@ test('AC-119 某一盆为 null 或数组', () => {
 });
 
 test('AC-119 单号、苗圃必须是文字', () => {
-  assert.deepEqual(msgs(parseNewOrder(body({ id: 123 }))), ['id:id 必须是文字']);
+  // 002 A-4：带了类型不对的单号也不报错、也不使用
+  const typed = parseNewOrder(body({ id: 123 }));
+  assert.deepEqual(typed.problems, []);
+  assert.equal('id' in typed.value, false);
   assert.deepEqual(msgs(parseNewOrder(body({ nursery: ['QS'] }))), ['nursery:nursery 必须是文字']);
 });
 
@@ -53,7 +61,7 @@ test('AC-119 日期为数组、数字或日历上不存在', () => {
 test('多个问题一并列出', () => {
   const r = parseNewOrder(body({ id: 5, nursery: '', checkIn: '2026-12-20', pots: [{ diameterCm: 0, dailyPrice: 4 }] }));
   assert.deepEqual(msgs(r), [
-    'id:id 必须是文字', 'nursery:缺少 nursery', 'pickupDate:约定取回日不能早于进园日', 'pots[0]:每盆要有大于 0 的盆径和日单价',
+    'nursery:缺少 nursery', 'pickupDate:约定取回日不能早于进园日', 'pots[0]:每盆要有大于 0 的盆径和日单价',
   ]);
 });
 
@@ -66,12 +74,35 @@ test('通知日期、出园日', () => {
 
 test('续寄输入', () => {
   assert.deepEqual(msgs(parseRenewal({ newId: 7, renewDate: [1], pickupDate: '' })), [
-    'newId:续寄单号 必须是文字', 'renewDate:续寄日 不是 YYYY-MM-DD 格式', 'pickupDate:缺少 新的约定取回日',
+    'renewDate:续寄日 不是 YYYY-MM-DD 格式', 'pickupDate:缺少 新的约定取回日',
   ]);
   const ok = parseRenewal({ newId: 'JY2', renewDate: '2026-12-20', pickupDate: '2027-01-10' });
-  assert.deepEqual(ok, { problems: [], value: { newId: 'JY2', renewDate: '2026-12-20', pickupDate: '2027-01-10' } });
+  assert.deepEqual(ok, { problems: [], value: { renewDate: '2026-12-20', pickupDate: '2027-01-10' } });
 });
 
 test('登录输入', () => {
   assert.deepEqual(msgs(parseLogin({ login: '', password: 5 })), ['login:请填写账号', 'password:请填写密码']);
+});
+
+/* ---------- 002 ---------- */
+test('暂停的请求体：缺少、格式', () => {
+  assert.deepEqual(msgs(parsePause({})), ['start:缺少 开始日期', 'end:缺少 回园日期']);
+  assert.deepEqual(msgs(parsePause({ start: '2027-02-30', end: 5 })), ['start:开始日期 不是 YYYY-MM-DD 格式', 'end:回园日期 不是 YYYY-MM-DD 格式']);
+  assert.deepEqual(parsePause({ start: '2027-03-03', end: '2027-03-06' }).value, { start: '2027-03-03', end: '2027-03-06' });
+  assert.deepEqual(msgs(parsePauseEnd({})), ['end:缺少 新的回园日期']);
+  assert.deepEqual(msgs(parsePauseEnd({ end: '3月6日' })), ['end:新的回园日期 不是 YYYY-MM-DD 格式']);
+});
+
+test('作废、转苗圃的请求体', () => {
+  assert.deepEqual(msgs(parseVoid({})), ['reason:请填写作废原因']);
+  assert.deepEqual(msgs(parseVoid({ reason: 5 })), ['reason:作废原因 必须是文字']);
+  assert.deepEqual(parseVoid({ reason: ' 下错了 ' }).value, { reason: ' 下错了 ' });
+  assert.deepEqual(msgs(parseMove({})), ['nursery:缺少 转入苗圃']);
+  assert.deepEqual(msgs(parseMove({ nursery: ['QS'] })), ['nursery:转入苗圃 必须是文字']);
+});
+
+test('旧单造数入口仍按上线前的规则要求单号', () => {
+  assert.deepEqual(msgs(parseLegacyOrder(body({ id: '' }))), ['id:缺少 id']);
+  assert.deepEqual(msgs(parseLegacyOrder(body({ id: 5 }))), ['id:id 必须是文字']);
+  assert.equal(parseLegacyOrder(body()).value.id, 'JY26QS0001');
 });

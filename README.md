@@ -5,14 +5,14 @@
 ## 已有功能
 
 - `src/orders.mjs`：寄养单的登记与查询（`createOrder`、`findOrder`、`listOrders`），数据存在调用方传入的存储对象里（`createStore()`）；`orderProblems(input)` 按同一套登记规则列出全部问题。
-- `src/domain/`：不碰数据库的业务规则——状态（在养、待取、代管、待处置、已结束，按“今天”自动判断）、养护费结算（养护日、大盆 1.5 倍、3 天保底、代管与待处置翻倍、整单四舍五入到角、续寄链合并结算）、转待处置条件、通知 / 出园 / 续寄的日期规则。
-- `src/server/`：网页服务 `web`——登录（前台、主管两种角色）、寄养单列表（按状态、苗圃、单号筛选，分页）、详情（取回通知记录、转待处置、续寄、登记出园与结算明细）、新建寄养单。页面在 `public/`，接口说明见 `docs/api.md`。
+- `src/domain/`：不碰数据库的业务规则——状态（在养、待取、代管、待处置、已结束、已作废，按“今天”自动判断）、养护费结算（养护日、大盆 1.5 倍、3 天保底、代管与待处置翻倍、参展暂停期间不计、整单四舍五入到角、续寄链合并结算）、转待处置条件、参展暂停的规矩（`pauses.mjs`）、通知 / 出园 / 续寄 / 作废的规则。
+- `src/server/`：网页服务 `web`——登录（前台、主管两种角色）、寄养单列表（按状态、苗圃、单号或原单号筛选，分页）、详情（参展暂停的登记 / 修改 / 撤销、取回通知记录、转待处置、续寄、登记出园与结算明细、主管作废、转苗圃）、新建寄养单（系统自动给正式单号 `JY` + 年份两位 + 苗圃代码 + 四位流水号）。页面在 `public/`，接口说明见 `docs/api.md`。
 
 ## 寄养单的数据
 
 ```js
 {
-  id: 'JY26QS0001',          // 寄养单号
+  id: 'JY26QS0001',          // 寄养单号（网页服务新建时由系统给；src/orders.mjs 的内存存储仍由调用方指定）
   nursery: 'QS',             // 苗圃代码
   orderedOn: '2026-04-01',   // 下单日期
   checkIn: '2026-04-02',     // 进园日
@@ -33,7 +33,7 @@
 | `AIDH_DEP_DB_ADDRESS`、`AIDH_DEP_DB_DATABASE`、`AIDH_DEP_DB_USER`、`AIDH_DEP_DB_PASSWORD`、`AIDH_DEP_DB_SSLMODE` | PostgreSQL 连接（缺少时启动失败） |
 | `AIDH_SECRET_ACCOUNTS` | 员工账号 JSON 数组 `[{login,name,role,password}]`，`role` 为 `frontdesk` 或 `supervisor`；启动时同步，不在列表中的配置账号停用 |
 | `AIDH_CONFIG_NURSERY_TIME_ZONE` | 苗圃时区，缺省 `Asia/Shanghai` |
-| `AIDH_SECRET_TEST_CLOCK_TOKEN` | 只在测试环境：开启按请求指定“现在”的测试时钟 |
+| `AIDH_SECRET_TEST_CLOCK_TOKEN` | 只在测试环境：开启按请求指定“现在”的测试时钟，以及造“上线前旧单”的入口 `POST /api/test-support/legacy-orders`（见 `docs/api.md`） |
 | `PORT` | 监听端口，缺省 8080 |
 
 ```
@@ -47,5 +47,6 @@ node scripts/provision-test-accounts.mjs    # 测试环境准备：建核验账�
 ```
 npm test                  # 单元测试：node --test tests/orders.test.mjs tests/unit/，几秒内完成
 npm run test:integration  # 集成测试：连 dev 库，每次建独立 schema，约 15 秒
-npm run test:e2e          # 端到端（Playwright）：需要 AIDH_SERVICE_WEB_URL、测试时钟令牌与核验账号口令
+npm run test:e2e          # 端到端（Playwright）：需要 AIDH_SERVICE_WEB_URL、测试时钟令牌与核验账号口令；
+                          # 每次运行在专用的苗圃代码 T{运行号}{用例码} 下造数，结束时按苗圃清理（清理要连库的 AIDH_DEP_DB_*）
 ```

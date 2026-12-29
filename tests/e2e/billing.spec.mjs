@@ -1,15 +1,15 @@
 import { test, expect } from '@playwright/test';
-import { at, cleanup, createOrder, prefixFor, seed, setNow } from './support/env.mjs';
+import { at, cleanup, createOrder, seed, setNow } from './support/env.mjs';
 
-const P = prefixFor('BL');
+// 用例码：本文件的单子都建在本次运行专用的苗圃 nurseryFor(P) 下
+const P = 'BL';
 test.afterAll(() => cleanup(P));
 
 const detailTable = (page) => page.getByRole('table', { name: '按日期的明细' });
 const potTable = (page) => page.getByRole('table', { name: '每盆小计' });
 
 test('AC1 登记出园：预览后确认，明细 3 个养护日、13.5 元，合计 13.5 元；AC-115 出园后没有出园、续寄按钮', async ({ page, context }) => {
-  const id = `${P}1`;
-  await createOrder(id, { pots: [{ diameterCm: 30, dailyPrice: 4.5 }] });
+  const id = await createOrder(P, { pots: [{ diameterCm: 30, dailyPrice: 4.5 }] });
   await setNow(context, page, at('2026-12-04'), 'front');
   await page.goto(`/orders/${id}`);
   await page.getByRole('button', { name: '登记出园' }).click();
@@ -30,8 +30,7 @@ test('AC1 登记出园：预览后确认，明细 3 个养护日、13.5 元，�
 });
 
 test('AC2 大盆倍率：40 厘米 67.5，39 厘米 45，合计 112.5', async ({ page, context }) => {
-  const id = `${P}2`;
-  await createOrder(id, { pickupDate: '2026-12-15', pots: [{ diameterCm: 40, dailyPrice: 4.5 }, { diameterCm: 39, dailyPrice: 4.5 }] });
+  const id = await createOrder(P, { pickupDate: '2026-12-15', pots: [{ diameterCm: 40, dailyPrice: 4.5 }, { diameterCm: 39, dailyPrice: 4.5 }] });
   await seed('front', '2026-12-11', (api) => api.post(`/api/orders/${id}/checkout`, { date: '2026-12-11' }));
   await setNow(context, page, at('2026-12-11'), 'front');
   await page.goto(`/orders/${id}`);
@@ -42,8 +41,7 @@ test('AC2 大盆倍率：40 厘米 67.5，39 厘米 45，合计 112.5', async ({
 });
 
 test('AC3 保底：1 个养护日按 3 个计，“保底补足”行 2 天，合计 27.0 元', async ({ page, context }) => {
-  const id = `${P}3`;
-  await createOrder(id, { pickupDate: '2026-12-05', pots: [{ diameterCm: 30, dailyPrice: 4.5 }, { diameterCm: 40, dailyPrice: 3 }] });
+  const id = await createOrder(P, { pickupDate: '2026-12-05', pots: [{ diameterCm: 30, dailyPrice: 4.5 }, { diameterCm: 40, dailyPrice: 3 }] });
   await seed('front', '2026-12-02', (api) => api.post(`/api/orders/${id}/checkout`, { date: '2026-12-02' }));
   await setNow(context, page, at('2026-12-02'), 'front');
   await page.goto(`/orders/${id}`);
@@ -57,8 +55,7 @@ test('AC3 保底：1 个养护日按 3 个计，“保底补足”行 2 天，�
 });
 
 test('AC4 取整：逐盆相加 12.45 元，合计 12.5 元', async ({ page, context }) => {
-  const id = `${P}4`;
-  await createOrder(id, { pickupDate: '2026-12-08', pots: [{ diameterCm: 30, dailyPrice: 4.15 }] });
+  const id = await createOrder(P, { pickupDate: '2026-12-08', pots: [{ diameterCm: 30, dailyPrice: 4.15 }] });
   await seed('front', '2026-12-04', (api) => api.post(`/api/orders/${id}/checkout`, { date: '2026-12-04' }));
   await setNow(context, page, at('2026-12-04'), 'front');
   await page.goto(`/orders/${id}`);
@@ -67,8 +64,7 @@ test('AC4 取整：逐盆相加 12.45 元，合计 12.5 元', async ({ page, con
 });
 
 test('AC5 代管加价：12 月 18 日至 20 日标“加价 ×2”，合计 88.0 元', async ({ page, context }) => {
-  const id = `${P}5`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await seed('front', '2026-12-20', (api) => api.post(`/api/orders/${id}/checkout`, { date: '2026-12-20' }));
   await setNow(context, page, at('2026-12-20'), 'front');
   await page.goto(`/orders/${id}`);
@@ -82,8 +78,7 @@ test('AC5 代管加价：12 月 18 日至 20 日标“加价 ×2”，合计 88.
 });
 
 test('AC-116 预览：填出园日即显示明细；取消后状态不变', async ({ page, context }) => {
-  const id = `${P}6`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await setNow(context, page, at('2026-12-20'), 'front');
   await page.goto(`/orders/${id}`);
   await page.getByRole('button', { name: '登记出园' }).click();

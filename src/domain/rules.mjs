@@ -1,6 +1,7 @@
 // 其他操作的规则（编码计划 3.4）：输入已经过接口层的类型与日历日期检查（src/server/input.mjs）。
 // 返回 [{ field, message }]；前提状态不满足时由 stateConflict 给出 409 的说明。
 
+import { pauseDateProblem } from './pauses.mjs';
 import { currentStatus, STATUS_LABELS } from './status.mjs';
 
 const ACTION_NAMES = {
@@ -8,20 +9,45 @@ const ACTION_NAMES = {
   checkout: '登记出园',
   renew: '续寄',
   transfer: '转待处置',
+  pause: '登记参展暂停',
+  pauseEdit: '修改参展暂停',
+  pauseCancel: '撤销参展暂停',
+  void: '作废',
+  move: '转苗圃',
 };
 
+const OPEN = ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal'];
+
 const ALLOWED = {
-  notice: ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal'],
-  checkout: ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal'],
+  notice: OPEN,
+  checkout: OPEN,
   renew: ['awaiting_pickup', 'custody', 'pending_disposal'],
-  transfer: ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal'],
+  transfer: OPEN,
+  pause: ['boarding', 'awaiting_pickup', 'custody'],
+  pauseEdit: OPEN,
+  pauseCancel: OPEN,
+  void: OPEN,
+  move: OPEN,
 };
+
+export const VOID_REASON_MAX = 200;
 
 // 前提状态不满足时返回说明，否则 null
 export function stateConflict(action, status) {
   if (ALLOWED[action].includes(status)) return null;
+  if (status === 'voided') return `该单已作废，不能${ACTION_NAMES[action]}`;
   if (status === 'closed') return `该单已结束，不能${ACTION_NAMES[action]}`;
-  return `该单当前状态是“${STATUS_LABELS[status]}”，不能${ACTION_NAMES[action]}`;
+  const tail = action === 'pause' ? '（只受理在养、待取、代管的单子）' : '';
+  return `该单当前状态是“${STATUS_LABELS[status]}”，不能${ACTION_NAMES[action]}${tail}`;
+}
+
+// 作废原因：去掉首尾空白后 1～200 个字（按 Unicode 码点计）
+export function voidReasonProblems(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return [{ field: 'reason', message: '请填写作废原因' }];
+  const n = [...trimmed].length;
+  if (n > VOID_REASON_MAX) return [{ field: 'reason', message: `作废原因最多 ${VOID_REASON_MAX} 字，现在 ${n} 字` }];
+  return [];
 }
 
 export function noticeProblems(date, order, today) {
@@ -37,6 +63,8 @@ export function checkoutProblems(date, order, today) {
   if (date > today) problems.push({ field: 'date', message: '出园日不能晚于今天' });
   // 已转待处置的单子出园日不早于转待处置日（DC-HT-DLV-20261228-194A8BF0C014-0002）
   if (order.transferredOn && date < order.transferredOn) problems.push({ field: 'date', message: '出园日不能早于转待处置日' });
+  const pause = pauseDateProblem(order, date, '出园日');
+  if (pause) problems.push({ field: 'date', message: pause });
   return problems;
 }
 
@@ -48,6 +76,8 @@ export function renewalProblems(input, order, today) {
     if (renewDate < order.pickupDate) problems.push({ field: 'renewDate', message: '续寄日不能早于原单约定取回日' });
     if (renewDate > today) problems.push({ field: 'renewDate', message: '续寄日不能晚于今天' });
     if (order.transferredOn && renewDate < order.transferredOn) problems.push({ field: 'renewDate', message: '续寄日不能早于转待处置日' });
+    const pause = pauseDateProblem(order, renewDate, '续寄日');
+    if (pause) problems.push({ field: 'renewDate', message: pause });
   }
   if (renewDate !== undefined && pickupDate !== undefined && pickupDate < renewDate) {
     problems.push({ field: 'pickupDate', message: '新的约定取回日不能早于续寄日' });
@@ -67,5 +97,15 @@ export function allowedActions(order, today, role) {
     canRenew: stateConflict('renew', status) === null,
     canTransfer: isSupervisor && status === 'custody',
     transferDisabledReason,
+    ...permission('pause', status),
+    canVoid: isSupervisor && stateConflict('void', status) === null,
+    voidDisabledReason: isSupervisor ? stateConflict('void', status) : '只有主管能作废',
+    ...permission('move', status),
   };
+}
+
+function permission(action, status) {
+  const reason = stateConflict(action, status);
+  const key = action[0].toUpperCase() + action.slice(1);
+  return { [`can${key}`]: reason === null, [`${action}DisabledReason`]: reason };
 }

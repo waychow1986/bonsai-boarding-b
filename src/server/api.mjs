@@ -2,16 +2,23 @@
 // 返回 { status, body, headers? } 或抛出 HttpError。
 
 import { settle, dailyAmounts, isLargePot, potMultiplier } from '../domain/billing.mjs';
+import { daysBetween } from '../domain/dates.mjs';
 import * as D from '../domain/decimal.mjs';
+import { editableReason, pauseDays, pauseOn, pauseProblems, pauseState, yearIndex } from '../domain/pauses.mjs';
 import {
-  currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, STATUS_LABELS, STATUSES,
+  currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, plainCustodyFrom, plainEarliestTransferDate, STATUS_LABELS, STATUSES,
 } from '../domain/status.mjs';
 import { transferCheck } from '../domain/transfer.mjs';
-import { allowedActions, checkoutProblems, noticeProblems, renewalProblems, stateConflict } from '../domain/rules.mjs';
+import {
+  allowedActions, checkoutProblems, noticeProblems, renewalProblems, stateConflict, voidReasonProblems,
+} from '../domain/rules.mjs';
 import { clearSessionCookie, login, logout, SESSION_IDLE_MINUTES, sessionCookie } from './auth.mjs';
 import { withTransaction } from './db.mjs';
 import { HttpError, invalidQuery } from './http.mjs';
-import { parseCheckout, parseDateField, parseLogin, parseNewOrder, parseNotice, parseRenewal } from './input.mjs';
+import {
+  parseCheckout, parseDateField, parseLegacyOrder, parseLogin, parseMove, parseNewOrder, parseNotice, parsePause, parsePauseEnd, parseRenewal,
+  parseVoid,
+} from './input.mjs';
 import * as repo from './repo.mjs';
 
 const LIST_STATUS_VALUES = ['all', ...STATUSES];
@@ -42,33 +49,67 @@ export const PREVIEW_QUERY = [
   },
 ];
 
+// 转苗圃预览：转入苗圃（是否已有、是否当前苗圃在处理函数里对照数据判断）
+export const MOVE_PREVIEW_QUERY = [
+  { name: 'nursery', parse: (v) => (v === '' ? { reason: '不能为空' } : { value: v }), missing: () => ({ reason: '缺少 转入苗圃' }) },
+];
+
 const validation = (problems) => new HttpError(400, 'VALIDATION_FAILED', problems.map((p) => p.message).join('；'), { problems });
 const notFound = () => new HttpError(404, 'ORDER_NOT_FOUND', '找不到该寄养单');
 const conflict = (message, status) => new HttpError(409, 'ORDER_STATE_CONFLICT', message, { status });
+const onlySupervisorVoids = () => new HttpError(403, 'FORBIDDEN_ROLE', '只有主管能作废');
 
-const isDuplicateId = (err) => err?.code === '23505' && err?.constraint === 'orders_pkey';
+// 取号时流水号已用完（T-10）
+async function withSerialGuard(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof repo.SerialExhaustedError) {
+      throw new HttpError(409, 'ID_SERIAL_EXHAUSTED', `该苗圃 ${err.year} 年的单号已用完（最多 ${repo.MAX_SERIAL} 张）`);
+    }
+    throw err;
+  }
+}
 
 /* ---------- 视图 ---------- */
 
+const named = (name) => (name ? { name } : null);
+
+// 未结束、未作废、今天在暂停期间时为这次暂停（LF-005）
+function activePauseOf(order, status, today) {
+  if (status === 'closed' || status === 'voided') return null;
+  const p = pauseOn(order, today);
+  return p ? { start: p.start, end: p.end } : null;
+}
+
 function noteFacts(order, status, today, notices) {
   const custodyDay = status === 'custody' ? custodyDayNumber(order, today) : null;
+  const start = custodyFrom(order);
+  const plain = plainCustodyFrom(order);
   return {
     checkIn: order.checkIn,
     pickupDate: order.pickupDate,
-    custodyFrom: custodyFrom(order),
+    custodyFrom: start,
+    custodyFromPlain: plain,
+    custodyShifted: start !== plain,
     custodyDay,
+    custodyPauseNote: custodyDay !== null && custodyDay < daysBetween(start, today) + 1,
     transferEligible: status === 'custody' && transferCheck(order, notices, today).allMet,
     transferredOn: order.transferredOn,
     transferredBy: order.transferredOn ? { name: order.transferredByName } : null,
     checkedOutOn: order.checkedOutOn,
     renewedTo: order.renewedTo,
     renewedOn: order.renewedOn,
+    voidedOn: order.voidedOn ?? null,
+    voidedBy: order.voidedOn ? named(order.voidedByName) : null,
   };
 }
 
-export function summaryView(order, potCount, notices, today) {
+export function summaryView(order, potCount, notices, today, q = null) {
   const status = currentStatus(order, today);
   const last = notices.length ? notices.map((n) => n.date).sort().at(-1) : null;
+  const moves = order.moves ?? [];
+  const formerIds = repo.formerIdsOf(moves);
   return {
     id: order.id,
     nursery: order.nursery,
@@ -80,6 +121,10 @@ export function summaryView(order, potCount, notices, today) {
     renewedFrom: order.renewedFrom,
     noteFacts: noteFacts(order, status, today, notices),
     lastNotice: last ? { date: last, count: notices.length } : null,
+    formerIds,
+    matchedFormerId: q && !order.id.includes(q) ? (formerIds.find((f) => f.includes(q)) ?? null) : null,
+    moved: moves.length > 0,
+    activePause: activePauseOf(order, status, today),
   };
 }
 
@@ -96,11 +141,35 @@ function potView(pot) {
   };
 }
 
+function pauseView(order, p, today, status) {
+  const locked = editableReason(order, p, today, status);
+  return {
+    id: p.id,
+    start: p.start,
+    end: p.end,
+    days: pauseDays(p),
+    state: pauseState(p, today),
+    yearIndex: yearIndex(order, p),
+    createdOn: p.createdOn,
+    createdBy: named(p.createdByName),
+    edits: p.edits.map((e) => ({ fromEnd: e.fromEnd, toEnd: e.toEnd, date: e.date, by: named(e.byName) })),
+    cancelled: p.cancelled ? { date: p.cancelled.date, by: named(p.cancelled.byName) } : null,
+    editable: locked === null,
+    lockedReason: locked ? locked.message : null,
+  };
+}
+
 export async function buildDetail(db, order, today, account) {
-  const [pots, notices, chain] = await Promise.all([repo.findPots(db, order.id), repo.findNotices(db, order.id), repo.findChain(db, order)]);
+  const [pots, notices, chain, nurseries] = await Promise.all([
+    repo.findPots(db, order.id), repo.findNotices(db, order.id), repo.findChain(db, order), repo.listNurseries(db),
+  ]);
   const status = currentStatus(order, today);
-  const tail = chain[chain.length - 1];
+  const index = chain.findIndex((c) => c.id === order.id);
+  const after = chain.slice(index + 1);
   const check = status === 'awaiting_pickup' || status === 'custody' ? transferCheck(order, notices, today) : null;
+  const actions = allowedActions(order, today, account.role);
+  const moves = order.moves ?? [];
+  const voidedNext = order.renewedTo ? after.find((c) => c.id === order.renewedTo && c.voidedOn) : null;
   return {
     id: order.id,
     nursery: order.nursery,
@@ -109,17 +178,33 @@ export async function buildDetail(db, order, today, account) {
     pickupDate: order.pickupDate,
     status,
     statusLabel: STATUS_LABELS[status],
-    dates: { awaitingFrom: order.pickupDate, custodyFrom: custodyFrom(order), earliestTransferDate: earliestTransferDate(order) },
+    formalId: Boolean(order.formalId),
+    formerIds: repo.formerIdsOf(moves),
+    openedByFormerId: order.openedByFormerId ?? null,
+    dates: {
+      awaitingFrom: order.pickupDate,
+      custodyFrom: custodyFrom(order),
+      custodyFromPlain: plainCustodyFrom(order),
+      earliestTransferDate: earliestTransferDate(order),
+      earliestTransferDatePlain: plainEarliestTransferDate(order),
+    },
     custodyDay: status === 'custody' ? custodyDayNumber(order, today) : null,
     pots: pots.map(potView),
     notices: notices.map((n) => ({
       id: n.id, date: n.date, recordedBy: { name: n.recordedByName }, recordedAt: n.recordedAt, countsForTransfer: n.date >= order.pickupDate,
     })),
+    pauses: (order.pauses ?? []).map((p) => pauseView(order, p, today, status)),
+    activePause: activePauseOf(order, status, today),
+    moves: moves.map((m) => ({ date: m.date, from: m.from, to: m.to, oldId: m.oldId, newId: m.newId, idChanged: m.oldId !== m.newId, by: named(m.byName) })),
+    void: order.voidedOn ? { date: order.voidedOn, reason: order.voidReason, by: named(order.voidedByName) } : null,
     transfer: order.transferredOn ? { date: order.transferredOn, by: { name: order.transferredByName } } : null,
     transferCheck: check ? { conditions: check.conditions, allMet: check.allMet, shortfalls: check.shortfalls } : null,
-    checkOut: order.checkedOutOn ? { date: order.checkedOutOn, by: { name: order.checkedOutByName } } : null,
+    checkOut: order.checkedOutOn
+      ? { date: order.checkedOutOn, by: { name: order.checkedOutByName }, reason: order.renewedTo ? 'renewal_voided' : 'checkout' }
+      : null,
     renewedFrom: order.renewedFrom,
     renewal: order.renewedTo ? { to: order.renewedTo, date: order.renewedOn, by: { name: order.renewedByName } } : null,
+    voidedRenewal: voidedNext ? { id: voidedNext.id } : null,
     chain: chain.map((c) => {
       const s = currentStatus(c, today);
       return {
@@ -133,16 +218,26 @@ export async function buildDetail(db, order, today, account) {
       };
     }),
     settlement: order.checkedOutOn ? order.settlement : null,
-    settledAt: order.renewedTo && tail.checkedOutOn ? tail.id : null,
+    settledAt: order.renewedTo ? (after.find((c) => c.checkedOutOn)?.id ?? null) : null,
     noteFacts: noteFacts(order, status, today, notices),
-    actions: allowedActions(order, today, account.role),
+    actions: { ...actions, moveTargets: actions.canMove ? nurseries.filter((n) => n !== order.nursery) : [] },
   };
 }
 
+// 从原单到 order 的各段，每段带盆栽（与暂停）
 async function chainForSettlement(db, order) {
   const chain = await repo.findChain(db, order);
   const upto = chain.slice(0, chain.findIndex((c) => c.id === order.id) + 1);
   return Promise.all(upto.map(async (c) => ({ ...c, pots: await repo.findPots(db, c.id) })));
+}
+
+// 登记、修改、撤销暂停后重算代管起始日并写回（I-2），返回最新的单子
+async function refreshCustody(db, order) {
+  const fresh = await repo.findOrder(db, order.id);
+  const start = custodyFrom(fresh);
+  const stored = start === plainCustodyFrom(fresh) ? null : start;
+  if (stored !== fresh.custodyFromStored) await repo.setCustodyFrom(db, fresh.seq, stored);
+  return { ...fresh, custodyFromStored: stored };
 }
 
 /* ---------- 会话 ---------- */
@@ -173,7 +268,7 @@ export async function listOrdersHandler(ctx) {
   return {
     status: 200,
     body: {
-      items: result.items.map((it) => summaryView(it.order, it.potCount, it.notices, ctx.today)),
+      items: result.items.map((it) => summaryView(it.order, it.potCount, it.notices, ctx.today, q)),
       total: result.total,
       page: Number(page),
       pageSize: repo.PAGE_SIZE,
@@ -184,24 +279,30 @@ export async function listOrdersHandler(ctx) {
   };
 }
 
+// 新建：单号由系统在保存的事务里给出（002 M-3、FR-033）
 export async function createOrderHandler(ctx) {
   const input = parseNewOrder(ctx.body);
+  if (input.problems.length) throw validation(input.problems);
+  const detail = await withSerialGuard(() => withTransaction(ctx.pool, async (db) => {
+    const id = await repo.allocateFormalId(db, input.value.nursery, input.value.orderedOn);
+    await repo.insertOrder(db, { ...input.value, id }, ctx.account.login, ctx.now, { formalId: true });
+    return buildDetail(db, await repo.findOrder(db, id), ctx.today, ctx.account);
+  }));
+  return { status: 201, body: detail };
+}
+
+// 测试环境专用：造“本次上线前已有的旧单”（只在配置了测试令牌时注册路由，002 编码计划 7.3）
+export async function createLegacyOrderHandler(ctx) {
+  if (ctx.req.headers['x-test-clock-token'] === undefined) throw new HttpError(403, 'TEST_SEED_FORBIDDEN', '旧单造数入口只在测试环境开放，需要测试令牌');
+  const input = parseLegacyOrder(ctx.body);
   const problems = [...input.problems];
-  const id = ctx.body.id;
-  if (typeof id === 'string' && id !== '' && (await repo.orderExists(ctx.pool, id))) {
-    problems.push({ field: 'id', message: `寄养单 ${id} 已存在` });
-  }
+  if (!problems.length && (await repo.idTaken(ctx.pool, input.value.id))) problems.push({ field: 'id', message: `寄养单 ${input.value.id} 已存在` });
   if (problems.length) throw validation(problems);
-  try {
-    const detail = await withTransaction(ctx.pool, async (db) => {
-      await repo.insertOrder(db, input.value, ctx.account.login, ctx.now);
-      return buildDetail(db, await repo.findOrder(db, input.value.id), ctx.today, ctx.account);
-    });
-    return { status: 201, body: detail };
-  } catch (err) {
-    if (isDuplicateId(err)) throw validation([{ field: 'id', message: `寄养单 ${input.value.id} 已存在` }]);
-    throw err;
-  }
+  const detail = await withTransaction(ctx.pool, async (db) => {
+    await repo.insertOrder(db, input.value, ctx.account.login, ctx.now, { formalId: false });
+    return buildDetail(db, await repo.findOrder(db, input.value.id), ctx.today, ctx.account);
+  });
+  return { status: 201, body: detail };
 }
 
 export async function getOrderHandler(ctx) {
@@ -210,7 +311,7 @@ export async function getOrderHandler(ctx) {
   return { status: 200, body: await buildDetail(ctx.pool, order, ctx.today, ctx.account) };
 }
 
-// 在事务中锁住该单，检查是否存在与前提状态，再交给 fn
+// 在事务中锁住该单（路径中的单号可以是原单号），检查是否存在与前提状态，再交给 fn
 async function withLockedOrder(ctx, action, fn) {
   return withTransaction(ctx.pool, async (db) => {
     const order = await repo.findOrder(db, ctx.params.id, { forUpdate: true });
@@ -273,29 +374,146 @@ export async function postTransferHandler(ctx) {
   return { status: 200, body: detail };
 }
 
+// 续寄：续寄单号由系统给，苗圃同原单、年份取续寄日（FR-034）
 export async function postRenewalHandler(ctx) {
   const input = parseRenewal(ctx.body);
-  try {
-    const detail = await withLockedOrder(ctx, 'renew', async (db, order) => {
-      const problems = [...input.problems, ...renewalProblems(input.value, order, ctx.today)];
-      if (input.value.newId !== undefined && (await repo.orderExists(db, input.value.newId))) {
-        problems.push({ field: 'newId', message: `寄养单 ${input.value.newId} 已存在` });
-      }
-      if (problems.length) {
-        const rank = { newId: 0, renewDate: 1, pickupDate: 2 };
-        throw validation(problems.sort((a, b) => rank[a.field] - rank[b.field]));
-      }
-      const { newId, renewDate, pickupDate } = input.value;
-      const pots = await repo.findPots(db, order.id);
-      await repo.insertOrder(db, {
-        id: newId, nursery: order.nursery, orderedOn: renewDate, checkIn: renewDate, pickupDate, pots,
-      }, ctx.account.login, ctx.now, order.id);
-      await repo.setRenewed(db, order.id, newId, renewDate, ctx.account.login);
-      return buildDetail(db, await repo.findOrder(db, newId), ctx.today, ctx.account);
-    });
-    return { status: 201, body: detail };
-  } catch (err) {
-    if (isDuplicateId(err)) throw validation([{ field: 'newId', message: `寄养单 ${input.value.newId} 已存在` }]);
-    throw err;
-  }
+  const detail = await withSerialGuard(() => withLockedOrder(ctx, 'renew', async (db, order) => {
+    const problems = [...input.problems, ...renewalProblems(input.value, order, ctx.today)];
+    if (problems.length) {
+      const rank = { renewDate: 1, pickupDate: 2 };
+      throw validation(problems.sort((a, b) => rank[a.field] - rank[b.field]));
+    }
+    const { renewDate, pickupDate } = input.value;
+    const newId = await repo.allocateFormalId(db, order.nursery, renewDate);
+    const pots = await repo.findPots(db, order.id);
+    await repo.insertOrder(db, {
+      id: newId, nursery: order.nursery, orderedOn: renewDate, checkIn: renewDate, pickupDate, pots,
+    }, ctx.account.login, ctx.now, { renewedFrom: order.id, formalId: true });
+    await repo.setRenewed(db, order.id, newId, renewDate, ctx.account.login);
+    return buildDetail(db, await repo.findOrder(db, newId), ctx.today, ctx.account);
+  }));
+  return { status: 201, body: detail };
+}
+
+/* ---------- 参展暂停（002 编码计划 5.3） ---------- */
+
+export async function postPauseHandler(ctx) {
+  const input = parsePause(ctx.body);
+  const detail = await withLockedOrder(ctx, 'pause', async (db, order) => {
+    if (input.problems.length) throw validation(input.problems);
+    const problems = pauseProblems(order, input.value);
+    if (problems.length) throw validation(problems);
+    await repo.insertPause(db, order.id, input.value, ctx.account.login, ctx.today, ctx.now);
+    return buildDetail(db, await refreshCustody(db, order), ctx.today, ctx.account);
+  });
+  return { status: 201, body: detail };
+}
+
+// 锁单 → 状态 → 暂停是否存在 → PAUSE_LOCKED，再交给 fn
+async function withLockedPause(ctx, action, fn) {
+  return withLockedOrder(ctx, action, async (db, order, status) => {
+    const pause = (order.pauses ?? []).find((p) => p.id === ctx.params.pauseId);
+    if (!pause) throw new HttpError(404, 'PAUSE_NOT_FOUND', '找不到这次参展暂停');
+    const locked = editableReason(order, pause, ctx.today, status);
+    if (locked) throw new HttpError(409, locked.code, locked.message, locked.reason ? { reason: locked.reason } : { status });
+    return fn(db, order, pause);
+  });
+}
+
+export async function postPauseEndHandler(ctx) {
+  const input = parsePauseEnd(ctx.body);
+  const detail = await withLockedPause(ctx, 'pauseEdit', async (db, order, pause) => {
+    if (input.problems.length) throw validation(input.problems);
+    const { end } = input.value;
+    if (end === pause.end) throw validation([{ field: 'end', message: '新的回园日期与原来相同，没有改变' }]);
+    const problems = pauseProblems(order, { start: pause.start, end }, pause.id);
+    if (problems.length) throw validation(problems);
+    await repo.updatePauseEnd(db, pause.id, pause.end, end, ctx.account.login, ctx.today, ctx.now);
+    return buildDetail(db, await refreshCustody(db, order), ctx.today, ctx.account);
+  });
+  return { status: 200, body: detail };
+}
+
+export async function postPauseCancelHandler(ctx) {
+  const detail = await withLockedPause(ctx, 'pauseCancel', async (db, order, pause) => {
+    await repo.cancelPause(db, pause.id, ctx.account.login, ctx.today, ctx.now);
+    return buildDetail(db, await refreshCustody(db, order), ctx.today, ctx.account);
+  });
+  return { status: 200, body: detail };
+}
+
+/* ---------- 作废（002 编码计划 5.4） ---------- */
+
+// 本单是续寄单时：原单按续寄日出园的结算（全链合并，含各单暂停，FR-046）
+async function originalSettlement(db, order, { forUpdate = false } = {}) {
+  if (!order.renewedFrom) return null;
+  const original = await repo.findOrder(db, order.renewedFrom, { forUpdate });
+  const chain = await chainForSettlement(db, original);
+  return { original, settlement: settle(chain, original.renewedOn) };
+}
+
+export async function voidPreviewHandler(ctx) {
+  if (ctx.account.role !== 'supervisor') throw onlySupervisorVoids();
+  const order = await repo.findOrder(ctx.pool, ctx.params.id);
+  if (!order) throw notFound();
+  const status = currentStatus(order, ctx.today);
+  const message = stateConflict('void', status);
+  if (message) throw conflict(message, status);
+  const r = await originalSettlement(ctx.pool, order);
+  return {
+    status: 200,
+    body: r ? { original: { id: r.original.id, renewedOn: r.original.renewedOn }, settlement: r.settlement } : { original: null, settlement: null },
+  };
+}
+
+export async function postVoidHandler(ctx) {
+  if (ctx.account.role !== 'supervisor') throw onlySupervisorVoids();
+  const input = parseVoid(ctx.body);
+  const detail = await withLockedOrder(ctx, 'void', async (db, order) => {
+    const problems = input.problems.length ? input.problems : voidReasonProblems(input.value.reason);
+    if (problems.length) throw validation(problems);
+    const r = await originalSettlement(db, order, { forUpdate: true });
+    if (r) await repo.setCheckout(db, r.original.id, r.original.renewedOn, ctx.account.login, r.settlement);
+    await repo.setVoid(db, order.seq, ctx.today, ctx.account.login, input.value.reason.trim());
+    return buildDetail(db, await repo.findOrder(db, order.id), ctx.today, ctx.account);
+  });
+  return { status: 200, body: detail };
+}
+
+/* ---------- 转苗圃（002 编码计划 5.4） ---------- */
+
+async function targetProblem(db, order, nursery) {
+  if (!(await repo.listNurseries(db)).includes(nursery)) return '不是系统里已有的苗圃代码';
+  if (nursery === order.nursery) return '不能是当前苗圃';
+  return null;
+}
+
+export async function movePreviewHandler(ctx) {
+  const order = await repo.findOrder(ctx.pool, ctx.params.id);
+  if (!order) throw notFound();
+  const status = currentStatus(order, ctx.today);
+  const message = stateConflict('move', status);
+  if (message) throw conflict(message, status);
+  const { nursery } = ctx.query;
+  const problem = await targetProblem(ctx.pool, order, nursery);
+  if (problem) throw invalidQuery('nursery', problem);
+  if (!order.formalId) return { status: 200, body: { nursery, newId: order.id, idChanges: false } };
+  const newId = await repo.peekFormalId(ctx.pool, nursery, order.orderedOn);
+  if (!newId) throw new HttpError(409, 'ID_SERIAL_EXHAUSTED', `该苗圃 ${order.orderedOn.slice(0, 4)} 年的单号已用完（最多 ${repo.MAX_SERIAL} 张）`);
+  return { status: 200, body: { nursery, newId, idChanges: true } };
+}
+
+export async function postMoveHandler(ctx) {
+  const input = parseMove(ctx.body);
+  const detail = await withSerialGuard(() => withLockedOrder(ctx, 'move', async (db, order) => {
+    if (input.problems.length) throw validation(input.problems);
+    const { nursery } = input.value;
+    const problem = await targetProblem(db, order, nursery);
+    if (problem) throw validation([{ field: 'nursery', message: `转入苗圃${problem}` }]);
+    const newId = order.formalId ? await repo.allocateFormalId(db, nursery, order.orderedOn) : order.id;
+    await repo.moveOrder(db, order.seq, { newId, toNursery: nursery });
+    await repo.insertMove(db, newId, { date: ctx.today, from: order.nursery, to: nursery, oldId: order.id, newId }, ctx.account.login, ctx.now);
+    return buildDetail(db, await repo.findOrder(db, newId), ctx.today, ctx.account);
+  }));
+  return { status: 200, body: detail };
 }

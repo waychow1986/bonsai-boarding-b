@@ -61,3 +61,32 @@ test('还没进入代管：说明代管起始日与最早可转日期', () => {
     '还没进入代管：2026年12月18日 起代管，最早 2027年1月17日 可以转',
   ]);
 });
+
+/* ---------- 002：参展暂停 ---------- */
+const pz = (id, start, end, cancelled = null) => ({ id, start, end, cancelled });
+
+test('AC6 代管养护日不含暂停日，最早可转日推后并加推后说明', () => {
+  // 约定取回日 12 月 10 日，暂停 12 月 12 日至 15 日：代管起始日 12 月 22 日，最早 1 月 21 日可转（原为 1 月 17 日）
+  const o = order({ pauses: [pz(1, '2026-12-12', '2026-12-15')] });
+  const n = notices('2026-12-10', '2026-12-20');
+  const r = transferCheck(o, n, '2027-01-20');
+  const days = r.conditions.find((c) => c.key === 'custodyDays');
+  assert.equal(days.met, false);
+  assert.deepEqual(days.facts, { custodyFrom: '2026-12-22', custodyDay: 30, earliestDate: '2027-01-21', daysShort: 1 });
+  assert.equal(days.detail, '代管养护日还没满 30 个：今天是第 30 个，还差 1 天，最早 2027年1月21日 可以转（参展暂停的日子不计，比不暂停时的 1月17日 推后 4 天）');
+  assert.equal(transferCheck(o, n, '2027-01-21').allMet, true);
+});
+
+test('AC6 代管期间的暂停：代管养护日不增', () => {
+  const o = order({ pauses: [pz(1, '2027-01-01', '2027-01-05')] });
+  const r = transferCheck(o, notices('2026-12-10', '2026-12-20'), '2027-01-17');
+  const days = r.conditions.find((c) => c.key === 'custodyDays');
+  assert.equal(days.facts.custodyDay, 26);
+  assert.equal(days.facts.earliestDate, '2027-01-22');
+});
+
+test('R-3 没有暂停（或已撤销）时说明文字与现状相同', () => {
+  const o = order({ pauses: [pz(1, '2026-12-12', '2026-12-15', { date: '2026-12-11' })] });
+  const r = transferCheck(o, notices('2026-12-10', '2026-12-15'), '2027-01-10');
+  assert.equal(r.shortfalls[0].message, '代管养护日还没满 30 个：今天是第 24 个，还差 7 天，最早 2027年1月17日 可以转');
+});

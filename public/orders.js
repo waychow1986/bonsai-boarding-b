@@ -12,7 +12,7 @@
   const flash = takeFlash();
 
   const head = h('div', { class: 'page-head' },
-    h('div', {}, h('h1', {}, '寄养单'), h('div', { class: 'muted' }, `状态按今天（${fd(today)}）自动判断，不需要手动修改`)),
+    h('div', {}, h('h1', {}, '寄养单'), h('div', { class: 'muted' }, `状态按今天（${fd(today)}）自动判断，不需要手动修改；作废的单子在“全部”和“已作废”里能查到`)),
     h('a', { class: 'btn primary', href: '/orders/new' }, '＋ 新建寄养单'));
 
   if (!r.ok) {
@@ -37,7 +37,11 @@
     return `/orders${s ? `?${s}` : ''}`;
   };
 
-  if (flash) app.appendChild(h('div', { class: 'alert ok', role: 'status' }, flash.msg));
+  if (flash) {
+    app.appendChild(h('div', { class: 'alert ok', role: 'status' }, flash.newId
+      ? ['寄养单已保存，系统给的单号是 ', h('b', { class: 'mono' }, flash.newId), `，状态为“${flash.statusLabel}”。请把单号告诉客户。`]
+      : flash.msg));
+  }
   app.appendChild(head);
 
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': '按状态筛选' },
@@ -45,14 +49,14 @@
       role: 'tab', href: listHref({ status: key === 'all' ? '' : key, page: '' }), 'aria-selected': String(key === status),
     }, `${label} `, h('span', { class: 'cnt' }, String(d.statusCounts[key])))));
 
-  const search = h('input', { type: 'search', name: 'q', 'aria-label': '按单号查找', placeholder: '按单号查找' });
+  const search = h('input', { type: 'search', name: 'q', 'aria-label': '按单号查找', placeholder: '按单号查找（含原单号）' });
   search.value = q;
   const select = h('select', { name: 'nursery', 'aria-label': '苗圃' },
     h('option', { value: '' }, '全部苗圃'),
     d.nurseries.map((n) => h('option', { value: n, selected: n === nursery }, n)));
   const filter = h('form', { class: 'toolbar', role: 'search' }, search, select,
     h('button', { class: 'btn', type: 'submit' }, '查找'),
-    h('span', { class: 'muted small note' }, '默认显示全部状态，新登记的在前'));
+    h('span', { class: 'muted small note' }, '默认显示全部状态，新登记的在前；正式单号：JY + 年份两位 + 苗圃代码 + 四位流水号'));
   filter.addEventListener('submit', (e) => {
     e.preventDefault();
     location.assign(listHref({ q: search.value.trim(), nursery: select.value, page: '' }));
@@ -78,15 +82,22 @@
   const rows = d.items.map((o) => {
     const href = `/orders/${encodeURIComponent(o.id)}`;
     const note = statusNote(o.status, o.noteFacts, today);
-    return h('tr', { class: flash && flash.highlight === o.id ? 'hl' : null },
-      h('td', { class: 'nowrap' }, h('a', { href }, o.id), o.renewedFrom ? h('div', { class: 'small muted' }, `续自 ${o.renewedFrom}`) : null,
+    const sub = [];
+    if (o.renewedFrom) sub.push(`续自 ${o.renewedFrom}`);
+    if (o.formerIds.length) sub.push(`原单号 ${o.formerIds.join('、')}`);
+    const cls = [flash && flash.highlight === o.id ? 'hl' : '', o.status === 'voided' ? 'voided' : ''].join(' ').trim() || null;
+    return h('tr', { class: cls },
+      h('td', { class: 'nowrap' }, h('a', { href, class: 'mono' }, o.id),
+        sub.length || o.matchedFormerId ? h('div', { class: 'small muted' }, sub.join('；'),
+          o.matchedFormerId ? [' ', h('span', { class: 'tag moved' }, '按原单号找到')] : null) : null,
         h('div', { class: 'm-only', 'aria-hidden': 'true' }, badge(o.status, o.statusLabel))),
-      h('td', { class: 'm-hide' }, o.nursery),
+      h('td', { class: 'm-hide' }, o.nursery, o.moved ? [' ', h('span', { class: 'tag moved', title: '转过苗圃' }, '转入')] : null),
       h('td', { class: 'nowrap m-hide' }, fd(o.checkIn)),
       h('td', { class: 'nowrap' }, fd(o.pickupDate)),
       h('td', { class: 'num m-hide' }, String(o.potCount)),
       h('td', { class: 'm-hide' }, badge(o.status, o.statusLabel)),
-      h('td', { class: 'small' }, note, o.noteFacts.transferEligible ? [' ', h('span', { class: 'tag ready' }, '可转待处置')] : null),
+      h('td', { class: 'small' }, note, o.noteFacts.transferEligible ? [' ', h('span', { class: 'tag ready' }, '可转待处置')] : null,
+        o.activePause ? [' ', pauseTag(o.activePause)] : null),
       h('td', { class: 'small nowrap m-hide' }, o.lastNotice ? `${fmd(o.lastNotice.date)}（共 ${o.lastNotice.count} 次）` : h('span', { class: 'muted' }, '—')),
       h('td', { class: 'm-hide' }, h('a', { href, 'aria-label': `查看 ${o.id}` }, '查看')));
   });

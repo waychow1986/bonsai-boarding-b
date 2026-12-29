@@ -189,3 +189,42 @@ tr.sur td { background: #fff6f4; }
   table.pots input.w120 { width: 100%; }
   table.pots tbody tr:hover td { background: none; }
 }
+
+/* ---------- 002：参展暂停、正式单号、作废、转苗圃（取自已批准原型） ---------- */
+.st-voided { background: #3f4641; color: #fff; }
+.tag { vertical-align: middle; }
+.tag.pause { background: #ece4fb; color: #5a32a3; }
+.tag.moved { background: #e6effa; color: #1f5596; }
+.tag.old { background: #eceeeb; color: #59625b; font-weight: 400; }
+tr.pause td { background: #f6f2fd; color: #4a3a6b; }
+tr.pause td.num .small { white-space: nowrap; }
+tr.voided td { color: #8a918b; }
+tr.voided td a { color: #59625b; }
+.void-banner { background: #3f4641; color: #fff; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; }
+.void-banner b { font-size: 15px; }
+.void-banner .small { color: #d7dcd8; }
+.void-banner .reason { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.idbox { display: flex; align-items: center; gap: 12px; background: #f3f5f2; border: 1px dashed #cfd5cc; border-radius: 6px; padding: 10px 14px; flex-wrap: wrap; }
+.idbox .prefix { font: 600 18px/1.4 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; }
+.idbox .prefix .ph { color: #a3aba4; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.pause-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.pause-list li { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+.pause-list li.cancelled { background: #fafbf9; color: var(--muted); }
+.pause-list li.cancelled .range { text-decoration: line-through; }
+.pause-list .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pause-list .range { font-weight: 600; }
+.pause-list .ops { margin-top: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pstate { font-size: 12px; padding: 0 6px; border-radius: 4px; background: #eceeeb; color: #59625b; white-space: nowrap; }
+.pstate.active { background: #ece4fb; color: #5a32a3; }
+.pstate.upcoming { background: #e6effa; color: #1f5596; }
+.btn.ghost-danger { color: var(--danger); border-color: #f0c2bb; }
+.btn.ghost-danger:hover:not([disabled]) { border-color: var(--danger); }
+.head-actions { flex-wrap: wrap; align-items: center; }
+.head-note { margin: -8px 0 12px; text-align: right; }
+.kv div span.tag { display: inline-block; font-size: 12px; }
+.paused-total { color: #5a32a3; }
+textarea.reason { width: 100%; border: 1px solid #cfd5cc; border-radius: 6px; padding: 6px 10px; font: inherit; resize: vertical; }
+textarea.reason.invalid, input.invalid, select.invalid { border-color: var(--danger); }
+.count-hint { text-align: right; }
+.field .label { display: block; margin-bottom: 4px; font-weight: 600; }

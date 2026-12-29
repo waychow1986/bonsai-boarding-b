@@ -1,13 +1,13 @@
 'use strict';
-// 寄养单详情（FR-050～FR-092、LF-005～LF-011）：基本信息、盆栽、结算、取回通知记录、转待处置、续寄链，
-// 以及记录通知、登记出园、续寄、确认转为待处置四个对话框。可办理的操作以接口返回的 actions 为准。
+// 寄养单详情（FR-050～FR-092、LF-005～LF-011；002 LF-005～LF-015）：基本信息、参展暂停、盆栽、结算、取回通知记录、
+// 转待处置、转苗圃记录、续寄链，以及记录通知、登记出园、续寄、转待处置、作废、转苗圃等对话框。可办理的操作以接口返回的 actions 为准。
 
 (async function () {
   const app = document.getElementById('app');
   await loadMe();
   shell('list');
   const id = decodeURIComponent(location.pathname.slice('/orders/'.length));
-  const path = `/api/orders/${encodeURIComponent(id)}`;
+  let path = `/api/orders/${encodeURIComponent(id)}`;
 
   const r = await api('GET', path);
   if (!r.ok) {
@@ -18,6 +18,9 @@
     } else showFatal(app, r.error.message);
     return;
   }
+  // 用原单号打开时提示，之后的接口调用改用现在的单号（002 FR-057）
+  const viaFormer = r.data.openedByFormerId;
+  path = `/api/orders/${encodeURIComponent(r.data.id)}`;
   const first = takeFlash();
   render(r.data, first && first.msg);
 
@@ -36,20 +39,42 @@
     clear(app);
     if (flash) app.appendChild(h('div', { class: 'alert ok', role: 'status' }, flash));
 
-    // 头部（LF-005）
+    if (viaFormer && viaFormer !== o.id) {
+      app.appendChild(h('div', { class: 'alert info', role: 'status' }, h('b', { class: 'mono' }, viaFormer),
+        ' 是转苗圃前的原单号，已停用；现在的单号是 ', h('b', { class: 'mono' }, o.id), '。'));
+    }
+
+    // 头部（LF-005；002 LF-009）
     const links = [];
     if (o.renewedFrom) links.push(' · ', h('a', { href: `/orders/${encodeURIComponent(o.renewedFrom)}` }, `续自 ${o.renewedFrom}`));
     if (o.renewal) links.push(' · ', h('a', { href: `/orders/${encodeURIComponent(o.renewal.to)}` }, `续寄到 ${o.renewal.to}`));
+    if (o.formerIds.length) links.push(' · ', h('span', {}, '原单号 ', h('span', { class: 'mono' }, o.formerIds.join('、'))));
+    const isOpen = o.status !== 'closed' && o.status !== 'voided';
+    const isSup = ME.account.role === 'supervisor';
+    let voidButton = null;
+    if (a.canVoid) voidButton = h('button', { class: 'btn ghost-danger', type: 'button', onclick: () => voidDialog(o) }, '作废');
+    else if (isOpen && !isSup) voidButton = h('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'void-note' }, '作废');
     append(app, [
       h('div', { class: 'small' }, h('a', { href: '/orders' }, '← 寄养单列表')),
       h('div', { class: 'page-head mt8' },
         h('div', {},
-          h('div', { class: 'title-row' }, h('h1', {}, o.id), badge(o.status, o.statusLabel, { 'aria-label': '状态' })),
+          h('div', { class: 'title-row' }, h('h1', { class: 'mono' }, o.id), badge(o.status, o.statusLabel, { 'aria-label': '状态' }), pauseTag(o.activePause)),
           h('div', { class: 'muted' }, statusNote(o.status, o.noteFacts, today), links)),
         h('div', { class: 'head-actions' },
+          a.canMove ? h('button', { class: 'btn', type: 'button', onclick: () => moveDialog(o) }, '转苗圃') : null,
+          voidButton,
           a.canRenew ? h('button', { class: 'btn', type: 'button', onclick: () => renewDialog(o) }, '续寄') : null,
           a.canCheckOut ? h('button', { class: 'btn primary', type: 'button', onclick: () => checkoutDialog(o) }, '登记出园') : null)),
+      isOpen && !isSup ? h('div', { class: 'small muted head-note', id: 'void-note' }, a.voidDisabledReason) : null,
     ]);
+
+    // 作废说明（002 LF-008）
+    if (o.void) {
+      app.appendChild(h('section', { class: 'void-banner', 'aria-label': '作废说明' },
+        h('b', {}, '已作废'), `　${fd(o.void.date)}由主管 ${o.void.by ? o.void.by.name : ''} 作废`,
+        h('div', { class: 'reason' }, `原因：${o.void.reason}`),
+        h('div', { class: 'small mt8' }, `作废后不能恢复，也不能再记录通知、登记或修改暂停、登记出园、续寄、转苗圃、转待处置；单号 ${o.id} 不再分配给其他单子。`)));
+    }
 
     // 续寄链（LF-006）
     if (o.chain.length > 1) {
@@ -66,15 +91,24 @@
 
     // 左栏：基本信息、盆栽、结算
     const kv = (k, ...v) => h('div', {}, h('span', { class: 'k' }, k), v);
+    const shiftNote = (date, plain) => (date !== plain
+      ? h('div', { class: 'small muted' }, `原为 ${fd(plain)}，因参展暂停推后 ${dn(date) - dn(plain)} 天`) : null);
+    const hasPauses = o.pauses.some((p) => !p.cancelled);
     const basic = card('基本信息', h('h2', {}, '基本信息'), h('div', { class: 'kv' },
-      kv('苗圃', o.nursery),
+      kv('单号', h('span', { class: 'mono' }, o.id), o.formalId ? null : [' ', h('span', { class: 'tag old' }, '旧单号')]),
+      kv('苗圃', o.nursery, o.moves.length ? h('div', { class: 'small muted' }, `原苗圃 ${o.moves[0].from}`) : null),
       kv('下单日期', fd(o.orderedOn)),
       kv('进园日', fd(o.checkIn), o.renewedFrom ? h('div', { class: 'small muted' }, '（续寄日）') : null),
-      kv('约定取回日', fd(o.pickupDate)),
+      kv('约定取回日', fd(o.pickupDate), hasPauses ? h('div', { class: 'small muted' }, '参展暂停不顺延') : null),
       kv('待取', `${fd(o.dates.awaitingFrom)} 起`),
-      kv('代管', `${fd(o.dates.custodyFrom)} 起`, h('div', { class: 'small muted' }, '约定取回日后第 8 个养护日')),
-      kv('出园日', o.checkOut ? fd(o.checkOut.date) : o.renewal ? '—（已续寄）' : '—'),
-      kv('盆数', String(o.pots.length))));
+      kv('代管', `${fd(o.dates.custodyFrom)} 起`, o.dates.custodyFrom !== o.dates.custodyFromPlain
+        ? shiftNote(o.dates.custodyFrom, o.dates.custodyFromPlain)
+        : h('div', { class: 'small muted' }, '约定取回日后第 8 个养护日')),
+      isOpen && !o.transfer ? kv('最早可转待处置', fd(o.dates.earliestTransferDate), shiftNote(o.dates.earliestTransferDate, o.dates.earliestTransferDatePlain)) : null,
+      kv('出园日', o.checkOut ? fd(o.checkOut.date) : o.renewal ? '—（已续寄）' : '—',
+        o.checkOut && o.checkOut.reason === 'renewal_voided' ? h('div', { class: 'small muted' }, '续寄单作废，按续寄日出园结算') : null),
+      kv('盆数', String(o.pots.length)),
+      o.formerIds.length ? kv('原单号', h('span', { class: 'mono' }, o.formerIds.join('、'))) : null));
 
     const pots = card('盆栽', h('h2', {}, '盆栽'),
       h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '盆栽' },
@@ -85,10 +119,21 @@
       o.renewedFrom ? h('div', { class: 'small muted mt8' }, '续寄单的盆栽与原单相同，盆径、日单价不变。') : null);
 
     let settlement;
-    if (o.settlement) {
+    if (o.settlement && o.checkOut.reason === 'renewal_voided') {
+      // 续寄单作废时，原单按续寄日出园结算（002 FR-046）
+      const upto = o.chain.slice(0, o.chain.findIndex((c) => c.current) + 1);
+      const chainIds = upto.length > 1 ? `；含续寄链 ${upto.map((c) => c.id).join(' → ')}` : '';
+      settlement = card('结算明细', h('h2', {}, '结算明细'),
+        h('div', { class: 'alert info small' }, '续寄单 ', h('a', { href: `/orders/${encodeURIComponent(o.renewal.to)}` }, o.renewal.to),
+          ' 已作废，本单在续寄日按出园结算，按整单合计线下收取。'),
+        renderSettlement(o.settlement, h('div', {}, `出园日记为续寄日 ${fd(o.checkOut.date)}，由${o.checkOut.by.name}在作废续寄单时办理${chainIds}`)));
+    } else if (o.settlement) {
       const chainIds = o.chain.length > 1 ? `；含续寄链 ${o.chain.map((c) => c.id).join(' → ')}` : '';
       settlement = card('结算明细', h('h2', {}, '结算明细'),
         renderSettlement(o.settlement, h('div', {}, `${fd(o.checkOut.date)}出园，由${o.checkOut.by.name}登记${chainIds}`)));
+    } else if (o.void) {
+      settlement = card('结算', h('h2', {}, '结算'), h('div', { class: 'muted' }, '已作废的单子不结算。',
+        o.renewedFrom ? ['原单 ', h('a', { href: `/orders/${encodeURIComponent(o.renewedFrom)}` }, o.renewedFrom), ' 已在续寄日按出园结算，请到原单查看结算明细。'] : null));
     } else if (o.renewal) {
       const to = h('a', { href: `/orders/${encodeURIComponent(o.renewal.to)}` }, o.renewal.to);
       settlement = card('结算', h('h2', {}, '结算'), h('div', { class: 'alert info' },
@@ -97,7 +142,7 @@
           : '客户最终从续寄单出园时合并结算，续寄前已发生的加价照收。'));
     } else {
       settlement = card('结算', h('h2', {}, '结算'), h('div', { class: 'muted' },
-        '还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额。',
+        '还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。',
         o.renewedFrom ? '本单是续寄单，出园时与之前各段合并结算。' : ''));
     }
 
@@ -108,10 +153,11 @@
       h('div', { class: 'small muted mt8' }, '每次打电话通知客户来取都记一条，全部保留，不能删除或修改'),
       o.notices.length
         ? h('ul', { class: 'timeline mt8', 'aria-label': '通知记录' }, o.notices.map((n) => h('li', { class: n.countsForTransfer ? null : 'nocount' },
-          h('span', {}, fd(n.date), n.countsForTransfer ? null : h('span', { class: 'small' }, '（早于约定取回日，转待处置时不计）')),
+          h('span', {}, fd(n.date), n.countsForTransfer ? null : h('span', { class: 'small' }, '（早于约定取回日，转待处置时不计）'),
+            o.pauses.some((p) => !p.cancelled && p.start <= n.date && n.date <= p.end) ? [' ', h('span', { class: 'tag pause' }, '暂停期间')] : null),
           h('span', { class: 'small muted who' }, n.recordedBy.name))))
         : h('div', { class: 'muted mt8' }, '还没有通知记录。'),
-      a.canNotice ? null : h('div', { class: 'small muted mt8' }, '寄养单已结束，不能再记录通知。'));
+      a.canNotice ? null : h('div', { class: 'small muted mt8' }, o.void ? '寄养单已作废，不能再记录通知。' : '寄养单已结束，不能再记录通知。'));
 
     // 右栏：转待处置（LF-008）
     let transfer = null;
@@ -131,7 +177,16 @@
         a.transferDisabledReason ? h('div', { class: 'small muted mt8' }, isSup ? `${a.transferDisabledReason}。` : '只有主管能转待处置') : null);
     }
 
-    app.appendChild(h('div', { class: 'layout' }, h('div', {}, basic, pots, settlement), h('div', {}, notices, transfer)));
+    // 转苗圃记录（002 LF-015）
+    const moves = o.moves.length ? card('转苗圃记录', h('h2', {}, '转苗圃记录'),
+      h('ul', { class: 'timeline', 'aria-label': '转苗圃记录' }, o.moves.map((m) => h('li', {},
+        h('span', {}, `${fd(m.date)} · ${m.from} → ${m.to} · `,
+          m.idChanged ? h('span', { class: 'mono' }, `${m.oldId} → ${m.newId}`) : '单号不变（旧单）'),
+        h('span', { class: 'small muted who' }, m.by ? m.by.name : '')))),
+      o.formerIds.length ? h('div', { class: 'small muted mt8' }, '原单号停用、不再分配给其他单子；按原单号查找仍能找到这张单。') : null) : null;
+
+    const pauseCtx = { path, done: (data, msg) => render(data, msg), reload: () => reload() };
+    app.appendChild(h('div', { class: 'layout' }, h('div', {}, basic, pauseSection(o, pauseCtx), pots, settlement), h('div', {}, notices, transfer, moves)));
   }
 
   /* ---------- 对话框与操作 ---------- */
@@ -233,8 +288,11 @@
   function renewDialog(o) {
     const today = ME.today;
     const min = o.transfer && o.transfer.date > o.pickupDate ? o.transfer.date : o.pickupDate;
-    const idField = fieldWithError('renew-id', '续寄单号', h('input', { type: 'text', placeholder: '例如 JY26QS0135', autocomplete: 'off' }),
-      '与新建寄养单的单号填法相同，不能与已有单号重复');
+    // 续寄单号由系统给（002 FR-034、LF-014）：年份取续寄日，苗圃同原单
+    const renewPrefix = h('span', { class: 'prefix' });
+    const idField = h('div', { class: 'field' }, h('div', { class: 'label' }, '续寄单号'),
+      h('div', { class: 'idbox', role: 'group', 'aria-label': '续寄单号（自动生成）' }, renewPrefix,
+        h('span', { class: 'small muted' }, `保存后自动生成，不用填写；年份取续寄日，苗圃同原单（${o.nursery}）`)));
     const dateField = fieldWithError('renew-date', '续寄日', dateInput(today, min, today),
       `默认今天；不早于${o.transfer ? '转待处置日' : '约定取回日'}（${fd(min)}），不晚于今天`);
     const pickField = fieldWithError('renew-pickup', '新的约定取回日', dateInput('', min), '不早于续寄日，可以同一天');
@@ -242,20 +300,23 @@
     const ok = h('button', { class: 'btn primary', type: 'button' }, '确认续寄');
     openDialog('续寄', [h('h2', {}, `续寄 · ${o.id}`), top,
       h('div', { class: 'alert info small' }, '生成一张续寄单，盆栽与原单相同（盆径、日单价不变）。原单养护日截止到续寄日（含当天）并进入“已结束”；续寄时不收费，客户最终出园时整条续寄链合并结算，续寄前已发生的加价照收。'),
-      idField.el, h('div', { class: 'grid2' }, dateField.el, pickField.el),
+      idField, h('div', { class: 'grid2' }, dateField.el, pickField.el),
       h('div', { class: 'table-wrap' }, h('table', { class: 'small kvt' }, h('tbody', {},
         h('tr', {}, h('th', { scope: 'row' }, '苗圃、下单日期'), h('td', {}, `苗圃 ${o.nursery}（同原单），下单日期取续寄日`)),
         h('tr', {}, h('th', { scope: 'row' }, '盆栽'), h('td', {}, o.pots.map((p) => `${p.diameterCm} 厘米 · ${price2(p.dailyPrice)} 元/日`).join('；'))),
         h('tr', {}, h('th', { scope: 'row' }, '续寄后'), h('td', {}, `${o.id} 显示“已结束”和续寄单号；续寄单显示续自 ${o.id}，按新的约定取回日重新判断在养、待取、代管；转待处置只看续寄单自己的代管日和通知。`))))),
       h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: closeDialog }, '取消'), ok)]);
 
-    const fields = { newId: idField, renewDate: dateField, pickupDate: pickField };
+    const showPrefix = () => clear(renewPrefix).append(...idPreview(o.nursery, dateField.input.value));
+    dateField.input.addEventListener('input', showPrefix);
+    dateField.input.addEventListener('change', showPrefix);
+    showPrefix();
+    const fields = { renewDate: dateField, pickupDate: pickField };
     ok.addEventListener('click', async () => {
       for (const fl of Object.values(fields)) { fl.err.textContent = ''; fl.input.classList.remove('invalid'); }
       clear(top);
-      const body = { newId: idField.input.value.trim(), renewDate: dateField.input.value, pickupDate: pickField.input.value };
+      const body = { renewDate: dateField.input.value, pickupDate: pickField.input.value };
       const local = [];
-      if (!body.newId) local.push({ field: 'newId', message: '请填写续寄单号。' });
       if (!body.renewDate) local.push({ field: 'renewDate', message: '请选择续寄日。' });
       if (!body.pickupDate) local.push({ field: 'pickupDate', message: '请选择新的约定取回日。' });
       const show = (problems) => {
@@ -272,12 +333,116 @@
       ok.disabled = false;
       if (res.ok) {
         closeDialog();
-        setFlash(`续寄单已生成：盆栽与原单 ${o.id} 相同，原单已结束。客户最终出园时整条续寄链合并结算，续寄时不单独收费。`);
+        setFlash(`续寄单已生成，系统给的单号是 ${res.data.id}：盆栽与原单 ${o.id} 相同，原单已结束。客户最终出园时整条续寄链合并结算，续寄时不单独收费。`);
         location.assign(`/orders/${encodeURIComponent(res.data.id)}`);
         return;
       }
       if (res.status === 400) { show(res.error.problems); return; }
       top.appendChild(conflictBox(res.error.message));
+      if (res.status === 409) reload();
+    });
+  }
+
+  // 作废（002 LF-012；只有主管）：续寄单先预览原单按续寄日的结算，预览出来之前不能确认
+  function voidDialog(o) {
+    const top = h('div', {});
+    const preview = h('div', { 'aria-live': 'polite' });
+    const reason = h('textarea', { id: 'void-reason', class: 'reason', rows: '3', placeholder: '例如：客户重复下单' });
+    const err = h('div', { class: 'err', id: 'void-reason-err' });
+    const count = h('div', { class: 'small muted count-hint' }, '0 / 200');
+    reason.setAttribute('aria-describedby', 'void-reason-err');
+    const ok = h('button', { class: 'btn danger', type: 'button', disabled: true }, '确认作废');
+    openDialog('作废寄养单', [h('h2', {}, '作废寄养单 · ', h('span', { class: 'mono' }, o.id)), top,
+      h('div', { class: 'alert warn small' }, '作废后', h('b', {}, '不能恢复'), `，这张单不能再记录通知、登记或修改暂停、登记出园、续寄、转苗圃、转待处置；单号 ${o.id} 不再使用，流水号不回收。单子仍能在列表“全部”“已作废”和按单号查找中找到。`),
+      preview,
+      h('div', { class: 'field' }, h('label', { for: 'void-reason' }, '作废原因（必填）'), reason, count,
+        h('div', { class: 'hint' }, `最多 200 字；作废日期记为今天（${fd(ME.today)}），操作人 ${ME.account.name}`), err),
+      h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: closeDialog }, '取消'), ok)], Boolean(o.renewedFrom));
+    reason.addEventListener('input', () => { count.textContent = `${[...reason.value.trim()].length} / 200`; });
+
+    (async () => {
+      if (!o.renewedFrom) { ok.disabled = false; return; }
+      preview.appendChild(h('div', { class: 'muted small' }, '正在计算原单的结算…'));
+      const pv = await api('GET', `${path}/void-preview`);
+      clear(preview);
+      if (!pv.ok) { top.appendChild(conflictBox(pv.error.message)); return; }
+      const orig = pv.data.original;
+      preview.appendChild(h('div', { class: 'alert info small' }, `这是续寄单。作废后，原单 ${orig.id} 在续寄日（${fd(orig.renewedOn)}）按出园结算，结算保存在原单上，按整单合计线下收取。`));
+      preview.appendChild(h('div', { class: 'card' }, renderSettlement(pv.data.settlement, h('b', {}, `原单 ${orig.id} 的结算预览`))));
+      ok.disabled = false;
+    })();
+
+    ok.addEventListener('click', async () => {
+      err.textContent = '';
+      reason.classList.remove('invalid');
+      if (!reason.value.trim()) { err.textContent = '请填写作废原因'; reason.classList.add('invalid'); reason.focus(); return; }
+      ok.disabled = true;
+      const res = await api('POST', `${path}/void`, { reason: reason.value });
+      ok.disabled = false;
+      if (res.ok) {
+        closeDialog();
+        render(res.data, o.renewedFrom
+          ? `续寄单已作废。原单 ${o.renewedFrom} 已在续寄日按出园结算，请到原单查看结算明细并向客户收款。`
+          : '寄养单已作废。单号不再使用，这张单不能再办任何操作。');
+        return;
+      }
+      if (res.status === 400 && res.error.problems) { err.textContent = res.error.problems.map((x) => x.message).join('；'); reason.classList.add('invalid'); return; }
+      clear(top).appendChild(conflictBox(res.error.message));
+      if (res.status === 409) reload();
+    });
+  }
+
+  // 转苗圃（002 LF-013）：只选转入苗圃；选好后按当时计算显示转后单号，旧单写明单号不变
+  function moveDialog(o) {
+    const top = h('div', {});
+    const select = h('select', { id: 'move-target' }, h('option', { value: '' }, '请选择'), o.actions.moveTargets.map((n) => h('option', { value: n }, n)));
+    const err = h('div', { class: 'err', id: 'move-target-err' });
+    select.setAttribute('aria-describedby', 'move-target-err');
+    const idInfo = h('div', { class: 'alert info small', 'aria-live': 'polite' }, o.formalId ? '选好转入苗圃后，这里显示转后的单号。'
+      : ['这是上线前的旧单，转苗圃后', h('b', {}, '单号不变'), `（仍为 ${o.id}），只改苗圃。`]);
+    const ok = h('button', { class: 'btn primary', type: 'button' }, '确认转苗圃');
+    openDialog('转苗圃', [h('h2', {}, '转苗圃 · ', h('span', { class: 'mono' }, o.id)), top,
+      h('p', {}, '当前苗圃 ', h('b', {}, o.nursery), '。转过去仍是这张单：进园日、约定取回日、盆栽、通知、暂停记录都不变，不结算，出园时连续计费。'),
+      h('div', { class: 'field' }, h('label', { for: 'move-target' }, '转入苗圃'), select,
+        h('div', { class: 'hint' }, '从系统里已有的苗圃代码中选；不用填原因'), err),
+      idInfo,
+      h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: closeDialog }, '取消'), ok)]);
+
+    let seq = 0;
+    select.addEventListener('change', async () => {
+      err.textContent = '';
+      select.classList.remove('invalid');
+      const nursery = select.value;
+      const mine = ++seq;
+      if (!nursery) return;
+      const pv = await api('GET', `${path}/move-preview?nursery=${encodeURIComponent(nursery)}`);
+      if (mine !== seq) return;
+      clear(idInfo);
+      if (!pv.ok) { append(idInfo, [pv.error.reason || pv.error.message]); return; }
+      if (pv.data.idChanges) {
+        append(idInfo, ['转后单号：', h('b', { class: 'mono', 'aria-label': '转后单号' }, pv.data.newId), `（按确认时为准）。年份仍取下单日期（${fd(o.orderedOn)}），接着 ${nursery} 苗圃 ${o.orderedOn.slice(0, 4)} 年的流水往下编。`,
+          h('br'), `原单号 ${o.id} 停用、不再分配，记在单上，按原单号仍能查到。`]);
+      } else {
+        append(idInfo, ['这是上线前的旧单，', h('b', { 'aria-label': '转后单号' }, '单号不变'), `（仍为 ${o.id}），只把苗圃改为 ${nursery}。`]);
+      }
+    });
+
+    ok.addEventListener('click', async () => {
+      if (!select.value) { err.textContent = '请选择转入苗圃'; select.classList.add('invalid'); return; }
+      ok.disabled = true;
+      const res = await api('POST', `${path}/moves`, { nursery: select.value });
+      ok.disabled = false;
+      if (res.ok) {
+        closeDialog();
+        const d = res.data;
+        setFlash(d.id !== o.id
+          ? `已转到苗圃 ${d.nursery}，新单号 ${d.id}；原单号 ${o.id} 停用。请把新单号告诉客户。`
+          : `已转到苗圃 ${d.nursery}。这是上线前的旧单，单号不变。`);
+        location.assign(`/orders/${encodeURIComponent(d.id)}`);
+        return;
+      }
+      if (res.status === 400 && res.error.problems) { err.textContent = res.error.problems.map((x) => x.message).join('；'); return; }
+      clear(top).appendChild(conflictBox(res.error.message));
       if (res.status === 409) reload();
     });
   }

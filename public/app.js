@@ -77,22 +77,46 @@ async function api(method, path, body) {
 /* ---------- 状态 ---------- */
 const STATUS_TABS = [
   ['all', '全部'], ['boarding', '在养'], ['awaiting_pickup', '待取'], ['custody', '代管'], ['pending_disposal', '待处置'], ['closed', '已结束'],
+  ['voided', '已作废'],
 ];
 function badge(status, label, attrs) {
   return h('span', { class: `st st-${status}`, ...attrs }, label);
 }
-// 列表“说明”栏与详情页头部的状态说明（FR-099，按原型写法）
+// 列表“说明”栏与详情页头部的状态说明（FR-099，按原型写法；002 FR-028、LF-003）。
+// 没有暂停、未作废、未转苗圃的单子文字与上线前相同（002 R-7）
 function statusNote(status, f, today) {
   const t = dn(today);
+  if (status === 'voided') return `${fmd(f.voidedOn)}由${f.voidedBy ? f.voidedBy.name : ''}作废`;
   if (status === 'boarding') {
     if (t < dn(f.checkIn)) return `${fmd(f.checkIn)}进园`;
     return `离约定取回日还有 ${dn(f.pickupDate) - t} 天`;
   }
-  if (status === 'awaiting_pickup') return `待取第 ${t - dn(f.pickupDate) + 1} 天，${fmd(f.custodyFrom)}起代管`;
-  if (status === 'custody') return f.custodyDay >= 31 ? `代管第 ${f.custodyDay} 天，天数已够转待处置` : `代管第 ${f.custodyDay} 天`;
+  if (status === 'awaiting_pickup') return `待取第 ${t - dn(f.pickupDate) + 1} 天，${fmd(f.custodyFrom)}起代管${f.custodyShifted ? '（因参展暂停顺延）' : ''}`;
+  if (status === 'custody') {
+    if (f.custodyDay === 0) return '代管（参展暂停中，暂不计代管养护日）';
+    if (f.custodyShifted || f.custodyPauseNote) {
+      return `代管第 ${f.custodyDay} 个养护日${f.custodyDay >= 31 ? '，天数已够转待处置' : ''}（暂停日不计）`;
+    }
+    return f.custodyDay >= 31 ? `代管第 ${f.custodyDay} 天，天数已够转待处置` : `代管第 ${f.custodyDay} 天`;
+  }
   if (status === 'pending_disposal') return `${fmd(f.transferredOn)}由${f.transferredBy ? f.transferredBy.name : ''}转入`;
+  if (f.renewedTo && f.checkedOutOn) return `续寄单 ${f.renewedTo} 已作废，按续寄日 ${fmd(f.renewedOn)} 出园结算`;
   if (f.renewedTo) return `${fmd(f.renewedOn)}续寄到 ${f.renewedTo}`;
   return `${fmd(f.checkedOutOn)}出园`;
+}
+
+// 参展暂停中的标记（LF-005）：未结束、未作废、今天在暂停期间
+function pauseTag(activePause) {
+  return activePause ? h('span', { class: 'tag pause' }, `参展暂停中 · ${fmd(activePause.end)}回园`) : null;
+}
+
+// 正式单号的前缀：JY + 年份两位 + 苗圃代码（未填时用 ··）
+function idPrefix(nursery, date) {
+  const yy = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date.slice(2, 4) : '··';
+  return `JY${yy}${nursery || '··'}`;
+}
+function idPreview(nursery, date) {
+  return [idPrefix(nursery, date), h('span', { class: 'ph' }, '····')];
 }
 
 /* ---------- 一次性提示（跨页面） ---------- */

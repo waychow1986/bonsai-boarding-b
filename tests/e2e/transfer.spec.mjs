@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { addNotices, at, cleanup, createOrder, prefixFor, seed, setNow } from './support/env.mjs';
+import { addNotices, at, cleanup, createOrder, seed, setNow } from './support/env.mjs';
 
-const P = prefixFor('TR');
+// 用例码：本文件的单子都建在本次运行专用的苗圃 nurseryFor(P) 下
+const P = 'TR';
 test.afterAll(() => cleanup(P));
 
 test('AC9、AC-102 记录两次通知后列出这两个日期和记录人；同一天可记两条', async ({ page, context }) => {
-  const id = `${P}9`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await setNow(context, page, at('2026-12-15'), 'front');
   await page.goto(`/orders/${id}`);
   for (const date of ['2026-12-10', '2026-12-15', '2026-12-15']) {
@@ -33,8 +33,7 @@ test('AC9、AC-102 记录两次通知后列出这两个日期和记录人；同�
 });
 
 test('AC10、AC-111 1 月 16 日被拒仍为代管；1 月 17 日转为待处置并记录操作人，没有退回按钮', async ({ page, context }) => {
-  const id = `${P}10`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await addNotices(id, ['2026-12-10', '2026-12-15']);
   await setNow(context, page, at('2027-01-16'), 'sup');
   await page.goto(`/orders/${id}`);
@@ -55,8 +54,7 @@ test('AC10、AC-111 1 月 16 日被拒仍为代管；1 月 17 日转为待处置
 });
 
 test('AC11 第 24 个代管养护日被拒：提示还差 7 天、最早 2027年1月17日', async ({ page, context }) => {
-  const id = `${P}11`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await addNotices(id, ['2026-12-10', '2026-12-15']);
   await setNow(context, page, at('2027-01-10'), 'sup');
   await page.goto(`/orders/${id}`);
@@ -68,8 +66,7 @@ test('AC11 第 24 个代管养护日被拒：提示还差 7 天、最早 2027年
 });
 
 test('AC12 通知不够被拒：12 月 9 日的通知标明不计，相隔 4 天还差 1 天', async ({ page, context }) => {
-  const id = `${P}12`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await addNotices(id, ['2026-12-09', '2026-12-12', '2026-12-16']);
   await setNow(context, page, at('2027-01-17'), 'sup');
   await page.goto(`/orders/${id}`);
@@ -82,8 +79,7 @@ test('AC12 通知不够被拒：12 月 9 日的通知标明不计，相隔 4 天
 });
 
 test('AC13 前台账号：转为待处置不可用并说明只有主管能转', async ({ page, context }) => {
-  const id = `${P}13`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await addNotices(id, ['2026-12-10', '2026-12-15']);
   await setNow(context, page, at('2027-01-17'), 'front');
   await page.goto(`/orders/${id}`);
@@ -93,8 +89,7 @@ test('AC13 前台账号：转为待处置不可用并说明只有主管能转', 
 });
 
 test('AC8 转为待处置后出园：代管与待处置的养护日都标“加价 ×2”，金额与手算一致', async ({ page, context }) => {
-  const id = `${P}8`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await addNotices(id, ['2026-12-10', '2026-12-15']);
   await seed('sup', '2027-01-17', (api) => api.post(`/api/orders/${id}/transfer`));
   await setNow(context, page, at('2027-01-20'), 'front');
