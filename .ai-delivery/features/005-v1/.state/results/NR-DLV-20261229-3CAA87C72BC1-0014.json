@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见修订 plan.md 第 10.1 节：现有寄养单清单导出的守护改为解压后逐个部件比对（部件名称与顺序、每个部件含样式表与工作表的解压字节、CRC），基准夹具改为改动前代码生成的各部件文字 tests/unit/fixtures/orders-export-parts.json，不再固定随 Node zlib 版本变化的压缩字节；守护口径、接口、页面、依赖与部署声明不变。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/005-v1/plan.md"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/integration/auth.test.mjs",
+    "tests/integration/helpers.mjs",
+    "tests/e2e/support/env.mjs"
+  ]
+}
