@@ -1,0 +1,20 @@
+{
+  "schemaVersion" : 2,
+  "cases" : [ {
+    "id" : "SMK-001",
+    "title" : "续寄链合并结算（AC14）",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"AC14\"",
+    "source" : {
+      "deliveryId" : "DLV-20261228-194A8BF0C014"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-002",
+    "title" : "转待处置起始日与记录（AC10、AC-111）",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"AC10\"",
+    "source" : {
+      "deliveryId" : "DLV-20261228-194A8BF0C014"
+    },
+    "lastSeconds" : null
+  } ]
+}

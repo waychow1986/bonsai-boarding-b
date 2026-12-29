@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>登录 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="login-wrap">
+  <form class="login-card" id="login" novalidate>
+    <div class="brand" style="font-size:20px;margin-bottom:4px">🌱 盆栽寄养</div>
+    <div class="muted" style="margin-bottom:20px">苗圃前台与主管使用，请用自己的账号登录</div>
+    <div id="msg"></div>
+    <div class="field"><label for="u">账号</label><input type="text" id="u" autocomplete="username" placeholder="例如 linxiao"></div>
+    <div class="field"><label for="p">密码</label><input type="password" id="p" autocomplete="current-password"></div>
+    <button class="btn primary" style="width:100%;padding:9px" type="submit">登录</button>
+    <div class="small muted" style="margin-top:12px">忘记密码请找苗圃主管重置（账号事先配置好，本次不做账号管理页面）
+      <span class="tbd" title="待定 R12：登录密码输错不锁定账号；连续 8 小时无操作需重新登录">待定 R12</span></div>
+  </form>
+  <div class="guide-card">
+    <b>原型说明（正式系统没有这一块）</b>
+    <p>两个演示账号，密码都是 <code>123456</code>：</p>
+    <ul>
+      <li><code>linxiao</code>：林晓，前台</li>
+      <li><code>zhoumin</code>：周敏，主管（只有主管能转待处置）</li>
+    </ul>
+    <p>输入其他密码可以看到登录失败的样子。<br>
+      快速进入：<a href="list.html?as=front">以前台进入</a> · <a href="list.html?as=sup">以主管进入</a></p>
+    <p>页面里紫色虚线框的“待定 R…”是原型里出现、意图里没有的规则，等产品负责人决定；鼠标停在上面能看到内容。
+      全部场景与待定规则见 <a href="guide.html">原型导览</a>。</p>
+    <p class="muted small">原型的数据写死在页面里；演示的“今天”默认为 2027 年 1 月 17 日，可在页面顶部切换。</p>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+const msg = document.getElementById('msg');
+if (Q.get('need')) msg.innerHTML = '<div class="alert info">请先登录，登录后回到刚才的页面。</div>';
+document.getElementById('login').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const u = document.getElementById('u').value.trim(), p = document.getElementById('p').value;
+  if (!u || !p) { msg.innerHTML = '<div class="alert err">请输入账号和密码。</div>'; return; }
+  const acc = ACCOUNTS[u];
+  if (!acc || acc.password !== p) {
+    msg.innerHTML = '<div class="alert err">账号或密码不对，请重新输入。</div>';
+    document.getElementById('p').value = '';
+    return;
+  }
+  const next = Q.get('next') || 'list.html';
+  const [page, qs] = next.split('?');
+  const params = new URLSearchParams(qs || '');
+  params.set('as', acc.role);
+  location.href = page + '?' + params.toString();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+{
+  "ac16": {
+    "redirectedTo": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login?next=%2Forders%2FQA1-AC1",
+    "alert": [
+      "请先登录，登录后回到刚才的页面。"
+    ],
+    "listUrl": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login?next=%2Forders",
+    "newUrl": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login?next=%2Forders%2Fnew",
+    "apiNoSession": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "请先登录",
+          "reason": "missing"
+        }
+      }
+    },
+    "wrongPw": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login",
+      "alert": [
+        "账号或密码不对，请重新输入。"
+      ]
+    },
+    "noUser": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login",
+      "alert": [
+        "账号或密码不对，请重新输入。"
+      ]
+    },
+    "empty": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login",
+      "alert": [
+        "请输入账号和密码。"
+      ]
+    },
+    "pwFieldType": "password",
+    "afterLoginUrl": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders/QA1-AC1",
+    "account": "核验前台 前台",
+    "afterLogout": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login",
+    "afterLogoutList": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login?next=%2Forders",
+    "svAccount": "核验主管 主管"
+  },
+  "a113wrong0": 401,
+  "a113wrong1": 401,
+  "a113wrong2": 401,
+  "a113wrong3": 401,
+  "a113wrong4": 401,
+  "a113": {
+    "at7h59": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders",
+    "after8h01": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/login?next=%2Forders%2FQA1-AC1&reason=expired",
+      "alert": [
+        "登录已过期，请重新登录。"
+      ]
+    },
+    "apiAfter8h01": {
+      "status": 401,
+      "data": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "登录已过期，请重新登录",
+          "reason": "expired"
+        }
+      }
+    },
+    "noticeNotSaved": 0,
+    "relogin": 200
+  },
+  "ac15": {
+    "savedUrl": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders",
+    "saved": "boarding",
+    "list": [
+      [
+        "QA1-AC15",
+        "在养"
+      ]
+    ],
+    "pickup-before-checkin": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders/new",
+      "alert": [
+        "没有保存，请修改以下问题：\n约定取回日不能早于进园日"
+      ]
+    },
+    "no-pots": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders/new",
+      "alert": [
+        "没有保存，请修改以下问题：\n至少要有一盆"
+      ]
+    },
+    "duplicate-id": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders/new",
+      "alert": [
+        "没有保存，请修改以下问题：\n寄养单 QA1-AC15 已存在"
+      ]
+    },
+    "large-pot-hint": {
+      "url": "https://cand-194a8bf0c014.eastus2.cloudapp.azure.com/orders/new",
+      "alert": [],
+      "body": true
+    },
+    "exists_AC15A": 404,
+    "exists_AC15B": 404,
+    "api": {
+      "pickupBefore": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "约定取回日不能早于进园日",
+            "problems": [
+              {
+                "field": "pickupDate",
+                "message": "约定取回日不能早于进园日"
+              }
+            ]
+          }
+        }
+      },
+      "noPots": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "至少要有一盆",
+            "problems": [
+              {
+                "field": "pots",
+                "message": "至少要有一盆"
+              }
+            ]
+          }
+        }
+      },
+      "dup": {
+        "status": 400,
+        "data": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "寄养单 QA1-AC15 已存在",
+            "problems": [
+              {
+                "field": "id",
+                "message": "寄养单 QA1-AC15 已存在"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "a112": {
+    "detail": "在养",
+    "api": "boarding"
+  },
+  "a119": {
+    "diameter0": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "每盆要有大于 0 的盆径和日单价",
+          "problems": [
+            {
+              "field": "pots[0]",
+              "message": "每盆要有大于 0 的盆径和日单价"
+            }
+          ]
+        }
+      }
+    },
+    "badDate": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "orderedOn 不是 YYYY-MM-DD 格式；checkIn 不是 YYYY-MM-DD 格式",
+          "problems": [
+            {
+              "field": "orderedOn",
+              "message": "orderedOn 不是 YYYY-MM-DD 格式"
+            },
+            {
+              "field": "checkIn",
+              "message": "checkIn 不是 YYYY-MM-DD 格式"
+            }
+          ]
+        }
+      }
+    },
+    "noticeFuture": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "通知日期不能晚于今天",
+          "problems": [
+            {
+              "field": "date",
+              "message": "通知日期不能晚于今天"
+            }
+          ]
+        }
+      }
+    },
+    "checkoutBadDate": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "出园日 不是 YYYY-MM-DD 格式",
+          "problems": [
+            {
+              "field": "date",
+              "message": "出园日 不是 YYYY-MM-DD 格式"
+            }
+          ]
+        }
+      }
+    },
+    "renewBadDate": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "续寄日 不是 YYYY-MM-DD 格式",
+          "problems": [
+            {
+              "field": "renewDate",
+              "message": "续寄日 不是 YYYY-MM-DD 格式"
+            }
+          ]
+        }
+      }
+    },
+    "priceNeg": {
+      "status": 400,
+      "data": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "每盆要有大于 0 的盆径和日单价",
+          "problems": [
+            {
+              "field": "pots[0]",
+              "message": "每盆要有大于 0 的盆径和日单价"
+            }
+          ]
+        }
+      }
+    },
+    "after": {
+      "A": 404,
+      "B": 404,
+      "C": 404,
+      "R": 404,
+      "a107bNotices": 0,
+      "a107bStatus": "boarding",
+      "a107rStatus": "awaiting_pickup"
+    }
+  }
+}

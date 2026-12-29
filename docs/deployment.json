@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "services": [
+    {
+      "name": "web",
+      "description": "盆栽寄养：页面与 JSON 接口（Node.js），启动时执行数据库迁移并同步配置账号",
+      "build": {
+        "context": ".",
+        "file": "Dockerfile"
+      },
+      "port": 8080,
+      "healthPath": "/healthz",
+      "exposed": true
+    }
+  ],
+  "testEnvironmentSetupCommands": [
+    "npm ci --omit=dev --no-audit --no-fund && node scripts/provision-test-accounts.mjs"
+  ],
+  "testIdentities": [
+    {
+      "name": "E2E_FRONTDESK_PASSWORD",
+      "purpose": "核验与端到端用例的前台账号 e2e-frontdesk（姓名“核验前台”）的登录口令；测试环境准备命令用它建账号"
+    },
+    {
+      "name": "E2E_SUPERVISOR_PASSWORD",
+      "purpose": "核验与端到端用例的主管账号 e2e-supervisor（姓名“核验主管”）的登录口令；测试环境准备命令用它建账号"
+    }
+  ],
+  "operations": {
+    "errorLogRules": [
+      {
+        "name": "app-error",
+        "kind": "structured",
+        "field": "level",
+        "values": [
+          "error"
+        ],
+        "messageField": "msg",
+        "severity": "high"
+      }
+    ]
+  }
+}

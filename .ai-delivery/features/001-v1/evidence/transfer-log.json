@@ -1,0 +1,188 @@
+{
+  "a109renew": 201,
+  "ac6": {
+    "2026-12-09": {
+      "detail": "在养",
+      "api": "boarding"
+    },
+    "2026-12-10": {
+      "detail": "待取",
+      "api": "awaiting_pickup"
+    },
+    "2026-12-17": {
+      "detail": "待取",
+      "api": "awaiting_pickup"
+    },
+    "2026-12-18": {
+      "detail": "代管",
+      "api": "custody"
+    },
+    "after": "closed"
+  },
+  "ac9": [
+    {
+      "id": "24",
+      "date": "2026-12-10",
+      "recordedBy": {
+        "name": "核验前台"
+      },
+      "recordedAt": "2026-12-10T02:00:00.000Z",
+      "countsForTransfer": true
+    },
+    {
+      "id": "25",
+      "date": "2026-12-15",
+      "recordedBy": {
+        "name": "核验前台"
+      },
+      "recordedAt": "2026-12-15T02:00:00.000Z",
+      "countsForTransfer": true
+    }
+  ],
+  "ac11": {
+    "status": "代管",
+    "alert": [
+      "没有转：条件还不满足，单子保持“代管”。还差：代管养护日还没满 30 个：今天是第 24 个，还差 7 天，最早 2027年1月17日 可以转"
+    ]
+  },
+  "ac10_0116": {
+    "status": "代管",
+    "alert": [
+      "没有转：条件还不满足，单子保持“代管”。还差：代管养护日还没满 30 个：今天是第 30 个，还差 1 天，最早 2027年1月17日 可以转"
+    ]
+  },
+  "ac13": {
+    "disabled": true,
+    "status": "代管",
+    "apiTransfer": {
+      "status": 403,
+      "data": {
+        "error": {
+          "code": "FORBIDDEN_ROLE",
+          "message": "只有主管能转待处置"
+        }
+      }
+    },
+    "after": "custody"
+  },
+  "ac10_0117": {
+    "status": "待处置",
+    "detail": {
+      "id": "QA1-AC10",
+      "nursery": "QS",
+      "orderedOn": "2026-12-01",
+      "checkIn": "2026-12-01",
+      "pickupDate": "2026-12-10",
+      "status": "pending_disposal",
+      "statusLabel": "待处置",
+      "dates": {
+        "awaitingFrom": "2026-12-10",
+        "custodyFrom": "2026-12-18",
+        "earliestTransferDate": "2027-01-17"
+      },
+      "custodyDay": null,
+      "pots": [
+        {
+          "position": 1,
+          "diameterCm": "30",
+          "dailyPrice": "4",
+          "large": false,
+          "multiplier": "1",
+          "dailyBase": "4",
+          "dailySurcharged": "8"
+        },
+        {
+          "position": 2,
+          "diameterCm": "40",
+          "dailyPrice": "4",
+          "large": true,
+          "multiplier": "1.5",
+          "dailyBase": "6",
+          "dailySurcharged": "12"
+        }
+      ],
+      "notices": [
+        {
+          "id": "24",
+          "date": "2026-12-10",
+          "recordedBy": {
+            "name": "核验前台"
+          },
+          "recordedAt": "2026-12-10T02:00:00.000Z",
+          "countsForTransfer": true
+        },
+        {
+          "id": "25",
+          "date": "2026-12-15",
+          "recordedBy": {
+            "name": "核验前台"
+          },
+          "recordedAt": "2026-12-15T02:00:00.000Z",
+          "countsForTransfer": true
+        }
+      ],
+      "transfer": {
+        "date": "2027-01-17",
+        "by": {
+          "name": "核验主管"
+        }
+      },
+      "transferCheck": null,
+      "checkOut": null,
+      "renewedFrom": null,
+      "renewal": null,
+      "chain": [
+        {
+          "id": "QA1-AC10",
+          "status": "pending_disposal",
+          "statusLabel": "待处置",
+          "checkIn": "2026-12-01",
+          "endDate": null,
+          "endReason": null,
+          "current": true
+        }
+      ],
+      "settlement": null,
+      "settledAt": null,
+      "noteFacts": {
+        "checkIn": "2026-12-01",
+        "pickupDate": "2026-12-10",
+        "custodyFrom": "2026-12-18",
+        "custodyDay": null,
+        "transferEligible": false,
+        "transferredOn": "2027-01-17",
+        "transferredBy": {
+          "name": "核验主管"
+        },
+        "checkedOutOn": null,
+        "renewedTo": null,
+        "renewedOn": null
+      },
+      "actions": {
+        "canCheckOut": true,
+        "canNotice": true,
+        "canRenew": true,
+        "canTransfer": false,
+        "transferDisabledReason": "只有主管能转待处置"
+      }
+    }
+  },
+  "QA1-AC12": {
+    "status": "代管",
+    "alert": [
+      "没有转：条件还不满足，单子保持“代管”。还差：最早、最晚两次有效通知 12月12日与12月16日相隔 4 天，还差 1 天"
+    ]
+  },
+  "QA1-AC12B": {
+    "status": "代管",
+    "alert": [
+      "没有转：条件还不满足，单子保持“代管”。还差：有效通知 1 次，还差 1 次通知有效通知不足 2 次，无法计算相隔天数"
+    ]
+  },
+  "a109": {
+    "status": "代管",
+    "alert": [
+      "没有转：条件还不满足，单子保持“代管”。还差：有效通知 0 次，还差 2 次通知有效通知不足 2 次，无法计算相隔天数"
+    ]
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "M390-empty": {
+    "innerWidth": 390,
+    "docScrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 336,
+        "scrollWidth": 336
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 315,
+        "right": 363,
+        "top": 756,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1"
+    ],
+    "bigHints": [
+      ""
+    ],
+    "offenders": []
+  },
+  "M390-three-pots": {
+    "innerWidth": 390,
+    "docScrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 336,
+        "scrollWidth": 336
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 315,
+        "right": 363,
+        "top": 756,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 2 盆",
+        "left": 315,
+        "right": 363,
+        "top": 858,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 3 盆",
+        "left": 315,
+        "right": 363,
+        "top": 983,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1",
+      "盆 2",
+      "盆 3"
+    ],
+    "bigHints": [
+      "",
+      "大盆，日单价按 1.5 倍计",
+      ""
+    ],
+    "offenders": []
+  },
+  "M390-scrollXAfterScrollBy": 0,
+  "M390-after-delete": {
+    "innerWidth": 390,
+    "docScrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 336,
+        "scrollWidth": 336
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 315,
+        "right": 363,
+        "top": 514,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 2 盆",
+        "left": 315,
+        "right": 363,
+        "top": 616,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1",
+      "盆 2"
+    ],
+    "bigHints": [
+      "",
+      ""
+    ],
+    "offenders": []
+  },
+  "M390-errors": {
+    "top": "没有保存，请修改以下问题：\n约定取回日不能早于进园日",
+    "pickupErr": "约定取回日不能早于进园日"
+  },
+  "M390-save-failed": {
+    "innerWidth": 390,
+    "docScrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 336,
+        "scrollWidth": 336
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 315,
+        "right": 363,
+        "top": 858,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 2 盆",
+        "left": 315,
+        "right": 363,
+        "top": 959,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1",
+      "盆 2"
+    ],
+    "bigHints": [
+      "",
+      ""
+    ],
+    "offenders": []
+  },
+  "M390-saved-order-api": {
+    "status": 200,
+    "body": {
+      "id": "QA2-LF012-M390",
+      "nursery": "QS",
+      "orderedOn": "2026-12-28",
+      "checkIn": "2026-12-28",
+      "pickupDate": "2027-01-10",
+      "status": "boarding",
+      "statusLabel": "在养",
+      "dates": {
+        "awaitingFrom": "2027-01-10",
+        "custodyFrom": "2027-01-18",
+        "earliestTransferDate": "2027-02-17"
+      },
+      "custodyDay": null,
+      "pots": [
+        {
+          "position": 1,
+          "diameterCm": "30",
+          "dailyPrice": "4.5",
+          "large": false,
+          "multiplier": "1",
+          "dailyBase": "4.5",
+          "dailySurcharged": "9"
+        },
+        {
+          "position": 2,
+          "diameterCm": "35",
+          "dailyPrice": "2",
+          "large": false,
+          "multiplier": "1",
+          "dailyBase": "2",
+          "dailySurcharged": "4"
+        }
+      ],
+      "notices": [],
+      "transfer": null,
+      "transferCheck": null,
+      "checkOut": null,
+      "renewedFrom": null,
+      "renewal": null,
+      "chain": [
+        {
+          "id": "QA2-LF012-M390",
+          "status": "boarding",
+          "statusLabel": "在养",
+          "checkIn": "2026-12-28",
+          "endDate": null,
+          "endReason": null,
+          "current": true
+        }
+      ],
+      "settlement": null,
+      "settledAt": null,
+      "noteFacts": {
+        "checkIn": "2026-12-28",
+        "pickupDate": "2027-01-10",
+        "custodyFrom": "2027-01-18",
+        "custodyDay": null,
+        "transferEligible": false,
+        "transferredOn": null,
+        "transferredBy": null,
+        "checkedOutOn": null,
+        "renewedTo": null,
+        "renewedOn": null
+      },
+      "actions": {
+        "canCheckOut": true,
+        "canNotice": true,
+        "canRenew": false,
+        "canTransfer": false,
+        "transferDisabledReason": "只有主管能转待处置"
+      }
+    }
+  },
+  "D1440-empty": {
+    "innerWidth": 1440,
+    "docScrollWidth": 1440,
+    "bodyScrollWidth": 1440,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 770,
+        "scrollWidth": 770
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 996,
+        "right": 1044,
+        "top": 596,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1"
+    ],
+    "bigHints": [
+      ""
+    ],
+    "offenders": []
+  },
+  "D1440-three-pots": {
+    "innerWidth": 1440,
+    "docScrollWidth": 1440,
+    "bodyScrollWidth": 1440,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 770,
+        "scrollWidth": 770
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 1019,
+        "right": 1067,
+        "top": 596,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 2 盆",
+        "left": 1019,
+        "right": 1067,
+        "top": 645,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 3 盆",
+        "left": 1019,
+        "right": 1067,
+        "top": 694,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1",
+      "盆 2",
+      "盆 3"
+    ],
+    "bigHints": [
+      "",
+      "大盆，日单价按 1.5 倍计",
+      ""
+    ],
+    "offenders": []
+  },
+  "D1440-scrollXAfterScrollBy": 0,
+  "D1440-after-delete": {
+    "innerWidth": 1440,
+    "docScrollWidth": 1440,
+    "bodyScrollWidth": 1440,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 770,
+        "scrollWidth": 770
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 996,
+        "right": 1044,
+        "top": 596,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 2 盆",
+        "left": 996,
+        "right": 1044,
+        "top": 645,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1",
+      "盆 2"
+    ],
+    "bigHints": [
+      "",
+      ""
+    ],
+    "offenders": []
+  },
+  "D1440-errors": {
+    "top": "没有保存，请修改以下问题：\n约定取回日不能早于进园日",
+    "pickupErr": "约定取回日不能早于进园日"
+  },
+  "D1440-save-failed": {
+    "innerWidth": 1440,
+    "docScrollWidth": 1440,
+    "bodyScrollWidth": 1440,
+    "horizontalPageScroll": false,
+    "tableWrap": [
+      {
+        "clientWidth": 770,
+        "scrollWidth": 770
+      }
+    ],
+    "deleteButtons": [
+      {
+        "label": "删除第 1 盆",
+        "left": 996,
+        "right": 1044,
+        "top": 698,
+        "w": 48,
+        "inViewport": true
+      },
+      {
+        "label": "删除第 2 盆",
+        "left": 996,
+        "right": 1044,
+        "top": 747,
+        "w": 48,
+        "inViewport": true
+      }
+    ],
+    "potLabels": [
+      "盆 1",
+      "盆 2"
+    ],
+    "bigHints": [
+      "",
+      ""
+    ],
+    "offenders": []
+  }
+}

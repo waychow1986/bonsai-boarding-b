@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按批准的编码计划完成服务 web（Node.js + PostgreSQL）：登录与两种角色、寄养单列表/详情/新建三个页面、状态随日期变化、取回通知、转待处置（服务端卡条件并逐项说明还差什么）、续寄与续寄链合并结算、出园结算（大盆、保底、加价、取整一次），以及测试时钟、核验账号准备脚本、Dockerfile 与接口说明。本会话实际运行：静态检查与构建通过（约 1 秒）；单元测试 node --test tests/orders.test.mjs tests/unit/ 71 通过 0 失败（约 0.3 秒）；集成测试 node --test --test-concurrency=1 tests/integration/（dev 库）43 通过 0 失败（约 12 秒）；本次新写的端到端用例 Playwright 对 localhost 25 通过 0 失败（约 10 秒，连跑两次，自造数据已清理）。没有运行：测试环境上的部署、端到端与冒烟（本步骤没有测试环境），H-6（HTTPS 下 Secure Cookie）待第 8 步验证。",
+  "asks": [],
+  "outputs": [
+    "package.json",
+    "package-lock.json",
+    "src/orders.mjs",
+    "src/domain/",
+    "src/server/",
+    "migrations/001_init.sql",
+    "public/",
+    "scripts/provision-test-accounts.mjs",
+    "Dockerfile",
+    ".dockerignore",
+    "docs/api.md",
+    "README.md",
+    "tests/unit/",
+    "tests/integration/",
+    "tests/e2e/",
+    ".ai-delivery/features/001-v1/reports/implementation.md",
+    ".ai-delivery/features/001-v1/reports/screenshots/"
+  ],
+  "implementation": {
+    "selfDecided": [
+      { "title": "接口在契约上只增不改地补了只读展示字段：noteFacts.transferredBy、OrderDetail.noteFacts、transferCheck.conditions[].text/detail、transferCheck.shortfalls", "note": "列表“说明”栏的“某日由某某转入”、详情头部状态说明与转待处置条件的当前情况需要；已写进 docs/api.md" },
+      { "title": "列表“说明”栏、操作成功提示、空列表说明、对话框说明文字按原型写法（FR-099）", "note": "如“代管第 31 天，天数已够转待处置”“待取第 4 天，1月22日起代管”“离约定取回日还有 19 天”" },
+      { "title": "409 状态冲突提示为“该单已结束，不能{操作}”或“该单当前状态是“{状态}”，不能{操作}”；转待处置被拒提示为“没有转：条件还不满足，单子保持“{状态}”。还差：”逐条列出", "note": "src/domain/rules.mjs、src/server/api.mjs" },
+      { "title": "主管点“转为待处置”时，条件不满足仍提交服务端，由服务端返回还差什么；条件全部满足时先弹出确认框（“确认转入”）", "note": "页面不自行判断条件，保证与服务端一致" },
+      { "title": "新建页提交前在页面上按现有登记规则先提示一遍（空项为“请填写{字段名}”），保存以服务端校验为准；单号、苗圃只去掉首尾空格，不自动转大写", "note": "偏离原型：原型会把单号、苗圃自动转大写；按 R8/AS-5 单号沿用现有登记做法，不改写用户填的单号" },
+      { "title": "新建保存后回到列表，顶部提示“寄养单 {单号} 已保存，状态为“{状态}”。”并高亮该行；续寄成功后进入续寄单详情页并提示", "note": "与原型相同；提示经 sessionStorage 传递，因为列表网址只接受 status、nursery、q、page" },
+      { "title": "日期范围显示为“2026年12月2日至12月9日”，跨年时两头都写年份", "note": "偏离原型：原型用 formatRange，在 Chromium 中显示为“2026/12/2 – 2026/12/9”，不符合 LF-013 的中文样式" },
+      { "title": "日单价显示至少两位小数（4.50），多于两位按实际值；金额按服务端去掉末尾 0 的值显示", "note": "与原型一致" },
+      { "title": "手机宽度（≤600px）列表只显示单号（下方带状态标签）、约定取回日、说明，其余列收起；详情页改为单栏", "note": "原型只有桌面布局" },
+      { "title": "ACCOUNTS 配置格式不对时服务照常启动、写 error 日志、不同步账号；账号口令变更或账号停用时，该账号已有的会话作废", "note": "src/server/main.mjs、src/server/accounts.mjs" },
+      { "title": "会话过期后打开页面跳到 /login?next=…&reason=expired，登录页显示“登录已过期，请重新登录。”；未登录时显示“请先登录，登录后回到刚才的页面。”", "note": "登录页只读 next 与 reason 两个参数" },
+      { "title": "登录页、新建页、详情页的提示与对话框中的说明文字（如出园对话框“确认后寄养单进入“已结束”，不能撤销；养护费由前台线下收取。”）按原型写法；已转待处置的单子出园日提示下限为转待处置日", "note": "public/order.js" }
+    ],
+    "smokeUpdates": []
+  }
+}

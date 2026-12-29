@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>新建寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page" id="app" style="max-width:860px"></div>
+<script src="app.js"></script>
+<script>
+if (requireLogin()) {
+  shell('new');
+  const map = buildState();
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="small"><a href="${href('list.html')}">← 寄养单列表</a></div>
+    <div class="page-head" style="margin-top:8px"><div><h1>新建寄养单</h1>
+      <div class="muted">字段和校验与现有登记规则相同；保存后状态按日期自动判断${ME.role === 'sup' ? ' ' + tbd('R9') : ''}</div></div></div>
+    <div id="errors"></div>
+    <form class="card" id="f" novalidate>
+      <div class="grid2">
+        <div class="field"><label for="id">单号</label><input type="text" id="id" placeholder="例如 JY26QS0135" style="width:100%">
+          <div class="hint">不能与已有单号重复</div><div class="err" data-for="id"></div></div>
+        <div class="field"><label for="nursery">苗圃</label><input type="text" id="nursery" list="nurseries" placeholder="苗圃代码，例如 QS" style="width:100%">
+          <datalist id="nurseries"><option value="QS"><option value="BH"></datalist><div class="err" data-for="nursery"></div></div>
+        <div class="field"><label for="orderedOn">下单日期</label><input type="date" id="orderedOn" value="${TODAY}"><div class="err" data-for="orderedOn"></div></div>
+        <div class="field"><label for="checkIn">进园日</label><input type="date" id="checkIn" value="${TODAY}">
+          <div class="hint">进园当天不计养护日 ${tbd('R11')}</div><div class="err" data-for="checkIn"></div></div>
+        <div class="field"><label for="pickupDate">约定取回日</label><input type="date" id="pickupDate">
+          <div class="hint">不能早于进园日，可以同一天；从这天起为“待取”，之后第 8 个养护日起为“代管”</div><div class="err" data-for="pickupDate"></div></div>
+      </div>
+      <h3>盆栽</h3>
+      <table id="pots"><thead><tr><th style="width:60px">盆</th><th>盆径（厘米）</th><th>日单价（元）</th><th>说明</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="err" data-for="pots"></div>
+      <button type="button" class="btn small" id="add" style="margin-top:8px">＋ 再加一盆</button>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
+        <a class="btn" href="${href('list.html')}">取消</a><button class="btn primary" type="submit">保存</button></div>
+    </form>`;
+
+  const tbody = document.querySelector('#pots tbody');
+  function addRow(d = '', p = '') {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="no"></td><td><input type="number" min="0" step="1" class="dia" value="${d}" style="width:120px"></td>
+      <td><input type="number" min="0" step="0.01" class="price" value="${p}" style="width:120px"></td><td class="small muted big"></td>
+      <td><button type="button" class="btn small del">删除</button></td>`;
+    tbody.appendChild(tr);
+    tr.querySelector('.del').addEventListener('click', () => { tr.remove(); renumber(); });
+    tr.querySelector('.dia').addEventListener('input', renumber);
+    renumber();
+  }
+  function renumber() {
+    [...tbody.rows].forEach((tr, i) => {
+      tr.querySelector('.no').textContent = '盆 ' + (i + 1);
+      const d = Number(tr.querySelector('.dia').value);
+      tr.querySelector('.big').textContent = d >= 40 ? '大盆，日单价按 1.5 倍计' : '';
+    });
+  }
+  addRow();
+  document.getElementById('add').addEventListener('click', () => addRow());
+
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (k) => document.getElementById(k).value.trim();
+    const input = { id: v('id').toUpperCase(), nursery: v('nursery').toUpperCase(), orderedOn: v('orderedOn'), checkIn: v('checkIn'), pickupDate: v('pickupDate'),
+      pots: [...tbody.rows].map((tr) => ({ diameterCm: Number(tr.querySelector('.dia').value), dailyPrice: Number(tr.querySelector('.price').value) })) };
+    const errs = {};
+    const names = { id: '单号', nursery: '苗圃', orderedOn: '下单日期', checkIn: '进园日', pickupDate: '约定取回日' };
+    for (const k of Object.keys(names)) if (!input[k]) errs[k] = `请填写${names[k]}`;
+    if (!errs.checkIn && !errs.pickupDate && input.pickupDate < input.checkIn) errs.pickupDate = '约定取回日不能早于进园日';
+    if (!input.pots.length) errs.pots = '至少要有一盆';
+    else if (input.pots.some((p) => !(p.diameterCm > 0) || !(p.dailyPrice > 0))) errs.pots = '每盆要有大于 0 的盆径和日单价';
+    if (!errs.id && map.has(input.id)) errs.id = `寄养单 ${input.id} 已存在`;
+    document.querySelectorAll('.err[data-for]').forEach((el) => { el.textContent = errs[el.dataset.for] || ''; });
+    Object.keys(names).forEach((k) => document.getElementById(k).classList.toggle('invalid', !!errs[k]));
+    const list = Object.values(errs);
+    document.getElementById('errors').innerHTML = list.length ? `<div class="alert err"><b>没有保存</b>，请修改以下问题：<ul>${list.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : '';
+    if (list.length) { window.scrollTo(0, 0); return; }
+    act({ t: 'new', d: TODAY, by: ME.name, o: input }, 'list.html', { created: input.id });
+  });
+}
+</script>
+</body>
+</html>

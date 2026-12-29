@@ -1,0 +1,89 @@
+{
+  "detail": {
+    "doc": [
+      390,
+      390
+    ],
+    "tables": [
+      {
+        "label": "盆栽",
+        "tableW": 471,
+        "right": 498,
+        "overflowAncestors": [
+          {
+            "tag": "DIV",
+            "cls": "table-wrap",
+            "ox": "auto",
+            "sw": 471,
+            "cw": 336
+          }
+        ]
+      },
+      {
+        "label": "每盆小计",
+        "tableW": 502,
+        "right": 529,
+        "overflowAncestors": [
+          {
+            "tag": "DIV",
+            "cls": "table-wrap",
+            "ox": "auto",
+            "sw": 502,
+            "cw": 336
+          }
+        ]
+      },
+      {
+        "label": "按日期的明细",
+        "tableW": 616,
+        "right": 643,
+        "overflowAncestors": [
+          {
+            "tag": "DIV",
+            "cls": "table-wrap",
+            "ox": "auto",
+            "sw": 616,
+            "cw": 336
+          }
+        ]
+      }
+    ]
+  },
+  "detailScrolled": [
+    135,
+    166,
+    280
+  ],
+  "new": {
+    "doc": [
+      409,
+      390
+    ],
+    "tables": [
+      {
+        "label": "盆栽",
+        "tableW": 440,
+        "right": 467,
+        "overflowAncestors": [
+          {
+            "tag": "DIV",
+            "cls": "table-wrap",
+            "ox": "auto",
+            "sw": 440,
+            "cw": 336
+          }
+        ]
+      }
+    ]
+  },
+  "newDeleteBox": {
+    "x": 408.6875,
+    "y": 795.03125,
+    "width": 48,
+    "height": 25.5
+  },
+  "newDeleteVisibleInViewport": false,
+  "pageScrollX": 19,
+  "deleteClick": "ok",
+  "potsAfter": 0
+}

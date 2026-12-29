@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "stepId": "prototype",
+  "result": "continue",
+  "reply": "第 2 轮原型已按您对 R8 的回答修改，入口仍是 `prototype/index.html`。\n\n**这一轮改了什么**\n- 续寄单号改为沿用现有登记做法：续寄对话框里新增“续寄单号”输入框，由前台填写；没填或与已有单号重复时不办理，并显示原因（与新建寄养单的提示相同）。不再由系统生成“-X1”这类单号。\n- 演示数据里的续寄单改用普通单号：JY26QS0110 续寄到 JY26QS0135（AC14，合并结算仍是 152.0 元），JY26BH0111 续寄到 JY26BH0136。原型导览中的链接已同步更新。\n- 原型导览的规则表里，R8 标为已定。\n\n检查方法：用 Node 运行原型脚本核对数据与页面渲染。续寄对话框里的输入和校验没有在浏览器里实际点过，本会话不能启动浏览器，请您打开“原型导览 → 办理续寄”点一遍。\n\n**请您决定（本轮新增 1 条）**\nR15 续寄单的苗圃与下单日期。原来写在 R8 里，R8 改定后单独列出。意图已定续寄单以续寄日为进园日。\n   推荐：苗圃与原单相同，下单日期取续寄日。\n   备选：下单日期沿用原单的下单日期；或由前台填写下单日期。\n\n其余待定规则（R1～R7、R9～R14）没有改动，仍按推荐画在原型里。",
+  "summary": "第 2 轮原型：按 R8 的回答把续寄单号改为前台填写、校验不能重复（沿用现有登记做法），新增待定规则 R15（续寄单的苗圃与下单日期）。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/prototype/app.js",
+    ".ai-delivery/features/001-v1/prototype/detail.js",
+    ".ai-delivery/features/001-v1/prototype/guide.html",
+    ".ai-delivery/features/001-v1/prototype/ROUNDS.md"
+  ],
+  "prototype": {
+    "entry": "prototype/index.html",
+    "round": 2,
+    "commitSha": null,
+    "newRules": [
+      {
+        "id": "R15",
+        "rule": "续寄单的苗圃与下单日期",
+        "recommended": "苗圃与原单相同，下单日期取续寄日",
+        "alternatives": [
+          "下单日期沿用原单的下单日期",
+          "由前台填写下单日期"
+        ],
+        "drawn": true
+      }
+    ]
+  }
+}

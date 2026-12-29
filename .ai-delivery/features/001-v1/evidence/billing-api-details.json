@@ -1,0 +1,574 @@
+{
+  "AC1": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-04",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "13.5",
+          "baseDays": 3,
+          "position": 1,
+          "dailyPrice": "4.5",
+          "diameterCm": "30",
+          "multiplier": "1",
+          "surchargedDays": 0
+        }
+      ],
+      "total": "13.5",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-04",
+              "days": 3,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "13.5"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-04",
+          "orderId": "QA1-AC1",
+          "careDays": 3,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-04",
+      "totalCareDays": 3,
+      "unroundedTotal": "13.5"
+    }
+  },
+  "AC2": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-11",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "67.5",
+          "baseDays": 10,
+          "position": 1,
+          "dailyPrice": "4.5",
+          "diameterCm": "40",
+          "multiplier": "1.5",
+          "surchargedDays": 0
+        },
+        {
+          "amount": "45",
+          "baseDays": 10,
+          "position": 2,
+          "dailyPrice": "4.5",
+          "diameterCm": "39",
+          "multiplier": "1",
+          "surchargedDays": 0
+        }
+      ],
+      "total": "112.5",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-11",
+              "days": 10,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "67.5",
+                "45"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-11",
+          "orderId": "QA1-AC2",
+          "careDays": 10,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-11",
+      "totalCareDays": 10,
+      "unroundedTotal": "112.5"
+    }
+  },
+  "AC3": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-02",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "13.5",
+          "baseDays": 3,
+          "position": 1,
+          "dailyPrice": "4.5",
+          "diameterCm": "30",
+          "multiplier": "1",
+          "surchargedDays": 0
+        },
+        {
+          "amount": "13.5",
+          "baseDays": 3,
+          "position": 2,
+          "dailyPrice": "3",
+          "diameterCm": "40",
+          "multiplier": "1.5",
+          "surchargedDays": 0
+        }
+      ],
+      "total": "27.0",
+      "merged": false,
+      "minimum": {
+        "applied": true,
+        "topUpDays": 2,
+        "potAmounts": [
+          "9",
+          "9"
+        ]
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-02",
+              "days": 1,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "4.5",
+                "4.5"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-02",
+          "orderId": "QA1-AC3",
+          "careDays": 1,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-02",
+      "totalCareDays": 1,
+      "unroundedTotal": "27"
+    }
+  },
+  "AC3Z": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-01",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "13.5",
+          "baseDays": 3,
+          "position": 1,
+          "dailyPrice": "4.5",
+          "diameterCm": "30",
+          "multiplier": "1",
+          "surchargedDays": 0
+        },
+        {
+          "amount": "13.5",
+          "baseDays": 3,
+          "position": 2,
+          "dailyPrice": "3",
+          "diameterCm": "40",
+          "multiplier": "1.5",
+          "surchargedDays": 0
+        }
+      ],
+      "total": "27.0",
+      "merged": false,
+      "minimum": {
+        "applied": true,
+        "topUpDays": 3,
+        "potAmounts": [
+          "13.5",
+          "13.5"
+        ]
+      },
+      "segments": [
+        {
+          "rows": [],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-01",
+          "orderId": "QA1-AC3Z",
+          "careDays": 0,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-01",
+      "totalCareDays": 0,
+      "unroundedTotal": "27"
+    }
+  },
+  "AC4": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-04",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "12.45",
+          "baseDays": 3,
+          "position": 1,
+          "dailyPrice": "4.15",
+          "diameterCm": "30",
+          "multiplier": "1",
+          "surchargedDays": 0
+        }
+      ],
+      "total": "12.5",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-04",
+              "days": 3,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "12.45"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-04",
+          "orderId": "QA1-AC4",
+          "careDays": 3,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-04",
+      "totalCareDays": 3,
+      "unroundedTotal": "12.45"
+    }
+  },
+  "AC4B": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-05",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "10",
+          "baseDays": 4,
+          "position": 1,
+          "dailyPrice": "2.5",
+          "diameterCm": "30",
+          "multiplier": "1",
+          "surchargedDays": 0
+        },
+        {
+          "amount": "2.34",
+          "baseDays": 4,
+          "position": 2,
+          "dailyPrice": "0.39",
+          "diameterCm": "40",
+          "multiplier": "1.5",
+          "surchargedDays": 0
+        }
+      ],
+      "total": "12.3",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-05",
+              "days": 4,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "10",
+                "2.34"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-05",
+          "orderId": "QA1-AC4B",
+          "careDays": 4,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-05",
+      "totalCareDays": 4,
+      "unroundedTotal": "12.34"
+    }
+  },
+  "AC5": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-20",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "88",
+          "baseDays": 16,
+          "position": 1,
+          "dailyPrice": "4",
+          "diameterCm": "30",
+          "multiplier": "1",
+          "surchargedDays": 3
+        }
+      ],
+      "total": "88.0",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-09",
+              "days": 8,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "32"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            },
+            {
+              "to": "2026-12-17",
+              "days": 8,
+              "from": "2026-12-10",
+              "status": "awaiting_pickup",
+              "potAmounts": [
+                "32"
+              ],
+              "surcharged": false,
+              "statusLabel": "待取"
+            },
+            {
+              "to": "2026-12-20",
+              "days": 3,
+              "from": "2026-12-18",
+              "status": "custody",
+              "potAmounts": [
+                "24"
+              ],
+              "surcharged": true,
+              "statusLabel": "代管"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-20",
+          "orderId": "QA1-AC5",
+          "careDays": 19,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-20",
+      "totalCareDays": 19,
+      "unroundedTotal": "88"
+    }
+  },
+  "AC5L": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-20",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "132",
+          "baseDays": 16,
+          "position": 1,
+          "dailyPrice": "4",
+          "diameterCm": "40",
+          "multiplier": "1.5",
+          "surchargedDays": 3
+        }
+      ],
+      "total": "132.0",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-09",
+              "days": 8,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "48"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            },
+            {
+              "to": "2026-12-17",
+              "days": 8,
+              "from": "2026-12-10",
+              "status": "awaiting_pickup",
+              "potAmounts": [
+                "48"
+              ],
+              "surcharged": false,
+              "statusLabel": "待取"
+            },
+            {
+              "to": "2026-12-20",
+              "days": 3,
+              "from": "2026-12-18",
+              "status": "custody",
+              "potAmounts": [
+                "36"
+              ],
+              "surcharged": true,
+              "statusLabel": "代管"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-20",
+          "orderId": "QA1-AC5L",
+          "careDays": 19,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-20",
+      "totalCareDays": 19,
+      "unroundedTotal": "132"
+    }
+  },
+  "A114": {
+    "status": 200,
+    "orderStatus": "closed",
+    "checkOut": {
+      "date": "2026-12-04",
+      "by": {
+        "name": "核验前台"
+      }
+    },
+    "settlement": {
+      "pots": [
+        {
+          "amount": "18.675",
+          "baseDays": 3,
+          "position": 1,
+          "dailyPrice": "4.15",
+          "diameterCm": "41",
+          "multiplier": "1.5",
+          "surchargedDays": 0
+        }
+      ],
+      "total": "18.7",
+      "merged": false,
+      "minimum": {
+        "applied": false,
+        "topUpDays": 0,
+        "potAmounts": []
+      },
+      "segments": [
+        {
+          "rows": [
+            {
+              "to": "2026-12-04",
+              "days": 3,
+              "from": "2026-12-02",
+              "status": "boarding",
+              "potAmounts": [
+                "18.675"
+              ],
+              "surcharged": false,
+              "statusLabel": "在养"
+            }
+          ],
+          "checkIn": "2026-12-01",
+          "endDate": "2026-12-04",
+          "orderId": "QA1-A114",
+          "careDays": 3,
+          "endReason": "checkout"
+        }
+      ],
+      "checkOutDate": "2026-12-04",
+      "totalCareDays": 3,
+      "unroundedTotal": "18.675"
+    }
+  }
+}
