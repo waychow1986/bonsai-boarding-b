@@ -1,0 +1,16 @@
+list /orders {"docW":390,"vw":390}
+list-voided /orders?status=voided {"docW":390,"vw":390}
+list-former /orders?q=JY26HQ0002 {"docW":390,"vw":390}
+new /orders/new {"docW":390,"vw":390}
+detail-pause-active /orders/JY26HQ0001 {"docW":390,"vw":390}
+detail-pauses /orders/JY26PZ0001 {"docW":390,"vw":390}
+detail-voided /orders/JY26HQ0007 {"docW":390,"vw":390}
+detail-moved /orders/JY26HQ0008 {"docW":390,"vw":390}
+detail-settlement-chain /orders/JY26PZ0007 {"docW":390,"vw":390}
+pause dialog {"docW":390,"vw":390}
+void dialog {"docW":390,"vw":390} confirm box {"x":268,"y":415.484375,"width":86,"height":35}
+move dialog {"docW":390,"vw":390}
+checkout dialog {"docW":390,"vw":390}
+checkout tables [[500,288,"auto"],[559,288,"auto"]]
+confirm box after wheel {"x":268,"y":746.890625,"width":86,"height":35}
+renew dialog {"docW":390,"vw":390}

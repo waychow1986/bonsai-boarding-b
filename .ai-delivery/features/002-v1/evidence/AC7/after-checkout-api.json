@@ -1,0 +1,217 @@
+{
+ "id": "JY26PY0002",
+ "nursery": "PY",
+ "formerIds": [
+  "JY26PZ0004"
+ ],
+ "status": "closed",
+ "transfer": {
+  "date": "2026-06-25",
+  "by": {
+   "name": "核验主管"
+  }
+ },
+ "notices": [
+  {
+   "id": "72",
+   "date": "2026-05-12",
+   "recordedBy": {
+    "name": "核验前台"
+   },
+   "recordedAt": "2026-05-12T01:00:00.000Z",
+   "countsForTransfer": true
+  },
+  {
+   "id": "75",
+   "date": "2026-05-22",
+   "recordedBy": {
+    "name": "核验前台"
+   },
+   "recordedAt": "2026-05-22T01:00:00.000Z",
+   "countsForTransfer": true
+  }
+ ],
+ "checkOut": {
+  "date": "2026-06-30",
+  "by": {
+   "name": "核验前台"
+  },
+  "reason": "checkout"
+ },
+ "settlement": {
+  "pots": [
+   {
+    "amount": "820",
+    "baseDays": 16,
+    "position": 1,
+    "dailyPrice": "10",
+    "diameterCm": "30",
+    "multiplier": "1",
+    "surchargedDays": 33
+   },
+   {
+    "amount": "984",
+    "baseDays": 16,
+    "position": 2,
+    "dailyPrice": "8",
+    "diameterCm": "45",
+    "multiplier": "1.5",
+    "surchargedDays": 33
+   }
+  ],
+  "total": "1804.0",
+  "merged": false,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "segments": [
+   {
+    "rows": [
+     {
+      "to": "2026-05-09",
+      "days": 8,
+      "from": "2026-05-02",
+      "pause": null,
+      "paused": false,
+      "status": "boarding",
+      "potAmounts": [
+       "80",
+       "96"
+      ],
+      "surcharged": false,
+      "statusLabel": "在养"
+     },
+     {
+      "to": "2026-05-17",
+      "days": 8,
+      "from": "2026-05-10",
+      "pause": null,
+      "paused": false,
+      "status": "awaiting_pickup",
+      "potAmounts": [
+       "80",
+       "96"
+      ],
+      "surcharged": false,
+      "statusLabel": "待取"
+     },
+     {
+      "to": "2026-05-19",
+      "days": 2,
+      "from": "2026-05-18",
+      "pause": null,
+      "paused": false,
+      "status": "custody",
+      "potAmounts": [
+       "40",
+       "48"
+      ],
+      "surcharged": true,
+      "statusLabel": "代管"
+     },
+     {
+      "to": "2026-05-25",
+      "days": 6,
+      "from": "2026-05-20",
+      "pause": {
+       "end": "2026-05-25",
+       "start": "2026-05-20"
+      },
+      "paused": true,
+      "status": "custody",
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "surcharged": false,
+      "statusLabel": "代管"
+     },
+     {
+      "to": "2026-06-23",
+      "days": 29,
+      "from": "2026-05-26",
+      "pause": null,
+      "paused": false,
+      "status": "custody",
+      "potAmounts": [
+       "580",
+       "696"
+      ],
+      "surcharged": true,
+      "statusLabel": "代管"
+     },
+     {
+      "to": "2026-06-24",
+      "days": 1,
+      "from": "2026-06-24",
+      "pause": {
+       "end": "2026-06-28",
+       "start": "2026-06-24"
+      },
+      "paused": true,
+      "status": "custody",
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "surcharged": false,
+      "statusLabel": "代管"
+     },
+     {
+      "to": "2026-06-28",
+      "days": 4,
+      "from": "2026-06-25",
+      "pause": {
+       "end": "2026-06-28",
+       "start": "2026-06-24"
+      },
+      "paused": true,
+      "status": "pending_disposal",
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "surcharged": false,
+      "statusLabel": "待处置"
+     },
+     {
+      "to": "2026-06-30",
+      "days": 2,
+      "from": "2026-06-29",
+      "pause": null,
+      "paused": false,
+      "status": "pending_disposal",
+      "potAmounts": [
+       "40",
+       "48"
+      ],
+      "surcharged": true,
+      "statusLabel": "待处置"
+     }
+    ],
+    "pauses": [
+     {
+      "end": "2026-05-25",
+      "start": "2026-05-20"
+     },
+     {
+      "end": "2026-06-28",
+      "start": "2026-06-24"
+     }
+    ],
+    "checkIn": "2026-05-01",
+    "endDate": "2026-06-30",
+    "orderId": "JY26PY0002",
+    "careDays": 49,
+    "endReason": "checkout",
+    "pausedDays": 11
+   }
+  ],
+  "pausedDays": 11,
+  "checkOutDate": "2026-06-30",
+  "totalCareDays": 49,
+  "unroundedTotal": "1804"
+ }
+}

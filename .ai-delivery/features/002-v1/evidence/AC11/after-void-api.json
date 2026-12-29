@@ -1,0 +1,27 @@
+{
+ "id": "JY26HQ0007",
+ "status": "voided",
+ "statusLabel": "已作废",
+ "void": {
+  "date": "2026-04-21",
+  "reason": "客户下错单QA核验原因甲乙丙",
+  "by": {
+   "name": "核验主管"
+  }
+ },
+ "actions": {
+  "canCheckOut": false,
+  "canNotice": false,
+  "canRenew": false,
+  "canTransfer": false,
+  "transferDisabledReason": "只有“代管”的单子才能转待处置",
+  "canPause": false,
+  "pauseDisabledReason": "该单已作废，不能登记参展暂停",
+  "canVoid": false,
+  "voidDisabledReason": "该单已作废，不能作废",
+  "canMove": false,
+  "moveDisabledReason": "该单已作废，不能转苗圃",
+  "moveTargets": []
+ },
+ "settlement": null
+}

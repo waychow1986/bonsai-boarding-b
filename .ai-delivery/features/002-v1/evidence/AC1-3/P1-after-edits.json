@@ -1,0 +1,73 @@
+[
+ {
+  "id": "43",
+  "start": "2026-02-15",
+  "end": "2026-02-28",
+  "days": 14,
+  "state": "upcoming",
+  "yearIndex": 1,
+  "createdOn": "2026-02-10",
+  "createdBy": {
+   "name": "核验前台"
+  },
+  "edits": [],
+  "cancelled": null,
+  "editable": true,
+  "lockedReason": null
+ },
+ {
+  "id": "44",
+  "start": "2026-03-01",
+  "end": "2026-03-06",
+  "days": 6,
+  "state": "cancelled",
+  "yearIndex": null,
+  "createdOn": "2026-02-10",
+  "createdBy": {
+   "name": "核验前台"
+  },
+  "edits": [
+   {
+    "fromEnd": "2026-03-05",
+    "toEnd": "2026-03-06",
+    "date": "2026-02-10",
+    "by": {
+     "name": "核验前台"
+    }
+   }
+  ],
+  "cancelled": {
+   "date": "2026-02-10",
+   "by": {
+    "name": "核验前台"
+   }
+  },
+  "editable": false,
+  "lockedReason": "这次暂停已撤销，不能再修改或撤销"
+ },
+ {
+  "id": "45",
+  "start": "2026-12-30",
+  "end": "2027-01-03",
+  "days": 5,
+  "state": "upcoming",
+  "yearIndex": 2,
+  "createdOn": "2026-02-10",
+  "createdBy": {
+   "name": "核验前台"
+  },
+  "edits": [
+   {
+    "fromEnd": "2027-01-02",
+    "toEnd": "2027-01-03",
+    "date": "2026-02-10",
+    "by": {
+     "name": "核验主管"
+    }
+   }
+  ],
+  "cancelled": null,
+  "editable": true,
+  "lockedReason": null
+ }
+]

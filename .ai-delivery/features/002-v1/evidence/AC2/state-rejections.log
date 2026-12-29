@@ -1,0 +1,2 @@
+已结束单 JY26HQ0001 直接调用登记暂停 -> 409 {"error":{"code":"ORDER_STATE_CONFLICT","message":"该单已结束，不能登记参展暂停","status":"closed"}}
+已作废单 JY26HQ0007 直接调用登记暂停 -> 409 {"error":{"code":"ORDER_STATE_CONFLICT","message":"该单已作废，不能登记参展暂停","status":"voided"}}

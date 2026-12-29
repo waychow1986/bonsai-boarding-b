@@ -1,0 +1,8 @@
+GET /api/orders?status=bogus-VALUE -> 400 {"error":{"code":"INVALID_QUERY","message":"查询参数 status 不合要求：必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一","param":"status","reason":"必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一"}}
+GET /api/orders?status= -> 400 {"error":{"code":"INVALID_QUERY","message":"查询参数 status 不合要求：必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一","param":"status","reason":"必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一"}}
+GET /api/orders?status=voided&status=closed -> 400 {"error":{"code":"INVALID_QUERY","message":"查询参数 status 不合要求：只能出现一次","param":"status","reason":"只能出现一次"}}
+GET /api/orders?status=VOIDED -> 400 {"error":{"code":"INVALID_QUERY","message":"查询参数 status 不合要求：必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一","param":"status","reason":"必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一"}}
+GET /api/orders?stat=voided -> 400 {"error":{"code":"INVALID_QUERY","message":"查询参数 stat 不合要求：不认识的参数","param":"stat","reason":"不认识的参数"}}
+GET /api/orders?status=voided -> 200 total=5
+页面 /orders?status=bogus-VALUE: 寄养单 | 状态按今天（2026年12月28日）自动判断，不需要手动修改；作废的单子在“全部”和“已作废”里能查到 | ＋ 新建寄养单 | 筛选条件不合要求：status（必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一）。 | 清除筛选，查看全部寄养单 | 含原值 false | 有表格 0
+页面 /orders?status=: 寄养单 | 状态按今天（2026年12月28日）自动判断，不需要手动修改；作废的单子在“全部”和“已作废”里能查到 | ＋ 新建寄养单 | 筛选条件不合要求：status（必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一）。 | 清除筛选，查看全部寄养单 | 含原值 false | 有表格 0

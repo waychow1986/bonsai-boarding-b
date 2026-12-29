@@ -1,0 +1,10 @@
+UI 1: {"prefix":"JY26HQ····\n保存后自动生成，不能手改","msg":"寄养单已保存，系统给的单号是 JY26HQ0001，状态为“在养”。请把单号告诉客户。","id":"JY26HQ0001"}
+UI 2: {"prefix":"JY26HQ····\n保存后自动生成，不能手改","msg":"寄养单已保存，系统给的单号是 JY26HQ0002，状态为“在养”。请把单号告诉客户。","id":"JY26HQ0002"}
+UI 3 (下单日期 2027): {"prefix":"JY27HQ····\n保存后自动生成，不能手改","msg":"寄养单已保存，系统给的单号是 JY27HQ0001，状态为“在养”。请把单号告诉客户。","id":"JY27HQ0001"}
+UI 4 (QS): {"prefix":"JY26QS····\n保存后自动生成，不能手改","msg":"寄养单已保存，系统给的单号是 JY26QS0001，状态为“在养”。请把单号告诉客户。","id":"JY26QS0001"}
+API POST /api/orders with id=JY26HQ9999 -> 201 id= JY26HQ0003 formalId= true
+API POST /api/orders with id=MYOWN-1 -> 201 id= JY26HQ0004
+PATCH /api/orders/JY26HQ0001 -> 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"不支持这个请求方法"}}
+PUT /api/orders/JY26HQ0001 -> 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"不支持这个请求方法"}}
+POST /api/orders/JY26HQ0001 -> 405 {"error":{"code":"METHOD_NOT_ALLOWED","message":"不支持这个请求方法"}}
+after modify attempts GET JY26HQ0001 -> 200 JY26HQ0001

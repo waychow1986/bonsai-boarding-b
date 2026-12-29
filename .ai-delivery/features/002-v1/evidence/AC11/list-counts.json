@@ -1,0 +1,9 @@
+{
+ "all": 26,
+ "boarding": 9,
+ "awaiting_pickup": 0,
+ "custody": 6,
+ "pending_disposal": 1,
+ "closed": 9,
+ "voided": 1
+}

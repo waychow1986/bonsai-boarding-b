@@ -1,0 +1,7 @@
+已结束 JY26HQ0001 转苗圃按钮数: 0
+已结束直接提交转苗圃 -> 409 {"error":{"code":"ORDER_STATE_CONFLICT","message":"该单已结束，不能转苗圃","status":"closed"}}
+仍为 JY26HQ0001 HQ
+前台 2026-03-05 待取单 JY26HQ0003 转 QS -> 200 JY26QS0004 awaiting_pickup QS
+主管 2026-04-08 转 JY26HQ0004 为待处置 -> 200 pending_disposal
+前台 2026-04-09 待处置单 JY26HQ0004 转 PY: https://cand-264f22f05dc8.eastus2.cloudapp.azure.com/orders/JY26PY0003
+转后 JY26PY0003 pending_disposal PY

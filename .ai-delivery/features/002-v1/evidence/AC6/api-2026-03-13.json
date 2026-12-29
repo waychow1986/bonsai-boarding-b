@@ -1,0 +1,84 @@
+{
+ "status": "custody",
+ "dates": {
+  "awaitingFrom": "2026-03-01",
+  "custodyFrom": "2026-03-13",
+  "custodyFromPlain": "2026-03-09",
+  "earliestTransferDate": "2026-04-12",
+  "earliestTransferDatePlain": "2026-04-08"
+ },
+ "custodyDay": 1,
+ "transferCheck": {
+  "conditions": [
+   {
+    "key": "status",
+    "met": true,
+    "facts": {
+     "status": "custody"
+    },
+    "detail": "当前状态是“代管”",
+    "text": "当前状态为代管"
+   },
+   {
+    "key": "custodyDays",
+    "met": false,
+    "facts": {
+     "custodyFrom": "2026-03-13",
+     "custodyDay": 1,
+     "earliestDate": "2026-04-12",
+     "daysShort": 30
+    },
+    "detail": "代管养护日还没满 30 个：今天是第 1 个，还差 30 天，最早 2026年4月12日 可以转（参展暂停的日子不计，比不暂停时的 4月8日 推后 4 天）",
+    "text": "代管满 30 个养护日（从第 31 个代管养护日起可转）"
+   },
+   {
+    "key": "noticeCount",
+    "met": true,
+    "facts": {
+     "validCount": 2,
+     "countShort": 0,
+     "ignoredDates": []
+    },
+    "detail": "有效通知 2 次",
+    "text": "取回通知至少 2 次（只计约定取回日当天及之后的）"
+   },
+   {
+    "key": "noticeSpan",
+    "met": true,
+    "facts": {
+     "firstDate": "2026-03-02",
+     "lastDate": "2026-03-10",
+     "gapDays": 8,
+     "daysShort": 0
+    },
+    "detail": "最早、最晚两次有效通知 3月2日与3月10日相隔 8 天",
+    "text": "最早与最晚两次有效通知相隔不少于 5 天"
+   }
+  ],
+  "allMet": false,
+  "shortfalls": [
+   {
+    "key": "custodyDays",
+    "message": "代管养护日还没满 30 个：今天是第 1 个，还差 30 天，最早 2026年4月12日 可以转（参展暂停的日子不计，比不暂停时的 4月8日 推后 4 天）"
+   }
+  ]
+ },
+ "activePause": null,
+ "noteFacts": {
+  "checkIn": "2026-02-01",
+  "pickupDate": "2026-03-01",
+  "custodyFrom": "2026-03-13",
+  "custodyFromPlain": "2026-03-09",
+  "custodyShifted": true,
+  "custodyDay": 1,
+  "custodyPauseNote": false,
+  "transferEligible": false,
+  "transferredOn": null,
+  "transferredBy": null,
+  "checkedOutOn": null,
+  "renewedTo": null,
+  "renewedOn": null,
+  "voidedOn": null,
+  "voidedBy": null
+ }
+}

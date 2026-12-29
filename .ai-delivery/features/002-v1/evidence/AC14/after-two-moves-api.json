@@ -1,0 +1,56 @@
+{
+ "id": "JY26HQ0008",
+ "nursery": "HQ",
+ "formerIds": [
+  "JY26HQ0002",
+  "JY26QS0002"
+ ],
+ "moves": [
+  {
+   "date": "2026-04-20",
+   "from": "HQ",
+   "to": "QS",
+   "oldId": "JY26HQ0002",
+   "newId": "JY26QS0002",
+   "idChanged": true,
+   "by": {
+    "name": "核验前台"
+   }
+  },
+  {
+   "date": "2026-04-20",
+   "from": "QS",
+   "to": "HQ",
+   "oldId": "JY26QS0002",
+   "newId": "JY26HQ0008",
+   "idChanged": true,
+   "by": {
+    "name": "核验前台"
+   }
+  }
+ ],
+ "checkIn": "2026-02-01",
+ "pickupDate": "2026-03-01",
+ "pots": [
+  {
+   "position": 1,
+   "diameterCm": "30",
+   "dailyPrice": "10",
+   "large": false,
+   "multiplier": "1",
+   "dailyBase": "10",
+   "dailySurcharged": "20"
+  },
+  {
+   "position": 2,
+   "diameterCm": "45",
+   "dailyPrice": "8",
+   "large": true,
+   "multiplier": "1.5",
+   "dailyBase": "12",
+   "dailySurcharged": "24"
+  }
+ ],
+ "notices": [],
+ "pauses": []
+}
