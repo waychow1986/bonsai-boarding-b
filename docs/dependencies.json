@@ -65,7 +65,7 @@
     },
     {
       "name": "TEST_CLOCK_TOKEN",
-      "purpose": "只在测试环境开放的测试时钟令牌：请求带 X-Test-Clock-Token 与 X-Test-Now 时按指定时刻判断“今天”和会话有效期，用于复现验收标准中的具体日期和“8 小时无操作”（编码计划 7.3）；同一令牌还开放只在测试环境使用的旧单造数入口 POST /api/test-support/legacy-orders，用来造“上线前已有的旧单”（002 编码计划 7.3）。模拟运行环境与正式环境不带此值，测试时钟关闭。请用至少 32 个随机字符。",
+      "purpose": "只在测试环境开放的测试时钟令牌：请求带 X-Test-Clock-Token 与 X-Test-Now 时按指定时刻判断“今天”和会话有效期，用于复现验收标准中的具体日期和“8 小时无操作”（编码计划 7.3）；同一令牌还开放只在测试环境使用的旧单造数入口 POST /api/test-support/legacy-orders，用来造“上线前已有的旧单”（002 编码计划 7.3），以及带 checkOut 时造“计费口径调整上线前已出园结算”的单子（003 编码计划 4.4、7.3）。模拟运行环境与正式环境不带此值，测试时钟关闭。请用至少 32 个随机字符。",
       "environments": ["test"],
       "required": true,
       "secret": true,

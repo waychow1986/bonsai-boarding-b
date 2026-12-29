@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：新增两版口径常量表按判断日取用（状态按今天、结算按出园日/链尾出园日/续寄日），口径随结算快照保存、上线前快照读出时标原口径不改写；列表改为与详情同一领域函数判断状态，无数据库迁移；扩展已有测试环境旧单造数入口以造上线前已结算单；列出需平移日期的 002 已有测试与回退方式。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/003-v1/plan.md",
+    ".ai-delivery/features/003-v1/runtime/deployment.json",
+    "docs/dependencies.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/unit/status.test.mjs",
+    "tests/unit/billing.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/integration/pauses.test.mjs",
+    "tests/e2e/pause.spec.mjs",
+    "tests/e2e/support/env.mjs"
+  ]
+}
