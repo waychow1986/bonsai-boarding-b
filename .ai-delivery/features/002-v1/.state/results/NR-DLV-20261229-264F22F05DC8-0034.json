@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码把系统现状更新为发布后的整体状态：技术层补齐参展暂停、正式单号取号、作废、转苗圃的模块、接口（路径、请求与响应字段、错误码 PAUSE_NOT_FOUND/PAUSE_LOCKED/ID_SERIAL_EXHAUSTED/TEST_SEED_FORBIDDEN）、数据表（pauses、pause_edits、order_moves、id_serials 及 orders 新列与约束）、可测性与只供测试的旧单造数入口；产品层更新角色权限、页面与按规则分节的业务规则，各条带代码出处，并记下 docs/api.md 流水号说法与代码的差异。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
