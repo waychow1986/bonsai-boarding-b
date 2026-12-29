@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码把系统现状更新为发布后的整体状态：补上财务角色与主管所属苗圃、月度对账单（页面、接口、导出、断号）、几张单一起结账（页面、接口、编号）、迁移 004 的数据模型、只供测试的“用掉一个单号”造数入口与新增测试身份，并把全文已有引用的行号对齐到现有代码。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/system-current.md"
+  ]
+}
