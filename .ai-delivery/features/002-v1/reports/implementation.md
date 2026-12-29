@@ -13,6 +13,7 @@
 - 关键决定：H-1（自引用外键改 `ON UPDATE CASCADE` 后改主键立即级联）由 `db.test.mjs` 验证成立，未用后备做法。其余见“偏离计划的说明”与结果信封中的自定事项。
 - 下一步：平台准备测试环境（执行全量端到端与冒烟集）。
 - 第 2 次会话（准备测试环境退回 SMK-001、SMK-002）：已完成。判断为冒烟命令没有先安装依赖，不是产品错误。在 `smokeUpdates` 中提出新命令，产品代码和用例代码都没有改，见“修复说明”。
+- 第 3 次会话（准备测试环境再次退回 SMK-001、SMK-002）：已完成。冒烟集仍按原命令执行（上次提出的命令更新在准备测试环境时还没有生效），所以改为让原命令本身能在全新检出上运行：端到端配置在依赖没装时先 `npm ci`，再用本仓库的 playwright 以同样参数重跑。产品代码不改，见“修复说明”第 3 次会话一节。
 
 ## 改了什么
 
@@ -114,6 +115,7 @@
 - `tests/e2e/transfer.spec.mjs`（含冒烟 SMK-002）、`billing.spec.mjs`、`auth.spec.mjs`、`concurrency.spec.mjs`：只改为使用返回的单号，断言不变。`concurrency.spec.mjs` 里没有计划所说的“同一单号并发保存”用例（只有 AC-117 并发出园），因此只换了造数方式；并发新建不重号由集成测试证明。
 - `tests/e2e/list.spec.mjs`：苗圃筛选改用本次运行专用的苗圃代码；分页、查找改用系统给的单号。
 - 冒烟 SMK-001、SMK-002（准备测试环境退回后）：用例文件不改，只提出改运行命令，在前面加 `npm ci --no-audit --no-fund &&`。原因：平台在没有依赖目录的全新检出上执行冒烟，原命令找不到开发依赖 `@playwright/test`，用例的清理也要用到 `pg`。详见“修复说明”。
+- 冒烟 SMK-001、SMK-002（第 2 次退回后）：改的是两条冒烟共用的端到端配置 `tests/e2e/playwright.config.mjs`，新增 `tests/e2e/support/bootstrap.mjs`；用例文件、选中的用例和断言都不改。理由：平台仍按冒烟集里的原命令 `npx playwright test -c tests/e2e/playwright.config.mjs -g …` 执行，上次只在 `smokeUpdates` 里提出改命令不能解决，要让原命令在没有依赖目录的检出上也能跑。SMK-002 因此不再需要改命令，已从 `smokeUpdates` 中删去；SMK-001 只保留“前置条件改为续寄单号自动生成”这一项，命令沿用原命令。
 - 本次新写的 `tests/e2e/number.spec.mjs` 在本机第一次全量运行时失败 1 次：断言读了未筛选列表的第一行，被并行的其他用例新建的单子占住，属于用例错。已改为按本用例苗圃筛选后断言。
 
 ## 修复说明
@@ -126,3 +128,18 @@
 - 修改：不改产品代码，也不改用例代码。在结果信封的 `smokeUpdates` 中提出把 SMK-001、SMK-002 的命令改为先安装依赖再运行，写法与 `functionalTests` 相同：`npm ci --no-audit --no-fund && npx playwright test -c tests/e2e/playwright.config.mjs -g "AC14"`（或 `-g "AC10"`）。选中的用例和断言都不变。
 - 修改后：在同一个干净克隆上，用空 `HOME`、`bash -euo pipefail` 执行新命令，SMK-001 通过 1 条（AC14 续寄全流程），SMK-002 通过 1 条（AC10、AC-111），每条命令连同安装约 3 秒。每次运行后都删除了 `node_modules`。
 - 可能影响的验收标准：没有。产品行为不变。冒烟只是换了运行命令：SMK-001 仍然验证上一交付的 AC14，SMK-002 仍然验证 AC10、AC-111。
+
+### 准备测试环境再次退回：冒烟 SMK-001、SMK-002 仍失败（第 3 次实现会话）
+
+- 判断：仍是用例的运行方式有误，产品没有问题。两次检查（含重跑）里两条冒烟都在第 0～2 秒报同一个错误 `Cannot find package '@playwright/test' imported from …/tests/e2e/playwright.config.mjs`，执行的仍是冒烟集里的原命令（`.ai-delivery/smoke/index.json` 没有变），同时运行的全量端到端（`functionalTests`，前面带 `npm ci`）没有报错。
+- 根因：与第 2 次会话相同：全新检出没有依赖目录，`npx` 用的是镜像里全局安装的 playwright（1.65.1），配置文件静态 import 本仓库的开发依赖 `@playwright/test`，加载配置就失败；用例的清理还要用 `pg`。第 2 次会话只在结果信封里提议改冒烟命令，这份提议在准备测试环境时没有生效，所以原命令必须本身就能运行。
+- 复现：在本仓库的干净克隆（没有 `node_modules`、空 `HOME`、`bash -euo pipefail`、stdin 为 /dev/null）上对本机 localhost 的服务执行原命令 `npx playwright test -c tests/e2e/playwright.config.mjs -g "AC14"`：报同一个错误，退出码 1。
+- 修改：
+  - `tests/e2e/playwright.config.mjs` 不再 import 任何包（原来只用到 `defineConfig`，它对配置对象不做改动），直接导出同样的配置对象；加载时先调用 `ensureLocalPlaywright()`。
+  - 新增 `tests/e2e/support/bootstrap.mjs`（只用 Node 自带模块）：仓库里已装好 `@playwright/test` 与 `pg` 时什么都不做（开发者与 `functionalTests` 的运行方式不变）；没装时在仓库根目录执行 `npm ci --no-audit --no-fund`（同一检出中同时有几条命令时，用锁目录 `.e2e-install.lock` 排队，只装一次；锁目录已加入 `.gitignore`），再用本仓库的 `@playwright/test` 命令行以原来的参数重跑，并以它的退出码结束。这样运行器和用例用的是同一份 playwright。
+  - 产品代码、用例文件、断言、`docs/deployment.json` 与 Feature 的 `runtime/deployment.json` 都不改。
+- 修改后（都在干净副本上，没有 `node_modules`，空 `HOME`，`bash -euo pipefail`）：
+  - 原命令 SMK-001（`-g "AC14"`）：通过 1 条，退出码 0，连同安装约 4 秒；
+  - 原命令 SMK-002（`-g "AC10"`）：通过 1 条，退出码 0，连同安装约 3 秒；
+  - 两条原命令在同一副本里同时启动：只安装一次，各通过 1 条。
+- 可能影响的验收标准：没有。产品行为不变；冒烟选中的用例和断言不变。
