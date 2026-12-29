@@ -7,7 +7,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
     },
-    "lastSeconds" : 6
+    "lastSeconds" : 7
   }, {
     "id" : "SMK-002",
     "title" : "转待处置起始日与记录（AC10、AC-111）",
@@ -15,7 +15,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
     },
-    "lastSeconds" : 4
+    "lastSeconds" : 3
   }, {
     "id" : "SMK-003",
     "title" : "002 AC-9 新建寄养单自动给号",
@@ -23,7 +23,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-264F22F05DC8"
     },
-    "lastSeconds" : 6
+    "lastSeconds" : 7
   }, {
     "id" : "SMK-004",
     "title" : "002 AC-4 含参展暂停的出园结算",
@@ -32,5 +32,21 @@
       "deliveryId" : "DLV-20261229-264F22F05DC8"
     },
     "lastSeconds" : 3
+  }, {
+    "id" : "SMK-005",
+    "title" : "004 AC11 新建时登记客户信息",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"004 AC11\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-184BF858056F"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-006",
+    "title" : "004 AC7 主管跨页导出 Excel",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"004 AC7\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-184BF858056F"
+    },
+    "lastSeconds" : null
   } ]
 }
