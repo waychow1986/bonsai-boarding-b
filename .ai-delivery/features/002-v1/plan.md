@@ -1,6 +1,6 @@
 # 编码计划：参展暂停、正式寄养单号、作废、转苗圃（002-v1）
 
-依据：意图第 3 版（已确认）；规格 `spec.md`（已接受，下称“规格”，条目编号 FR-/D-/E-/S-/A-/LF-/R- 沿用）；已批准原型 `prototype/`；产品负责人的决定 R1～R12；系统现状 `.ai-delivery/system-current.md`（下称“现状”）。
+依据：意图第 3 版（已确认）；计划审查意见与技术负责人的拆分决定（本版按第 16 节修订）；规格 `spec.md`（已接受，下称“规格”，条目编号 FR-/D-/E-/S-/A-/LF-/R- 沿用）；已批准原型 `prototype/`；产品负责人的决定 R1～R12；系统现状 `.ai-delivery/system-current.md`（下称“现状”）。
 
 现状中已有的约定（分层、日期文字、精确十进制、事务内先锁后判、问题一次列全、单行 JSON 日志、`h()` 以文本构造页面、查询参数严格解析、测试命名）全部沿用，本计划不重写，只写本次改什么。
 
@@ -45,7 +45,7 @@
 | 6 | `tests/integration/moves.test.mjs`（新） | 换号、旧单不换号、多次转、按原单号查找与打开、续寄链显示新号 | AC14 |
 | 7 | `tests/e2e/support/env.mjs` 与各 `*.spec.mjs`；新 `tests/e2e/pause.spec.mjs`、`number.spec.mjs`、`void.spec.mjs`、`move.spec.mjs` | 第 7.6 节 | 全部 AC |
 | 7 | 已有测试的调整 | 第 9 节逐个说明 | — |
-| 7 | `docs/api.md`、`README.md` | 接口说明与运行说明同步本计划第 5、7 节 | — |
+| 7 | `docs/api.md`、`README.md` | 接口说明与运行说明同步本计划第 5、7 节；旧单造数入口在 `docs/api.md` 中单独成节，标明“正式环境不存在，不属于产品接口”（第 7.3 节） | — |
 
 `src/orders.mjs`（进程内存储的模块接口）不改：网页服务只用其中的 `orderProblems`，`parseNewOrder` 把它报出的 `id` 问题过滤掉（见第 11 节 T-3）。
 
@@ -155,7 +155,7 @@ CREATE TABLE id_serials (
 
 ## 4. 领域规则（`src/domain/`，纯函数）
 
-单张单对象 `order` 在现有字段之外增加 `pauses: [{ id, start, end, cancelled: {…} | null, … }]`（字段缺省时按空数组处理），以及 `voidedOn`。“未撤销的暂停”简称 active。
+单张单对象 `order` 在现有字段之外增加 `pauses: [{ id, start, end, cancelled: {…} | null, … }]`（字段缺省时按空数组处理），以及 `voidedOn`（缺省按 null，即未作废）。这样现有单元测试里不带这两个字段的 `order()` 夹具照常可用。“未撤销的暂停”简称 active。
 
 ### 4.1 `src/domain/pauses.mjs`（新）
 
@@ -221,10 +221,12 @@ CREATE TABLE id_serials (
   - `canVoid`，以及 `voidDisabledReason`：非主管为 `只有主管能作废`，状态不允许时为状态冲突消息；
   - `canMove`、`moveDisabledReason`。
   - `voided` 时所有 `can*` 都为 false。
+  - 取值规则：`*DisabledReason` 在对应 `can*` 为 true 时为 `null`；`voidDisabledReason` 先判角色（非主管一律 `只有主管能作废`，与接口 403 先于其他判断一致），再判状态；`pauseDisabledReason`、`moveDisabledReason` 为 `stateConflict` 的消息。例：已结束的单子、前台 → `canPause: false, pauseDisabledReason: '该单已结束，不能登记参展暂停', canVoid: false, voidDisabledReason: '只有主管能作废', canMove: false, moveDisabledReason: '该单已结束，不能转苗圃'`。
+  - `moveTargets` 不由 `allowedActions` 给出（它要读苗圃清单），由 `buildDetail` 在 `actions` 上补上，见第 5.5 节。
 
 ### 4.5 `src/domain/transfer.mjs`
 
-`custodyDays` 条件改用 4.2 节扣除暂停日之后的函数。`earliestTransferDate(order)` 与 `plainEarliestTransferDate(order)` 不同时，在 `detail` 末尾加 `（参展暂停的日子不计，比不暂停时的 {原日期 M月D日} 推后 {n} 天）`。`facts` 增加 `plainEarliestDate`。`CONDITION_TEXTS` 不变，没有暂停的单子说明文字与现状逐字相同（R-3）。
+`custodyDays` 条件改用 4.2 节扣除暂停日之后的函数。`earliestTransferDate(order)` 与 `plainEarliestTransferDate(order)` 不同时，在 `detail` 末尾加 `（参展暂停的日子不计，比不暂停时的 {原日期 M月D日} 推后 {n} 天）`。`facts` 的字段不变（不新增字段：页面需要的不暂停时的日期已由 `OrderDetail.dates.earliestTransferDatePlain` 给出，这样 `tests/unit/transfer.test.mjs:29` 对 `facts` 的整对象比对无需修改）。`CONDITION_TEXTS` 不变，没有暂停的单子说明文字与现状逐字相同（R-3）。
 
 ## 5. 接口契约
 
@@ -305,7 +307,7 @@ CREATE TABLE id_serials (
 - `checkOut` 增加 `reason: "checkout" | "renewal_voided"`。后者表示原单在续寄单作废时按续寄日结算（判断条件：本单同时有续寄和出园）。
 - `settledAt`：本单已续寄时，为链上本单之后第一张有出园的单的单号，否则 null。续寄单作废后，原单自己有出园，前面各单的 `settledAt` 指向原单。
 - `voidedRenewal: { id } | null`：本单续寄到的单已作废时有值。
-- `actions` 增加 `canPause`、`pauseDisabledReason`、`canVoid`、`voidDisabledReason`、`canMove`、`moveDisabledReason`、`moveTargets: string[]`（已有苗圃中去掉当前苗圃，按现有排序）。
+- `actions` 增加 `canPause`、`pauseDisabledReason`、`canVoid`、`voidDisabledReason`、`canMove`、`moveDisabledReason`、`moveTargets: string[]`（`canMove` 为 true 时为已有苗圃中去掉当前苗圃，按现有排序；`canMove` 为 false 时为 `[]`）。
 
 `Settlement` 增加的字段见第 4.3 节。
 
@@ -357,6 +359,9 @@ CREATE TABLE id_serials (
   - 请求体：`{ id, nursery, orderedOn, checkIn, pickupDate, pots }`，规则同上线前的新建（单号必填、文字，其他字段校验不变）。单号与任何当前单号或原单号相同时 400 `寄养单 {id} 已存在`。
   - 结果：201 `OrderDetail`，`formal_id = false`，与迁移前的行没有区别。
   - 它不绕开任何数据保护：唯一性、日期与盆栽校验、外键与检查约束照常生效。
+  - **它不属于产品接口，不是 AC9 的反例**：AC9“通过页面或接口都无法指定单号”针对的是产品接口（第 5 节）。这个入口只在配置了测试令牌的测试环境存在，正式环境与模拟运行没有这个令牌，入口返回 404，与不存在的路径相同。`docs/api.md` 中把它单独写成一节“测试环境专用造数入口（正式环境不存在，不属于产品接口）”，放在“测试时钟（只在测试环境）”之后，并在该节开头写明：核验 AC9 时只看产品接口，不以本入口为反例。第 5 节的接口一览不列它。
+  - 正式环境不存在这一点，核验经公开入口看不到（核验手上有令牌），由集成测试“未配置令牌时返回 404”证明，列入第 8.4 节。
+  - 为什么不改用部署声明的测试环境准备命令直接写入几张固定旧单（审查意见提出的另一种做法）：①AC14 的旧单转苗圃会改掉旧单的苗圃，AC10、FR-036 的撞号用例也要按用例构造不同的单号，固定的几张旧单用一次就变了，端到端用例与核验反复执行时无法复原；②端到端用例要求自造自清、可重复执行、多个 worker 并行（第 7.6 节），固定数据做不到互不干扰；③准备命令直连数据库写行，会绕开应用的校验，与“造数默认用应用的公开接口”不符。因此保留这个入口，见第 11 节 T-12。
 - 清理（沿用直连测试库的做法，改为按苗圃）：`DELETE FROM orders WHERE nursery LIKE 'T{运行号}%' OR id LIKE 'E2E{运行号}%'`（暂停、转苗圃记录、盆栽、通知级联删除），以及 `DELETE FROM id_serials WHERE prefix LIKE 'JY__T{运行号}%'`。旧单造数的单号用 `E2E{运行号}{用例码}…` 开头。
 - 集成测试沿用每次独立 schema 的做法，流水号从 0001 起，可以断言确切的单号。
 
@@ -432,6 +437,7 @@ CREATE TABLE id_serials (
 | AC-106 作废原因不出现在服务日志中 | 核验看不到服务日志 | `void.test.mjs` 收集日志断言；代码中没有记录请求体的日志调用 |
 | FR-036 中“同时保存的多张新单不会拿到同一个单号” | 页面上难以构造真正同时到达的请求（经接口可以并发调用，核验可以尝试，但不保证碰上） | `numbers.test.mjs` 并发用例；计数行加锁（M-3） |
 | 9999 用完时的行为（A-7 认为不会发生） | 要造 9999 张单 | `numbers.test.mjs` 直接把计数表设为 9999 |
+| AC9 中“正式环境里没有能指定单号的入口”（旧单造数入口 `POST /api/test-support/legacy-orders` 在正式环境不存在） | 核验只能接触测试环境，那里为造旧单配置了测试令牌，入口是开放的；正式环境没有令牌这一点核验看不到 | `numbers.test.mjs`“服务未配置测试令牌时，旧单造数入口返回 404 `NOT_FOUND`，与不存在的路径相同”；`docs/dependencies.json` 中 `TEST_CLOCK_TOKEN` 标 `testOnly`、只在 test 环境提供 |
 
 ### 8.5 开发者命令（写在 `runtime/deployment.json`）
 
@@ -453,7 +459,7 @@ CREATE TABLE id_serials (
 | `tests/unit/input.test.mjs` | 有 `缺少 id`、`id 必须是文字` 的断言。新建不再收单号（FR-033），改为断言带或不带 `id` 都不产生 `id` 问题；其他字段的断言保留 |
 | `tests/integration/helpers.mjs` | `orderBody(id)` 带 `id`。改为不带 `id`，新增按响应取单号的辅助函数，以及启用旧单造数入口的选项（`testClockToken`） |
 | `tests/integration/orders.test.mjs` | 用自定单号建单并按它查找，以及“单号重复”用例。改用响应中的单号；“单号重复”改为“系统给号不重复”（并入 `numbers.test.mjs`） |
-| `tests/integration/operations.test.mjs` | 用自定单号建单，续寄时传 `newId`。改用响应中的单号；续寄断言系统给的续寄单号；续寄单号重复的用例删除（不再有手填单号） |
+| `tests/integration/operations.test.mjs` | ① 用自定单号建单，续寄时传 `newId`。改用响应中的单号；续寄断言系统给的续寄单号；续寄单号重复的用例删除（不再有手填单号）。<br>② 第 21 行 `assert.deepEqual(r.body.checkOut, { date, by })` 整对象比对，`checkOut` 新增 `reason`（第 5.5 节）后会失败：期望对象补上 `reason: 'checkout'`，`date`、`by` 的取值不变。<br>③ 第 284 行 `assert.deepEqual(out.body.actions, {…})` 整对象比对（已结束的单子、前台），新增可办操作后会失败：期望对象补上 `canPause: false, pauseDisabledReason: '该单已结束，不能登记参展暂停', canVoid: false, voidDisabledReason: '只有主管能作废', canMove: false, moveDisabledReason: '该单已结束，不能转苗圃', moveTargets: []`，原有五项取值不变。<br>②③ 只补全新字段，不放宽任何断言 |
 | `tests/integration/auth.test.mjs` | TG-1 用固定单号 `LOGCHECK0001` 断言不进日志。改为断言系统给的单号不进日志 |
 | `tests/integration/db.test.mjs` | `STATUS_SQL` 的对照用例用只含几列的子查询，新 SQL 还要用到 `custody_from`、`voided_on`。补上这两列，并加第 8.2 节的用例 |
 | `tests/e2e/support/env.mjs` | `createOrder(id)` 带自定单号，按单号前缀清理。改为按运行唯一的苗圃造数、返回系统给的单号，按苗圃与前缀清理（第 7.3 节），新增 `createLegacyOrder` |
@@ -461,7 +467,8 @@ CREATE TABLE id_serials (
 | `tests/e2e/renewal.spec.mjs`（含冒烟 SMK-001 的 `AC14`） | 填写“续寄单号”。改为断言续寄单号自动生成；合并结算的断言不变 |
 | `tests/e2e/transfer.spec.mjs`（含冒烟 SMK-002 的 `AC10`） | `createOrder(id)` 用自定单号。改用返回的单号，断言不变 |
 | `tests/e2e/billing.spec.mjs`、`list.spec.mjs`、`auth.spec.mjs`、`concurrency.spec.mjs` | 同上，改用返回的单号。`list.spec.mjs` 的苗圃筛选改用本次运行专用的苗圃；`concurrency.spec.mjs` 的“同一单号并发保存”改为“并发新建得到不同单号” |
-| `tests/unit/status.test.mjs`、`billing.test.mjs`、`transfer.test.mjs`、`rules.test.mjs` | 只追加第 8.1 节的新用例（暂停、作废），已有断言不删不改 |
+| `tests/unit/status.test.mjs`、`billing.test.mjs`、`transfer.test.mjs` | 只追加第 8.1 节的新用例（暂停、作废），已有断言不删不改。已逐个核对这三个文件中的整对象比对：`transfer.test.mjs:13、29、53` 比对的 `met(...)` 与 `facts` 字段不变（第 4.5 节特意不给 `facts` 加字段）；`billing.test.mjs` 只按字段断言，新增的结算字段不影响 |
+| `tests/unit/rules.test.mjs` | ① 追加第 8.1 节的新用例。② 第 57～59 行 `assert.deepEqual(allowedActions(order(), '2026-12-05', 'supervisor'), {…})` 整对象比对（在养、主管），新增可办操作后会失败：期望对象补上 `canPause: true, pauseDisabledReason: null, canVoid: true, voidDisabledReason: null, canMove: true, moveDisabledReason: null`（`moveTargets` 不在 `allowedActions` 的返回值中，第 4.4 节），原有五项取值不变。只补全，不放宽断言；其他已有断言不删不改 |
 | `tests/unit/query.test.mjs` | 第 23 行断言 `status` 的 `reason` 原文。允许值增加 `voided` 后原文变为 `必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一`（FR-060），改这一处断言；另加 `status=voided` 被接受的用例 |
 
 `tests/orders.test.mjs`、`tests/unit/order-problems.test.mjs` 测的是不改的 `src/orders.mjs`，保持不变。
@@ -491,6 +498,8 @@ CREATE TABLE id_serials (
 | T-9 | 路径中的单号也接受原单号，修改接口同样生效 | 用原单号打开的详情页、或在别人转苗圃之前打开的页面，后续操作仍作用于同一张单，不会误报“找不到” |
 | T-10 | 9999 用完时拒绝保存并返回 409 | A-7 认为不会发生；出现时不能给出不合格式的号，也不能重号 |
 | T-11 | `public/pauses.js` 单独成文件 | 详情页脚本已有 319 行，暂停一节和三个对话框自成一块，分开便于阅读；不需要构建步骤（现状） |
+| T-12 | 旧单仍由只在测试环境开放的造数入口造出，不改为测试环境准备命令写入固定旧单 | 固定旧单会被转苗圃等用例改掉、无法重复执行，也绕开应用校验；理由详见第 7.3 节。入口在正式环境不存在，由集成测试证明（第 8.4 节） |
+| T-13 | 回退时保留约束 `orders_voided_not_closed`，不在回退步骤中去掉 | 回退后它是旧代码里唯一挡住“已作废的单子被出园结算或续寄”的东西；去掉它，旧代码会把已作废的单子当作正常单子结算收费。代价是旧代码办这两项时报“系统出错”，用回退前交给前台的清单弥补（第 13 节） |
 
 ## 12. 待验证假设与后备做法
 
@@ -503,15 +512,23 @@ CREATE TABLE id_serials (
 
 - 本次改动包括代码和一次数据库迁移（只新增列、表、约束，改了 4 个外键的级联属性，删除并替换了一个检查约束），没有发出任何通知或外部资源。
 - **撤回步骤**：
-  1. 回退本次合并提交并重新部署。旧代码的迁移程序会忽略已执行的 002，不报错。
-  2. 迁移不撤：新增列有缺省值或可空，旧代码照常插入和读取；级联属性和放宽的约束对旧代码没有影响。
-- **撤回后留下的数据与影响**（回退前须由产品负责人知悉）：
+  1. 回退前，导出三份清单交给前台（经产品负责人知悉）：
+     - 已作废的单号（`SELECT id, voided_on FROM orders WHERE voided_on IS NOT NULL`）；
+     - 转苗圃后停用的原单号及其现在的单号（`SELECT old_id, order_id FROM order_moves WHERE old_id <> new_id`）；
+     - 有未撤销暂停的单号及暂停起止日期（`SELECT order_id, start_on, end_on FROM pauses WHERE cancelled_on IS NULL`）。
+     告诉前台：清单一中的单子不要再办理；新建单子手填单号时不要用清单二中的原单号；清单三中的单子出园时按清单手工扣暂停日。
+  2. 回退本次合并提交并重新部署。旧代码的迁移程序会忽略已执行的 002，不报错。
+  3. 迁移不撤，约束 `orders_voided_not_closed` 有意保留（第 11 节 T-13）。新增列有缺省值或可空，旧代码照常插入和读取；外键的级联属性和放宽后的 `orders_closed_once` 对旧代码没有影响。
+- **撤回后留下的数据与影响**：
   - 暂停记录、作废信息、转苗圃记录、计数表都留在库里，旧代码不读它们。
-  - 已作废的单子在旧代码中按日期显示为在养、待取等原状态，并能再被办理。回退前请导出已作废的单号清单，交给前台人工留意。
-  - 已登记暂停的单子，旧代码出园时不扣暂停日。
-  - 转过苗圃的正式单只能按新单号查找。
+  - 已作废的单子在旧代码中按日期显示为在养、待取等原状态，作废信息不显示。旧代码对它们**登记出园或续寄会被约束 `orders_voided_not_closed` 拒绝**：页面显示“系统出错，请稍后再试”，服务写一条 `level: error` 日志，单子不变；**记录通知、转待处置不碰这条约束，能办成**。用第 1 步的清单一避免误办。
+  - 已登记暂停的单子，旧代码出园时不扣暂停日，代管起始日按约定取回日加 8 天显示（不读 `custody_from`）。
+  - 转过苗圃的正式单只能按现在的单号查找，按原单号找不到。
+  - **原单号可能被重用**：旧代码新建单子只检查 `orders.id` 是否重复（现状业务规则第 4 条），不查 `order_moves` 中停用的原单号，前台可能手填出一个已停用的原单号并保存成功。若之后重新上线本次版本：按这个号打开详情时，`resolveSeq` 先按当前单号找到，打开的是手填的那张新单；列表按这个号查找时，两张单会同时出现（另一张标“按原单号找到”），容易混淆。处理：第 1 步交清单二避免；重新上线前执行 `SELECT o.id FROM orders o JOIN order_moves m ON m.old_id = o.id AND m.old_id <> m.new_id` 检查，有结果时交产品负责人决定是否人工处理（例如给手填的那张单另换单号）。之后给号时这两种号都会跳过（M-3），不会再产生新的重号。
+  - 回退期间旧代码手填的单号如果恰好符合正式格式（如 `JY26HQ0123`），重新上线后它按旧单（`formal_id = false`）处理；给号时与它相同的号会被跳过（M-3）。
   - 已保存的结算快照不变。
   - 系统给出的正式单号保留，旧代码恢复手填单号。
+  - 若之后重新上线本次版本：回退期间暂停记录没有被旧代码改动，`custody_from` 仍与暂停一致（I-2），可以直接沿用。
 - **撤不回的**：已经给出并告诉客户的正式单号、已经作废的单子按续寄日给原单保存的结算（不会自动撤销），只能人工处理；原因是这些数据已被线下使用。若要重新上线本次版本，留下的数据可以直接沿用。
 
 ## 14. 风险
@@ -523,7 +540,7 @@ CREATE TABLE id_serials (
 | K-3 | 端到端用例和核验会在测试环境里留下很多专用苗圃代码，转苗圃下拉框会变长 | 只影响测试环境；用例结束按苗圃清理 |
 | K-4 | 规格本身的问题：代管起始日可能正好落在暂停期间（FR-022 按字面是“下一天起为代管”）。这时状态已是代管，但代管养护日为 0，规格没有写说明栏怎么显示 | 按 FR-070 的显示惯例处理，说明栏显示 `代管（参展暂停中，暂不计代管养护日）`（第 6 节）。不改变任何判断与计费，不需要退回规格 |
 | K-5 | 规格本身的问题：现有数据库约束“不能既出园又续寄”与 FR-046（原单保留续寄关系的同时按续寄日出园结算）冲突 | 放宽为“同时有时出园日必须等于续寄日”（第 3.1 节），属于技术实现，产品行为按规格 |
-| K-6 | 拆分建议：本次判断一个交付能完成，不需要拆。如果技术负责人希望降低单次风险，可以拆成两个交付：<br>· 先做“参展暂停及其计费、日期推算”（AC1～AC8）；<br>· 再做“正式单号、作废、转苗圃”（AC9～AC14、AC-101）。<br>后者依赖前者的结算口径（FR-046 要把暂停计入原单结算），所以按这个先后 | 由技术负责人在批准时决定 |
+| K-6 | 拆分：本次判断一个交付能完成。曾提出的备选是拆成两个交付（先做 AC1～AC8 的参展暂停及其计费、日期推算，再做 AC9～AC14、AC-101 的正式单号、作废、转苗圃） | **已决定不拆**，按一个交付做（技术负责人 2026-12-29 04:27 UTC，决定编号 DC-HT-DLV-20261229-264F22F05DC8-0001，“按你的推荐”）。用第 2 节的 7 个步骤逐步提交来控制风险；两部分共用同一结算口径（FR-046 要把暂停计入原单结算），不拆可以只做一轮回归 |
 
 规格与意图之间没有发现矛盾；规格中没有做不到的条目。
 
@@ -553,3 +570,12 @@ CREATE TABLE id_serials (
 | AC-106 | 5.6 | — | `void.test` | —（测试缺口） |
 
 规格第 11 节 R-1～R-9 由现有用例（按第 9 节调整后）与上表中“没有暂停时与现状相同”的用例共同保证。
+
+## 16. 计划审查意见与人的决定的处理（本版修订）
+
+| 来源 | 内容 | 处理 |
+| --- | --- | --- |
+| 技术负责人决定 DC-HT-DLV-20261229-264F22F05DC8-0001 | 是否拆成两个交付 | 按推荐不拆，第 14 节 K-6 已记下 |
+| 审查意见 1 | 两处现有测试按整对象比对可办操作，计划漏列 | 采纳。第 9 节把 `tests/unit/rules.test.mjs`（第 57～59 行）与 `tests/integration/operations.test.mjs`（第 284 行）单独列出，写明补上的新项取值，原有各项不变；第 4.4 节写明新项的取值规则，第 5.5 节写明 `moveTargets` 在不能转时为 `[]`，使期望值确定。顺带逐个核对了其他整对象比对：`operations.test.mjs` 第 21 行比对 `checkOut`（新增 `reason`），一并列入第 9 节；`transfer.test.mjs` 第 29 行比对 `facts`，改为不给 `facts` 加字段（第 4.5 节），该测试不用改 |
+| 审查意见 2 | 回退说明不准，漏了原单号可能被重用 | 采纳。第 13 节改写：已作废单子在旧代码中出园、续寄会被约束拒绝并显示“系统出错”，记录通知、转待处置能办成；约束有意保留（第 11 节 T-13）；回退前把已作废单号、原单号、未撤销暂停三份清单交给前台；写明原单号被重用后重新上线时的表现与检查查询 |
+| 审查意见 3 | 旧单造数入口与 AC9 的关系要写清 | 采纳写清的建议：第 7.3 节写明它不属于产品接口、不是 AC9 的反例，`docs/api.md` 中单独成节；第 8.4 节补上“正式环境不存在，由集成测试未配置令牌时返回 404 证明”。不采纳改用测试环境准备命令写固定旧单的另一种做法，理由见第 7.3 节与第 11 节 T-12 |
