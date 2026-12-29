@@ -16,8 +16,8 @@ test('AC-117 两个账号同时打开同一张代管单，先后提交出园，�
     await setNow(ctxB, b, at('2026-12-20'), 'sup');
     await a.goto(`/orders/${id}`);
     await b.goto(`/orders/${id}`);
-    await a.getByRole('button', { name: '登记出园' }).click();
-    await b.getByRole('button', { name: '登记出园' }).click();
+    await a.getByRole('button', { name: '登记出园', exact: true }).click();
+    await b.getByRole('button', { name: '登记出园', exact: true }).click();
     const dA = a.getByRole('dialog', { name: '登记出园' });
     const dB = b.getByRole('dialog', { name: '登记出园' });
     await expect(dA.getByLabel('整单合计')).toBeVisible();

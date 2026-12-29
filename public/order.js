@@ -101,10 +101,11 @@
       kv('下单日期', fd(o.orderedOn)),
       kv('进园日', fd(o.checkIn), o.renewedFrom ? h('div', { class: 'small muted' }, '（续寄日）') : null),
       kv('约定取回日', fd(o.pickupDate), hasPauses ? h('div', { class: 'small muted' }, '参展暂停不顺延') : null),
-      kv('待取', `${fd(o.dates.awaitingFrom)} 起`),
-      kv('代管', `${fd(o.dates.custodyFrom)} 起`, o.dates.custodyFrom !== o.dates.custodyFromPlain
+      // 待取、代管起始日只对进行中的单子显示（003 LF-007，已批准原型）：已出园、已续寄、已作废的单子不再按今天的口径推算
+      isOpen ? kv('待取', `${fd(o.dates.awaitingFrom)} 起`) : null,
+      isOpen ? kv('代管', `${fd(o.dates.custodyFrom)} 起`, o.dates.custodyFrom !== o.dates.custodyFromPlain
         ? shiftNote(o.dates.custodyFrom, o.dates.custodyFromPlain)
-        : h('div', { class: 'small muted' }, `约定取回日后第 ${o.rules.custodyNthDay} 个养护日`)),
+        : h('div', { class: 'small muted' }, `约定取回日后第 ${o.rules.custodyNthDay} 个养护日`)) : null,
       isOpen && !o.transfer ? kv('最早可转待处置', fd(o.dates.earliestTransferDate), shiftNote(o.dates.earliestTransferDate, o.dates.earliestTransferDatePlain)) : null,
       kv('出园日', o.checkOut ? fd(o.checkOut.date) : o.renewal ? '—（已续寄）' : '—',
         o.checkOut && o.checkOut.reason === 'renewal_voided' ? h('div', { class: 'small muted' }, '续寄单作废，按续寄日出园结算') : null),
@@ -157,7 +158,9 @@
       settlement = card('结算', h('h2', {}, '结算'), h('div', { class: 'muted' },
         '还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。',
         o.renewedFrom ? '本单是续寄单，出园时与之前各段合并结算。' : ''),
-      h('div', { class: 'small muted mt8', 'aria-label': '结算口径说明' }, `登记出园时按出园日适用的口径结算：出园日在 ${RULE_SWITCH_TEXT}`));
+      h('div', { class: 'small muted mt8', 'aria-label': '结算口径说明' }, `登记出园时按出园日适用的口径结算：出园日在 ${RULE_SWITCH_TEXT}`),
+      // 003 LF-008（已批准原型）：与头部“登记出园”打开同一个对话框
+      a.canCheckOut ? h('div', { class: 'mt8' }, h('button', { class: 'btn small', type: 'button', onclick: () => checkoutDialog(o) }, '登记出园并预览结算')) : null);
     }
 
     // 右栏：取回通知记录（LF-007）

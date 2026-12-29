@@ -125,7 +125,7 @@ test('002 AC-4 出园预览与登记出园：暂停期间单独成行、养护�
   await pauseVia(id, '2026-02-05', '2026-02-10', '2026-02-13');
   await setNow(context, page, at('2026-02-20'), 'front');
   await page.goto(`/orders/${id}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '登记出园' });
   await dialog.getByLabel('出园日').fill('2026-02-12');
   await expect(dialog).toContainText('出园日落在参展暂停期间（2026年2月10日至2月13日），请先撤销这次暂停或修改回园日期');
@@ -148,7 +148,7 @@ test('002 AC-5 保底：5 个养护日中 3 个暂停，按 3 个计，补足 1 
   await pauseVia(id, '2026-02-02', '2026-02-03', '2026-02-05');
   await setNow(context, page, at('2026-02-06'), 'front');
   await page.goto(`/orders/${id}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   await page.getByRole('dialog', { name: '登记出园' }).getByRole('button', { name: '确认出园' }).click();
   const settled = page.getByRole('region', { name: '结算明细' });
   const topUp = settled.getByRole('row').filter({ hasText: '保底补足' });
@@ -192,7 +192,7 @@ test('002 AC-7 暂停与代管、待处置重叠的日子不收费不加价，�
   await seed('sup', '2027-01-21', async (api) => expect((await api.post(`/api/orders/${id}/transfer`)).status).toBe(200));
   await setNow(context, page, at('2027-02-05'), 'front');
   await page.goto(`/orders/${id}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   await page.getByRole('dialog', { name: '登记出园' }).getByRole('button', { name: '确认出园' }).click();
   const table = page.getByRole('region', { name: '结算明细' }).getByRole('table', { name: '按日期的明细' });
   const paused = table.getByRole('row').filter({ hasText: '参展暂停期间' });
@@ -211,7 +211,7 @@ test('002 AC-8 续寄链两段各有暂停：合并结算扣掉暂停日，段�
   await pauseVia(b, '2026-02-24', '2026-02-25', '2026-02-26');
   await setNow(context, page, at('2026-03-01'), 'front');
   await page.goto(`/orders/${b}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   await page.getByRole('dialog', { name: '登记出园' }).getByRole('button', { name: '确认出园' }).click();
   const table = page.getByRole('region', { name: '结算明细' }).getByRole('table', { name: '按日期的明细' });
   await expect(table.getByRole('row', { name: new RegExp(`^原单 ${a}`) })).toContainText('16 个养护日；本单参展暂停 2026年2月5日至2月7日');

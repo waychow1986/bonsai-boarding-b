@@ -37,7 +37,7 @@ test('AC14 续寄全流程：原单已结束并显示续寄单号，续寄单 12
 
   await setNow(context, page, at('2027-01-05'), 'front');
   await page.goto(`/orders/${newId}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   await page.getByRole('dialog', { name: '登记出园' }).getByRole('button', { name: '确认出园' }).click();
   const table = page.getByRole('table', { name: '按日期的明细' });
   await expect(table.getByRole('row', { name: new RegExp(`^原单 ${id}`) })).toBeVisible();
@@ -93,7 +93,7 @@ test('AC-110 主管账号新建、记通知、续寄、出园', async ({ page, c
   await expect(page).not.toHaveURL(new RegExp(`/orders/${id}$`));
   await expect(page.getByRole('link', { name: `续自 ${id}` }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   await page.getByRole('dialog', { name: '登记出园' }).getByRole('button', { name: '确认出园' }).click();
   await expect(page.getByLabel('状态')).toHaveText('已结束');
   await expect(page.getByRole('region', { name: '结算明细' })).toContainText('由核验主管登记');

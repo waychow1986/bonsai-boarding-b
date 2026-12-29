@@ -18,7 +18,7 @@ test('AC6 同一张单在不同的“今天”下状态随日期变化；出园�
     await expect(listRows(page).first()).toContainText(label);
   }
   await page.goto(`/orders/${id}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   await page.getByRole('dialog', { name: '登记出园' }).getByRole('button', { name: '确认出园' }).click();
   await expect(page.getByLabel('状态')).toHaveText('已结束');
 });

@@ -12,7 +12,7 @@ test('AC1 登记出园：预览后确认，明细 3 个养护日、13.5 元，�
   const id = await createOrder(P, { pots: [{ diameterCm: 30, dailyPrice: 4.5 }] });
   await setNow(context, page, at('2026-12-04'), 'front');
   await page.goto(`/orders/${id}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '登记出园' });
   await expect(dialog.getByLabel('出园日')).toHaveValue('2026-12-04');
   await expect(dialog.getByLabel('整单合计')).toHaveText('13.5 元');
@@ -25,7 +25,7 @@ test('AC1 登记出园：预览后确认，明细 3 个养护日、13.5 元，�
   await expect(row.getByRole('cell').nth(4)).toHaveText('3');
   await expect(row.getByRole('cell').nth(6)).toHaveText('13.5');
   await expect(page.getByLabel('整单合计')).toHaveText('13.5 元');
-  await expect(page.getByRole('button', { name: '登记出园' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '登记出园', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '续寄' })).toHaveCount(0);
 });
 
@@ -81,7 +81,7 @@ test('AC-116 预览：填出园日即显示明细；取消后状态不变', asyn
   const id = await createOrder(P);
   await setNow(context, page, at('2026-12-20'), 'front');
   await page.goto(`/orders/${id}`);
-  await page.getByRole('button', { name: '登记出园' }).click();
+  await page.getByRole('button', { name: '登记出园', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '登记出园' });
   await dialog.getByLabel('出园日').fill('2026-12-04');
   await expect(dialog.getByLabel('整单合计')).toHaveText('12.0 元');
