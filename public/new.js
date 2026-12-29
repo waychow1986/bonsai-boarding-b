@@ -6,6 +6,13 @@
   const app = document.getElementById('app');
   await loadMe();
   shell('new');
+  // 005 T-12：财务直接打开新建页时不显示表单（服务端同样拒绝保存）
+  if (isFinance()) {
+    clear(app).appendChild(h('div', { class: 'card denied' }, h('div', { class: 'icon', 'aria-hidden': 'true' }, '🔒'),
+      h('h1', {}, '财务账号只能查看，不能办理寄养单的操作'), h('p', { class: 'muted' }, '新建寄养单由前台或主管办理。'),
+      h('p', {}, h('a', { class: 'btn', href: '/orders' }, '← 返回列表'))));
+    return;
+  }
   const today = ME.today;
   const list = await api('GET', '/api/orders');
   const nurseries = list.ok ? list.data.nurseries : [];

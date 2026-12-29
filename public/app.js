@@ -31,7 +31,10 @@ function dn(s) { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, 
 function ds(n) { return new Date(n * DAY_MS).toISOString().slice(0, 10); }
 const FMT_FULL = new Intl.DateTimeFormat('zh-CN', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
 const FMT_MD = new Intl.DateTimeFormat('zh-CN', { timeZone: 'UTC', month: 'long', day: 'numeric' });
+const FMT_YM = new Intl.DateTimeFormat('zh-CN', { timeZone: 'UTC', year: 'numeric', month: 'long' });
 function fd(s) { return s ? FMT_FULL.format(new Date(dn(s) * DAY_MS)) : ''; }
+// 005：月份“2026年12月”（ym 为 YYYY-MM）
+function fym(ym) { return ym ? FMT_YM.format(new Date(dn(`${ym}-01`) * DAY_MS)) : ''; }
 function fmd(s) { return s ? FMT_MD.format(new Date(dn(s) * DAY_MS)) : ''; }
 // 日期范围：2026年12月2日至12月9日；跨年时两头都写年份
 function frange(a, b) {
@@ -44,6 +47,13 @@ function frange(a, b) {
 function price2(s) {
   const [i, f = ''] = String(s).split('.');
   return f.length >= 2 ? `${i}.${f}` : `${i}.${f.padEnd(2, '0')}`;
+}
+
+// 005 FR-015：取整带正负号，负号用“−”，为 0 时显示 0
+function fsign(s) {
+  const t = String(s);
+  if (/^-?0(\.0+)?$/.test(t)) return '0';
+  return t.startsWith('-') ? `\u2212${t.slice(1)}` : `+${t}`;
 }
 
 /* ---------- 接口 ---------- */
@@ -151,15 +161,24 @@ async function loadMe() {
   ME = r.data;
   return ME;
 }
+const isFinance = () => Boolean(ME && ME.account.role === 'finance');
+// 005 FR-002：设了所属苗圃的主管显示“主管 · {代码}”
+function roleText(account) {
+  return account.role === 'supervisor' && account.nursery ? `${account.roleLabel} · ${account.nursery}` : account.roleLabel;
+}
 function shell(active) {
   const link = (href, text, key) => h('a', { href, 'aria-current': active === key ? 'page' : null }, text);
+  const role = ME.account.role;
   const bar = h('header', { class: 'topbar' },
     h('div', { class: 'brand' }, '🌱 盆栽寄养'),
-    h('nav', { class: 'nav', 'aria-label': '主导航' }, link('/orders', '寄养单', 'list'), link('/orders/new', '新建寄养单', 'new')),
+    // 005 FR-003、LF-001：财务没有“新建寄养单”；“对账单”只对财务和主管显示
+    h('nav', { class: 'nav', 'aria-label': '主导航' }, link('/orders', '寄养单', 'list'),
+      role !== 'finance' ? link('/orders/new', '新建寄养单', 'new') : null,
+      role === 'finance' || role === 'supervisor' ? link('/statements', '对账单', 'statement') : null),
     h('div', { class: 'spacer' }),
     h('div', { class: 'muted small' }, `今天：${fd(ME.today)}`),
     h('div', { class: 'user' },
-      h('span', { 'aria-label': '当前账号' }, `${ME.account.name} `, h('span', { class: `role ${ME.account.role}` }, ME.account.roleLabel)),
+      h('span', { 'aria-label': '当前账号' }, `${ME.account.name} `, h('span', { class: `role ${ME.account.role}` }, roleText(ME.account))),
       h('button', { type: 'button', class: 'linkish', 'data-leave': 'logout', onclick: logout }, '退出')));
   document.body.insertBefore(bar, document.body.firstChild);
 }

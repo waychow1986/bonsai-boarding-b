@@ -106,3 +106,18 @@ export function toPlainDecimal(n) {
   const out = frac ? `${whole}.${frac}` : whole;
   return neg && out !== '0' ? `-${out}` : out;
 }
+
+// a − b，结果可以为负（005 对账单的“取整”一项）
+export function sub(a, b) {
+  return add(a, { v: -b.v, s: b.s });
+}
+
+// 十进制文字（可带负号）→ 值
+export function parseSigned(text) {
+  const t = String(text);
+  if (t.startsWith('-')) {
+    const p = parseDecimal(t.slice(1));
+    return { v: -p.v, s: p.s };
+  }
+  return parseDecimal(t);
+}

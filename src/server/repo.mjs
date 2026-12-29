@@ -2,6 +2,8 @@
 // 注意：orders.custody_from 只按原口径计算、仅供回退到 003 之前的代码时使用，本版代码不读取（见 statusSql 与 setCustodyFrom 的说明）。
 // db 可以是连接池或事务中的连接。
 
+import { jointNumber } from '../domain/joint.mjs';
+
 // 每页条数可选 20、50、100，缺省 20（004 FR-016）
 export const PAGE_SIZES = [20, 50, 100];
 export const DEFAULT_PAGE_SIZE = 20;
@@ -31,6 +33,7 @@ export function statusSql(custodyParam, awaitingParam) {
 const ORDER_COLUMNS = `o.seq, o.id, o.nursery, o.ordered_on, o.check_in, o.pickup_date, o.created_at,
   o.renewed_from, o.renewed_to, o.renewed_on, o.checked_out_on, o.transferred_on, o.settlement,
   o.formal_id, o.custody_from, o.voided_on, o.void_reason, o.customer_name, o.customer_phone,
+  o.checked_out_recorded_on, o.joint_checkout_id,
   rb.name AS renewed_by_name, cb.name AS checked_out_by_name, tb.name AS transferred_by_name, vb.name AS voided_by_name`;
 
 const ORDER_JOINS = `LEFT JOIN accounts rb ON rb.login = o.renewed_by
@@ -62,6 +65,8 @@ function mapOrder(r) {
     voidReason: r.void_reason,
     customerName: r.customer_name,
     customerPhone: r.customer_phone,
+    checkedOutRecordedOn: r.checked_out_recorded_on,
+    jointCheckoutId: r.joint_checkout_id,
   };
 }
 
@@ -245,10 +250,13 @@ export async function insertNotice(db, orderId, date, by, now) {
   await db.query('INSERT INTO notices (order_id, notice_date, recorded_by, recorded_at) VALUES ($1, $2, $3, $4)', [orderId, date, by, now]);
 }
 
-export async function setCheckout(db, orderId, date, by, settlement) {
-  await db.query('UPDATE orders SET checked_out_on = $2, checked_out_by = $3, settlement = $4 WHERE id = $1', [
-    orderId, date, by, JSON.stringify(settlement),
-  ]);
+// recordedOn：办理日（005 FR-017，补登标记用；旧单造数的“上线前结算”为空）；jointId：一起结账编号（005 FR-041）
+export async function setCheckout(db, orderId, date, by, settlement, { recordedOn = null, jointId = null } = {}) {
+  await db.query(
+    `UPDATE orders SET checked_out_on = $2, checked_out_by = $3, settlement = $4, checked_out_recorded_on = $5, joint_checkout_id = $6
+      WHERE id = $1`,
+    [orderId, date, by, JSON.stringify(settlement), recordedOn, jointId],
+  );
 }
 
 export async function setTransfer(db, orderId, date, by) {
@@ -442,4 +450,128 @@ export async function exportRows(db, filters, { custodySeqs, awaitingSeqs }) {
     id: r.id, customerName: r.customer_name, customerPhone: r.customer_phone, nursery: r.nursery,
     checkIn: r.check_in, pickupDate: r.pickup_date, potCount: r.pot_count,
   }));
+}
+
+/* ---------- 对账单（005 编码计划 6.3）：都在同一个只读快照里调用 ---------- */
+
+// 苗圃 nursery、出园日在 [from, to) 的已结算单子（已作废的单子没有出园日，不会出现）
+export async function findSettledInMonth(db, nursery, from, to) {
+  const { rows } = await db.query(
+    `SELECT o.id, o.formal_id, o.checked_out_on, o.settlement, o.checked_out_recorded_on, o.joint_checkout_id, o.renewed_to,
+            r.voided_on AS renewed_to_voided_on
+       FROM orders o LEFT JOIN orders r ON r.id = o.renewed_to
+      WHERE o.nursery = $1 AND o.checked_out_on >= $2 AND o.checked_out_on < $3`,
+    [nursery, from, to],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    formalId: r.formal_id,
+    checkOutDate: r.checked_out_on,
+    settlement: r.settlement,
+    recordedOn: r.checked_out_recorded_on,
+    jointId: r.joint_checkout_id,
+    renewedTo: r.renewed_to,
+    renewedToVoidedOn: r.renewed_to_voided_on,
+  }));
+}
+
+// 一起结账编号 → 同一次结账的各单 [{ id, total }]
+export async function findJointMembers(db, jointIds) {
+  const map = new Map();
+  if (!jointIds.length) return map;
+  const { rows } = await db.query(
+    "SELECT id, joint_checkout_id, settlement->>'total' AS total FROM orders WHERE joint_checkout_id = ANY($1::text[]) ORDER BY id COLLATE \"C\"",
+    [jointIds],
+  );
+  for (const r of rows) {
+    if (!map.has(r.joint_checkout_id)) map.set(r.joint_checkout_id, []);
+    map.get(r.joint_checkout_id).push({ id: r.id, total: r.total });
+  }
+  return map;
+}
+
+// 断号候选号的事实：当前单号命中的单（带暂停，供判断状态）、转苗圃换下的号、已续寄的单往后的各单
+export async function findGapOrders(db, ids) {
+  if (!ids.length) return { orders: [], moved: new Map(), after: new Map() };
+  const { rows } = await db.query(`SELECT ${ORDER_COLUMNS} FROM orders o ${ORDER_JOINS} WHERE o.id = ANY($1::text[])`, [ids]);
+  const orders = rows.map(mapOrder);
+  const pauses = orders.length ? await findPauses(db, orders.map((o) => o.id)) : [];
+  for (const o of orders) o.pauses = pauses.filter((p) => p.orderId === o.id);
+  const movedRows = await db.query(
+    `SELECT m.old_id, o.id, o.nursery FROM order_moves m JOIN orders o ON o.id = m.order_id
+      WHERE m.old_id = ANY($1::text[]) AND m.old_id <> m.new_id`,
+    [ids],
+  );
+  const moved = new Map(movedRows.rows.map((r) => [r.old_id, { newId: r.id, nursery: r.nursery }]));
+  const renewed = orders.filter((o) => o.renewedTo).map((o) => o.id);
+  const after = new Map();
+  if (renewed.length) {
+    const chain = await db.query(
+      `WITH RECURSIVE c (start_id, id, renewed_to, checked_out_on, depth) AS (
+         SELECT o.id, n.id, n.renewed_to, n.checked_out_on, 1 FROM orders o JOIN orders n ON n.id = o.renewed_to WHERE o.id = ANY($1::text[])
+         UNION ALL
+         SELECT c.start_id, n.id, n.renewed_to, n.checked_out_on, c.depth + 1 FROM c JOIN orders n ON n.id = c.renewed_to WHERE c.depth < 10000
+       ) SELECT start_id, id, checked_out_on FROM c ORDER BY start_id, depth`,
+      [renewed],
+    );
+    for (const r of chain.rows) {
+      if (!after.has(r.start_id)) after.set(r.start_id, []);
+      after.get(r.start_id).push({ id: r.id, checkedOutOn: r.checked_out_on });
+    }
+  }
+  return { orders, moved, after };
+}
+
+// 系统里最早的出园日（全部苗圃）；还没有任何结算时为 null
+export async function earliestCheckoutDate(db) {
+  const { rows } = await db.query('SELECT min(checked_out_on) AS d FROM orders');
+  return rows[0].d ?? null;
+}
+
+/* ---------- 一起结账（005 编码计划 7.3） ---------- */
+
+export async function findJointCheckout(db, id) {
+  const { rows } = await db.query(
+    `SELECT j.id, j.nursery, j.checkout_date, j.created_on, a.name FROM joint_checkouts j JOIN accounts a ON a.login = j.created_by WHERE j.id = $1`,
+    [id],
+  );
+  const r = rows[0];
+  return r ? { id: r.id, nursery: r.nursery, date: r.checkout_date, recordedOn: r.created_on, byName: r.name } : null;
+}
+
+
+// 一起结账编号：按前缀取流水（计数行锁到提交），与已有编号相同时跳过（A-4）
+export async function allocateJointId(db, prefix) {
+  for (;;) {
+    const { rows } = await db.query(
+      `INSERT INTO joint_serials (prefix, last_serial) VALUES ($1, 1)
+       ON CONFLICT (prefix) DO UPDATE SET last_serial = joint_serials.last_serial + 1 RETURNING last_serial`,
+      [prefix],
+    );
+    const id = jointNumber(prefix, rows[0].last_serial);
+    const taken = await db.query('SELECT 1 FROM joint_checkouts WHERE id = $1', [id]);
+    if (!taken.rows.length) return id;
+  }
+}
+
+export async function insertJointCheckout(db, { id, nursery, date, by, today, now }) {
+  await db.query(
+    'INSERT INTO joint_checkouts (id, nursery, checkout_date, created_by, created_on, created_at) VALUES ($1, $2, $3, $4, $5, $6)',
+    [id, nursery, date, by, today, now],
+  );
+}
+
+// 同一电话、同一苗圃、还没结束（没有作废、没有出园、没有续寄）的单，按单号码点序（A-10）
+export async function findOpenByPhone(db, phone, nursery) {
+  const { rows } = await db.query(
+    `SELECT o.id FROM orders o WHERE o.customer_phone = $1 AND o.nursery = $2
+        AND o.voided_on IS NULL AND o.checked_out_on IS NULL AND o.renewed_to IS NULL ORDER BY o.id COLLATE "C"`,
+    [phone, nursery],
+  );
+  return rows.map((r) => r.id);
+}
+
+export async function potCount(db, orderId) {
+  const { rows } = await db.query('SELECT count(*)::int AS n FROM pots WHERE order_id = $1', [orderId]);
+  return rows[0].n;
 }

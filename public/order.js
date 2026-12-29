@@ -52,22 +52,32 @@
     if (o.formerIds.length) links.push(' · ', h('span', {}, '原单号 ', h('span', { class: 'mono' }, o.formerIds.join('、'))));
     const isOpen = o.status !== 'closed' && o.status !== 'voided';
     const isSup = ME.account.role === 'supervisor';
+    const isFront = ME.account.role === 'frontdesk';
+    const fin = isFinance();
     let voidButton = null;
     if (a.canVoid) voidButton = h('button', { class: 'btn ghost-danger', type: 'button', onclick: () => voidDialog(o) }, '作废');
-    else if (isOpen && !isSup) voidButton = h('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'void-note' }, '作废');
+    else if (isOpen && isFront) voidButton = h('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'void-note' }, '作废');
+    // 005 FR-040：能登记出园的单子在“登记出园”旁多一个“一起结账”（财务没有）
+    const togetherLink = a.canCheckOut && !fin ? h('a', { class: 'btn', href: `/orders/${encodeURIComponent(o.id)}/together` }, '一起结账') : null;
     append(app, [
       h('div', { class: 'small' }, h('a', { href: listUrl() }, '← 返回列表')),
       h('div', { class: 'page-head mt8' },
         h('div', {},
           h('div', { class: 'title-row' }, h('h1', { class: 'mono' }, o.id), badge(o.status, o.statusLabel, { 'aria-label': '状态' }), pauseTag(o.activePause)),
-          h('div', { class: 'muted' }, statusNote(o.status, o.noteFacts, today), links)),
+          h('div', { class: 'muted' }, statusNote(o.status, o.noteFacts, today), links),
+          // 005 FR-050、LF-017：财务只读，写在一级标题下方
+          fin ? h('div', { class: 'small muted', role: 'note' }, '财务账号只能查看，不能办理寄养单的操作') : null),
         h('div', { class: 'head-actions' },
           a.canMove ? h('button', { class: 'btn', type: 'button', onclick: () => moveDialog(o) }, '转苗圃') : null,
           voidButton,
           a.canRenew ? h('button', { class: 'btn', type: 'button', onclick: () => renewDialog(o) }, '续寄') : null,
+          togetherLink,
           a.canCheckOut ? h('button', { class: 'btn primary', type: 'button', onclick: () => checkoutDialog(o) }, '登记出园') : null)),
-      isOpen && !isSup ? h('div', { class: 'small muted head-note', id: 'void-note' }, a.voidDisabledReason) : null,
+      isOpen && isFront ? h('div', { class: 'small muted head-note', id: 'void-note' }, a.voidDisabledReason) : null,
     ]);
+
+    // 005 FR-048、LF-016：一起结账的单子在页头下方、两栏之上有“一起结账 {编号}”一节
+    if (o.jointCheckout) app.appendChild(jointSection(o));
 
     // 作废说明（002 LF-008）
     if (o.void) {
@@ -164,7 +174,9 @@
         o.renewedFrom ? '本单是续寄单，出园时与之前各段合并结算。' : ''),
       h('div', { class: 'small muted mt8', 'aria-label': '结算口径说明' }, `登记出园时按出园日适用的口径结算：出园日在 ${RULE_SWITCH_TEXT}`),
       // 003 LF-008（已批准原型）：与头部“登记出园”打开同一个对话框
-      a.canCheckOut ? h('div', { class: 'mt8' }, h('button', { class: 'btn small', type: 'button', onclick: () => checkoutDialog(o) }, '登记出园并预览结算')) : null);
+      a.canCheckOut ? h('div', { class: 'mt8 btn-row' }, h('button', { class: 'btn small', type: 'button', onclick: () => checkoutDialog(o) }, '登记出园并预览结算'),
+        fin ? null : h('a', { class: 'btn small', href: `/orders/${encodeURIComponent(o.id)}/together` }, '一起结账'),
+        fin ? null : h('span', { class: 'small muted' }, '同一位客户在同一苗圃的几张单，可以按同一个出园日一起结。')) : null);
     }
 
     // 右栏：取回通知记录（LF-007）
@@ -178,7 +190,7 @@
             o.pauses.some((p) => !p.cancelled && p.start <= n.date && n.date <= p.end) ? [' ', h('span', { class: 'tag pause' }, '暂停期间')] : null),
           h('span', { class: 'small muted who' }, n.recordedBy.name))))
         : h('div', { class: 'muted mt8' }, '还没有通知记录。'),
-      a.canNotice ? null : h('div', { class: 'small muted mt8' }, o.void ? '寄养单已作废，不能再记录通知。' : '寄养单已结束，不能再记录通知。'));
+      a.canNotice || fin ? null : h('div', { class: 'small muted mt8' }, o.void ? '寄养单已作废，不能再记录通知。' : '寄养单已结束，不能再记录通知。'));
 
     // 右栏：转待处置（LF-008）
     let transfer = null;
@@ -194,8 +206,8 @@
         h('ul', { class: 'checklist', 'aria-label': '转待处置条件' }, o.transferCheck.conditions.map((c) => h('li', { class: c.met ? 'yes' : 'no' },
           h('span', { class: 'mark' }, c.met ? '满足' : '不满足'), c.text, h('span', { class: 'why' }, c.detail)))),
         msg,
-        h('button', { class: 'btn warn', type: 'button', disabled: !a.canTransfer, onclick: () => transferAction(o, msg) }, '转为待处置'),
-        a.transferDisabledReason ? h('div', { class: 'small muted mt8' }, isSup ? `${a.transferDisabledReason}。` : '只有主管能转待处置') : null,
+        fin ? null : h('button', { class: 'btn warn', type: 'button', disabled: !a.canTransfer, onclick: () => transferAction(o, msg) }, '转为待处置'),
+        a.transferDisabledReason && !fin ? h('div', { class: 'small muted mt8' }, isSup ? `${a.transferDisabledReason}。` : '只有主管能转待处置') : null,
         h('div', { class: 'small muted mt8', 'aria-label': '代管起始日口径说明' }, '代管起始日按', ruleTag(o.rules), `：约定取回日后第 ${o.rules.custodyNthDay} 个养护日。`));
     }
 
@@ -212,19 +224,36 @@
     app.appendChild(h('div', { class: 'layout' }, h('div', {}, customerSection(o), basic, pauseSection(o, pauseCtx), pots, settlement), h('div', {}, chain, notices, transfer, moves)));
   }
 
+  /* ---------- 005 一起结账（FR-048、LF-016） ---------- */
+
+  function jointSection(o) {
+    const j = o.jointCheckout;
+    return h('section', { class: 'card', 'aria-label': '一起结账' },
+      h('div', { class: 'card-head' }, h('h2', {}, '一起结账 ', h('span', { class: 'hj' }, j.id))),
+      h('div', { class: 'mt8' }, `${fd(j.date)}出园，${j.by.name}办理，这次一起结了 ${j.count} 张单`),
+      h('div', { class: 'table-wrap mt8' }, h('table', { 'aria-label': '这次一起结账的单子' },
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '单号'), h('th', { scope: 'col', class: 'num' }, '整单合计（元）'))),
+        h('tbody', {}, j.orders.map((x) => h('tr', { class: x.id === o.id ? 'self' : null },
+          h('td', {}, x.id === o.id ? [h('b', { class: 'mono' }, x.id), '（本单）'] : h('a', { class: 'mono', href: `/orders/${encodeURIComponent(x.id)}` }, x.id)),
+          h('td', { class: 'num' }, x.total))),
+        h('tr', { class: 'total-row' }, h('td', {}, '这次一起结账合计'), h('td', { class: 'num' }, `¥${j.total}`))))),
+      h('div', { class: 'small muted mt8' }, '每张单各自结算、各自取整，合计为各单整单合计之和。一起结账确认后不能撤销。'));
+  }
+
   /* ---------- 客户信息（004 LF-015～LF-018） ---------- */
 
   function customerSection(o) {
     const c = o.customer;
+    const fin = isFinance();
     const head = h('div', { class: 'card-head' }, h('h2', {}, '客户信息'),
-      c ? h('button', { class: 'btn small', type: 'button', onclick: () => customerDialog(o) }, '修改') : null);
+      c && !fin ? h('button', { class: 'btn small', type: 'button', onclick: () => customerDialog(o) }, '修改') : null);
     const body = c
       ? h('div', { class: 'cust-box mt12' },
         h('div', {}, h('span', { class: 'k' }, '客户姓名'), h('div', { class: 'v' }, c.name)),
         h('div', {}, h('span', { class: 'k' }, '客户电话'), h('div', { class: 'v phone-txt' }, showPhone(c.phone))))
       : h('div', { class: 'cust-empty mt12' },
         h('div', {}, h('b', {}, '这张单还没有客户信息'), '，按电话查不到；导出时客户姓名、客户电话两列为空。'),
-        h('button', { class: 'btn warn', type: 'button', onclick: () => customerDialog(o) }, '补填客户信息'));
+        fin ? null : h('button', { class: 'btn warn', type: 'button', onclick: () => customerDialog(o) }, '补填客户信息'));
     const records = o.customerRecords.length ? [
       h('h3', {}, '修改记录'),
       h('ul', { class: 'timeline', 'aria-label': '客户信息记录' }, o.customerRecords.map((rec) => h('li', {},

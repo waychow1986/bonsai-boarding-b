@@ -197,3 +197,14 @@ export function parseLogin(body) {
   if (typeof body.password !== 'string' || body.password === '') problems.push({ field: 'password', message: '请填写密码' });
   return problems.length ? { problems } : { problems: [], value: { login: body.login, password: body.password } };
 }
+
+// 测试环境专用“用掉一个单号”造数入口：{ nursery, orderedOn }，检查同新建的这两个字段（005 编码计划 9.3）
+export function parseUsedSerial(body) {
+  const problems = [];
+  const { nursery, orderedOn } = body;
+  if (isAbsent(nursery)) problems.push({ field: 'nursery', message: '缺少 nursery' });
+  else if (typeof nursery !== 'string') problems.push({ field: 'nursery', message: 'nursery 必须是文字' });
+  if (isAbsent(orderedOn)) problems.push({ field: 'orderedOn', message: '缺少 orderedOn' });
+  else if (typeof orderedOn !== 'string' || !isCalendarDate(orderedOn)) problems.push({ field: 'orderedOn', message: 'orderedOn 不是 YYYY-MM-DD 格式' });
+  return problems.length ? { problems } : { problems: [], value: { nursery, orderedOn } };
+}

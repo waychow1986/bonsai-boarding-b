@@ -12,7 +12,7 @@ const KEY_LEN = 64;
 export const SESSION_COOKIE = 'pb_session';
 export const SESSION_IDLE_MINUTES = 480;
 
-export const ROLE_LABELS = { frontdesk: '前台', supervisor: '主管' };
+export const ROLE_LABELS = { frontdesk: '前台', supervisor: '主管', finance: '财务' };
 
 export async function hashPassword(password) {
   const salt = randomBytes(16);
@@ -39,11 +39,14 @@ export async function burnPasswordCheck(password) {
 const tokenHash = (token) => createHash('sha256').update(token).digest('hex');
 
 export function toAccount(row) {
-  return { login: row.login, name: row.name, role: row.role, roleLabel: ROLE_LABELS[row.role] };
+  // nursery：设了所属苗圃的主管为苗圃代码，其他为 null（005 编码计划 5.1）
+  return {
+    login: row.login, name: row.name, role: row.role, roleLabel: ROLE_LABELS[row.role], nursery: row.role === 'supervisor' ? (row.nursery ?? null) : null,
+  };
 }
 
 export async function login(pool, loginName, password, now) {
-  const { rows } = await pool.query('SELECT login, name, role, password_hash, disabled FROM accounts WHERE login = $1', [loginName]);
+  const { rows } = await pool.query('SELECT login, name, role, nursery, password_hash, disabled FROM accounts WHERE login = $1', [loginName]);
   const row = rows[0];
   if (!row || row.disabled) {
     await burnPasswordCheck(password);
@@ -60,7 +63,7 @@ export async function resolveSession(pool, token, now) {
   if (!token) return { reason: 'missing' };
   const hash = tokenHash(token);
   const { rows } = await pool.query(
-    `SELECT s.last_seen_at, a.login, a.name, a.role, a.disabled
+    `SELECT s.last_seen_at, a.login, a.name, a.role, a.nursery, a.disabled
        FROM sessions s JOIN accounts a ON a.login = s.login WHERE s.token_hash = $1`,
     [hash],
   );

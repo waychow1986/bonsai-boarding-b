@@ -1,7 +1,7 @@
 # 盆栽寄养 · 接口说明
 
-与编码计划（`.ai-delivery/features/001-v1/plan.md` 第六节、`.ai-delivery/features/002-v1/plan.md` 第 5 节、`.ai-delivery/features/004-v1/plan.md` 第 5～7 节）一致；本文件随代码维护，供核验与后续交付查阅。
-实现位置：路由 `src/server/app.mjs`，处理 `src/server/api.mjs`，输入检查 `src/server/input.mjs`，业务规则 `src/domain/`。
+与编码计划（`.ai-delivery/features/001-v1/plan.md` 第六节、`.ai-delivery/features/002-v1/plan.md` 第 5 节、`.ai-delivery/features/004-v1/plan.md` 第 5～7 节、`.ai-delivery/features/005-v1/plan.md` 第 5～7 节）一致；本文件随代码维护，供核验与后续交付查阅。
+实现位置：路由 `src/server/app.mjs`，处理 `src/server/api.mjs`（005：对账单 `src/server/statement-api.mjs`、一起结账 `src/server/joint-api.mjs`），输入检查 `src/server/input.mjs`，业务规则 `src/domain/`。
 
 ## 1. 通用约定
 
@@ -21,7 +21,8 @@
 | 400 | `INVALID_QUERY` | 查询参数不合要求 | `param`、`reason`（不回显原值） |
 | 401 | `UNAUTHENTICATED` | 没有会话、会话无效或已过期 | `reason`: `missing` / `expired` |
 | 401 | `INVALID_CREDENTIALS` | 账号不存在、已停用或口令不对；消息固定“账号或密码不对，请重新输入” | — |
-| 403 | `FORBIDDEN_ROLE` | 前台账号转待处置（“只有主管能转待处置”）、作废或请求作废预览（“只有主管能作废”）、导出（“只有主管能导出寄养单清单”，004）；先于其他判断 | — |
+| 403 | `FORBIDDEN_ROLE` | 前台账号转待处置（“只有主管能转待处置”）、作废或请求作废预览（“只有主管能作废”）、导出（“只有主管能导出寄养单清单”，004）；先于其他判断。005：财务账号请求任何办理与预览接口（第 12 节）一律“财务账号只能查看，不能办理寄养单的操作”，先于单号、状态、请求体与查询参数的判断 | — |
+| 403 | `STATEMENT_FORBIDDEN` | 005：无权查看或导出这张对账单（第 13 节），先于查询参数检查 | `reason`: `role` / `no_nursery` / `other_nursery`；`other_nursery` 时另有 `ownNursery` |
 | 403 | `TEST_SEED_FORBIDDEN` | 旧单造数入口没带测试令牌（见“测试环境专用造数入口”） | — |
 | 403 | `TEST_CLOCK_FORBIDDEN` | 带了测试时钟头但令牌不对 | — |
 | 404 | `ORDER_NOT_FOUND` / `NOT_FOUND` | 单号（当前单号与原单号都没有）不存在 / 路径不存在 | — |
@@ -29,6 +30,7 @@
 | 405 | `METHOD_NOT_ALLOWED` | 路径存在、方法不对 | — |
 | 409 | `ORDER_STATE_CONFLICT` | 该单当前状态不能做这个操作（如“该单已结束，不能登记出园”“该单已作废，不能续寄”） | `status` |
 | 409 | `PAUSE_LOCKED` | 暂停已撤销（“这次暂停已撤销，不能再修改或撤销”）或今天晚于回园日期（“回园日期（{日期}）已过，这次暂停不能再修改或撤销”） | `reason`: `cancelled` / `returned` |
+| 409 | `JOINT_CHECKOUT_REJECTED` | 005：一起结账所选的单子里有不满足条件的（第 14 节）；“选中的单子里有 {n} 张在{日期}不能一起结账” | `orders: [{ id, reason }]` |
 | 409 | `ID_SERIAL_EXHAUSTED` | 该苗圃该年份的流水号已到 9999；“该苗圃 {yyyy} 年的单号已用完（最多 9999 张）” | — |
 | 413 / 415 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_MEDIA_TYPE` | | — |
 | 422 | `TRANSFER_CONDITIONS_NOT_MET` | 转待处置条件不全满足 | `status`、`shortfalls: [{ key, message }]` |
@@ -44,6 +46,7 @@
 | `GET /api/orders/export` | `status`、`nursery`、`q`、`phone`、`sort`（004；不接受 `page`、`pageSize`，带了按“不认识的参数”拒绝） |
 | `GET /api/orders/{id}/checkout-preview` | `date` |
 | `GET /api/orders/{id}/move-preview` | `nursery` |
+| `GET /api/statements`、`GET /api/statements/export` | `nursery`、`month`（005，第 13 节） |
 | 其他全部接口 | 无 |
 
 ### 测试时钟（只在测试环境）
@@ -61,6 +64,12 @@
 - 201 `OrderDetail`，`formalId: false`，与迁移前的行没有区别；唯一性、日期与盆栽校验、外键与检查约束照常生效。
 - 003 增加可选字段 `checkOut: { date }`：造“本次调整上线前已出园结算”的单子（003 AC6；上线前的快照没有口径记录，新代码上线后无法经产品接口造出）。带了它时，单子建好后在同一事务里写出园日、出园人（调用的账号）与结算快照；快照按**原口径**计算并去掉 `rules` 字段，与上线前保存的快照格式相同，读出时标原口径与“本次调整上线前已结算”。校验（400 `VALIDATION_FAILED`，与其他字段问题一并列出）：`checkOut 必须是对象`（`field: "checkOut"`）；`缺少 checkOut.date`、`checkOut.date 不是 YYYY-MM-DD 格式`（`field: "checkOut.date"`）；日期有效时再查 `出园日不能早于进园日`、`出园日不能晚于今天`、`上线前已结算的出园日必须早于 2027-03-01`。只建新行，不改任何已有数据。
 
+`POST /api/test-support/used-serials`（005）：按正式单号规则在某苗圃、某年份的流水上“用掉”一个号而不建单，用来核验对账单断号说明“号已用掉，没有对应的寄养单”（产品操作造不出这种状态）。
+
+- 与上面的入口相同：只在配置了测试时钟令牌时存在；要求已登录并带 `X-Test-Clock-Token`（缺少 403 `TEST_SEED_FORBIDDEN`，不对 403 `TEST_CLOCK_FORBIDDEN`）。
+- 请求体 `{ nursery, orderedOn }`：`缺少 nursery`、`nursery 必须是文字`、`缺少 orderedOn`、`orderedOn 不是 YYYY-MM-DD 格式`（400 `VALIDATION_FAILED`）。号用完时 409 `ID_SERIAL_EXHAUSTED`。
+- 201 `{ id }`：用掉的号（与新建取号同一个函数，与已有单号或原单号相同的号跳过）。只推进流水，不建单、不改任何已有数据。
+
 ## 2. 健康检查与登录
 
 - `GET /healthz` → 200 `{"ok":true}`；数据库不可用 503 `{"ok":false}`。
@@ -76,7 +85,7 @@
 
 判断日：状态、日期、说明、转待处置条件与没有自己结算的单子的盆栽一节按“今天”；结算（出园预览、登记出园、续寄链合并、续寄单作废给原单结算）按结算的出园日（所填出园日 / 链尾出园日 / 续寄日），整条续寄链同一口径。
 
-`Account` = `{ login, name, role: "frontdesk"|"supervisor", roleLabel: "前台"|"主管" }`。
+`Account` = `{ login, name, role: "frontdesk"|"supervisor"|"finance", roleLabel: "前台"|"主管"|"财务", nursery }`。005：`nursery` 为设了所属苗圃的主管的苗圃代码，其他账号为 `null`。账号配置 `AIDH_SECRET_ACCOUNTS` 每项 `{ login, name, role, password, nursery? }`：`role` 可为 `finance`；`nursery` 可省略，出现时须为非空文字（否则这一项不合格，整份不同步），只对主管生效。已登录的会话每次请求都从库里读角色与所属苗圃。
 
 ## 3. 新建寄养单
 
@@ -148,9 +157,10 @@
 | `renewedFrom`、`renewal` | 续自哪张单；已续寄时 `{ to, date, by: { name } }` |
 | `chain[]` | 整条续寄链：`{ id, status, statusLabel, checkIn, endDate, endReason: "renewal"|"checkout"|null, pauseCount, current }`；`pauseCount` 为该单未撤销的参展暂停次数（只读展示） |
 | `settlement` | 本单是已出园的链尾时为出园时存下的结算快照 `Settlement`，否则 `null` |
+| `jointCheckout` | 005：本单是某次一起结账的一张时为 `JointCheckoutView`（第 14 节），否则 `null` |
 | `settledAt` | 本单已续寄时为链上本单之后第一张有出园的单的单号，否则 `null` |
 | `noteFacts` | 同 `OrderSummary`（本次补充，详情页头部状态说明用） |
-| `actions` | `{ canCheckOut, canNotice, canRenew, canTransfer, transferDisabledReason, canPause, pauseDisabledReason, canVoid, voidDisabledReason, canMove, moveDisabledReason, moveTargets }`；`*DisabledReason` 在对应 `can*` 为 `true` 时为 `null`；非主管的 `voidDisabledReason` 一律为“只有主管能作废”；`moveTargets` 为已有苗圃去掉当前苗圃（不能转时为 `[]`） |
+| `actions` | `{ canCheckOut, canNotice, canRenew, canTransfer, transferDisabledReason, canPause, pauseDisabledReason, canVoid, voidDisabledReason, canMove, moveDisabledReason, moveTargets }`；`*DisabledReason` 在对应 `can*` 为 `true` 时为 `null`；非主管的 `voidDisabledReason` 一律为“只有主管能作废”；`moveTargets` 为已有苗圃去掉当前苗圃（不能转时为 `[]`）。005：财务账号全部 `can*` 为 `false`，`*DisabledReason` 为“财务账号只能查看，不能办理寄养单的操作”，`moveTargets: []` |
 
 转待处置条件 `conditions[].key`：`status`（当前为代管）、`custodyDays`（第 31 个代管养护日起）、`noticeCount`（约定取回日当天及之后的通知至少 2 次）、`noticeSpan`（最早与最晚有效通知相差不少于 5 天）。
 
@@ -251,3 +261,87 @@
 - 成功 200，正文为 xlsx。响应头：`Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`；`Content-Disposition: attachment; filename="orders-YYYY-MM-DD.xlsx"; filename*=UTF-8''<“寄养单清单-YYYY-MM-DD.xlsx”的百分号编码>`（日期为苗圃所在地的今天）；`Content-Length`；`X-Export-Count`（文件中的单子张数）；`Cache-Control: no-store`；以及通用安全响应头。
 - 文件：一个工作表“寄养单”，第 1 行表头 `单号、客户姓名、客户电话、苗圃、进园日、约定取回日、盆数`，第 2 行起每行一张单，顺序与 `sort` 相同。单号、苗圃为当前值；日期为 `YYYY-MM-DD` 文字；盆数为数字格；客户电话脱敏为前 3 位 + `****` + 后 4 位（如 `138****5678`）；没有客户信息的单子姓名、电话两格为空。文字格一律为内联文字（不写公式），以 `=`、`+`、`-`、`@` 开头的姓名按文字显示；XML 不允许的控制字符去掉。已作废的单子在结果里的照常导出。
 - 生成出错时 500 `INTERNAL`，不返回部分文件。日志只记方法、路由名、状态码与耗时。
+
+## 12. 财务的只读访问（005）
+
+- 财务账号能调用 `GET /api/orders`、`GET /api/orders/{id}`、`GET /api/me`，内容与主管看到的相同（含客户姓名与完整电话）；`OrderDetail.actions` 全部不可办（见第 5 节）。
+- 下列接口在路由上只放行前台与主管，财务一律 403 `FORBIDDEN_ROLE`“财务账号只能查看，不能办理寄养单的操作”，先于单号是否存在、状态、请求体与查询参数的判断，单子不变：`POST /api/orders`；`POST /api/orders/{id}/customer`、`/notices`、`/checkout`、`/transfer`、`/renewals`、`/pauses`、`/pauses/{pauseId}/end`、`/pauses/{pauseId}/cancel`、`/void`、`/moves`；`GET /api/orders/{id}/checkout-preview`、`/void-preview`、`/move-preview`；第 14 节的三个一起结账接口。
+- `GET /api/orders/export` 仍只有主管：财务同样 403“只有主管能导出寄养单清单”，浏览器直接打开时为同一说明页。
+- 前台、主管在这些接口上的结果与 005 之前相同（转待处置、作废的“只有主管能…”仍在处理时判断）；主管的所属苗圃不限制寄养单上的任何操作。
+
+## 13. 月度对账单（005）
+
+对账单不另存数据，每次查看或导出时按当时已保存的结算现算；查看与导出用同一份计算结果。
+
+### 13.1 谁能看（先于查询参数检查）
+
+| 账号 | 情况 | 结果 |
+| --- | --- | --- |
+| 未登录 | — | 401 `UNAUTHENTICATED` |
+| 前台 | 任何请求 | 403 `STATEMENT_FORBIDDEN`，`reason: "role"`，“只有财务和主管能查看对账单” |
+| 主管，没设所属苗圃 | 任何请求 | 403，`reason: "no_nursery"`，“你的账号还没有设置所属苗圃，暂时看不到对账单” |
+| 主管，所属苗圃 P | 地址里有 `nursery` 且任一取值 ≠ P（不论苗圃是否存在、取值是否合格） | 403，`reason: "other_nursery"`、`ownNursery: P`，“你只能查看所属苗圃 P 的对账单” |
+| 主管（P）且 `nursery` 缺省或为 P；财务 | — | 进入查询参数检查 |
+
+被拒时不读任何寄养单数据，响应里没有所请求苗圃的单号与金额。导出接口被拒且请求头 `Accept` 含 `text/html` 时返回 403 HTML 说明页（`public/statement-denied.html` 填入文字，全部 HTML 转义、不含脚本）：一级标题为上表的消息；`role`、`no_nursery` 的链接为“← 返回寄养单列表”（`/orders`），`other_nursery` 为“查看 P 的对账单”（`/statements?nursery=P`）。
+
+### 13.2 `GET /api/statements`
+
+| 参数 | 允许的取值 | 缺省 | 不合要求时 `reason` |
+| --- | --- | --- | --- |
+| `nursery` | 系统里已有寄养单（含已作废）上出现过的苗圃代码；主管的所属苗圃即使还没有单子也算 | 财务：按代码码点序的第一个苗圃（系统里没有寄养单时为 `null`，返回空对账单）；主管：所属苗圃 | 空值“不能为空”；其他“不是系统里已有的苗圃代码” |
+| `month` | `YYYY-MM`，在可选范围内：系统里最早的出园日所在月份（全部苗圃）到苗圃所在地的本月；还没有任何结算时只有本月 | 上个月；上个月不在范围内时为本月 | 空值“不能为空”；格式“必须是 YYYY-MM 格式的年月”；范围“不在可选范围内（{起始年月} 至 {本月}）” |
+
+形式问题（空值、格式、重复、不认识的参数）先查，苗圃是否存在、月份范围再对照数据查。错误体不回显取值。
+
+200 `Statement`：
+
+```
+Statement = {
+  nursery: string | null, month: "YYYY-MM", currentMonth: boolean,
+  generatedAt: "YYYY-MM-DDTHH:mm:ss+08:00", generatedOn: "YYYY-MM-DD",
+  choices: { nurseries: string[], nurseryFixed: boolean, months: { from: "YYYY-MM", to: "YYYY-MM" } },
+  summary: { count, legacyCount, gapCount, voidGapCount, jointCount, jointOrderCount, total },
+  groups: StatementGroup[],      // 前缀组按前缀码点序在前，旧单号组最后；没有应收行时为 []
+  totals: { care, large, surcharge, minimum, rounding, total, pausedDays }
+}
+StatementGroup = { kind: "formal", prefix, first, last, count, gapCount, voidGapCount, items: (StatementRow | StatementGap)[] }
+               | { kind: "legacy", count, items: StatementRow[] }
+StatementRow = { type: "row", id, formalId, checkOutDate, jointId, care, large, surcharge, minimum, rounding, total, pausedDays,
+                 chain: string[] | null, renewalVoided: { id, date } | null,
+                 joint: { id, others: string[], count, total } | null, backfill: { recordedOn } | null }
+StatementGap = { type: "gap", id, kind: "voided"|"other_month"|"merged"|"unsettled"|"moved"|"unused", orderId,
+                 voided: { date, by: { name }, renewalOf } | null, otherMonth: { month, checkOutDate } | null,
+                 merged: { into, month } | null, unsettled: { status, statusLabel, renewedTo } | null, moved: { newId, nursery } | null }
+```
+
+- 应收行：苗圃为该苗圃、保存的结算出园日在该月的每份结算一行（续寄链为链尾一行，`chain` 为链上单号；续寄单作废后原单按续寄日的结算列在原单，`renewalVoided`）。`total` 为结算快照的整单合计原样（一位小数），不重算。
+- 拆分（不重算，取快照逐盆的原价、倍率、天数）：`care` = Σ 原价 × 养护日数（含加价日）；`large` = Σ 原价 × (倍率 − 1) × 养护日数；`surcharge` = Σ 原价 × 倍率 × 加价日数；`minimum` = Σ 原价 × 倍率 × 保底补足天数；`rounding` = `total` − 前四项（可为负，带 `-`）。金额去掉末尾 0；`pausedDays` 为快照的暂停天数，没有时 0。
+- `backfill`：登记出园的办理日与出园日不在同一个月时为 `{ recordedOn }`；办理日为 005 上线后登记出园（含一起结账）当天、续寄单作废后的原单为作废日；005 上线前的结算没有办理日，不标。
+- 正式单号按前缀（单号去掉末 4 位流水）分组，组内按流水升序；每组最小与最大流水之间不是应收行的号逐个列为断号，按单号插在行间，`kind` 按顺序取第一条命中的：作废 → 有结算（其他月份）→ 已续寄并入某张有结算的单（`merged.month` 为该单出园月份，等于本月时 `null`）→ 已续寄、整条链还没结算（`unsettled.renewedTo` 为链尾）→ 还没结算（状态按今天）→ 转苗圃换下的号（`moved`，`orderId` 为现在的单号）→ 号已用掉、没有单子（`orderId: null`）。
+- `totals`：各列相加；`total` 一位小数。
+
+### 13.3 `GET /api/statements/export`
+
+守卫、参数、缺省与 13.2 完全相同。成功 200 xlsx：`Content-Disposition: attachment; filename="statement-YYYY-MM.xlsx"; filename*=UTF-8''<“对账单-{苗圃}-{yyyy}年{m}月.xlsx”的百分号编码>`，`Cache-Control: no-store`。
+
+一个工作表“对账单”：第 1～3 行“苗圃 | 代码”“月份（按出园日） | 2026年12月”“生成时间 | YYYY-MM-DD HH:mm”；第 4 行加粗表头（冻结到此行）`单号、出园日、一起结账、普通养护费、大盆多出、代管和待处置加价、保底补足、取整、应收、参展暂停扣掉的天数、断号、说明`；之后按页面顺序：组标题行（A 格文字）、应收行、断号行（逐个号一行，K 格“断号”或“断号·作废”，L 格说明）、旧单号组；最后一行“合计（n 张）”。金额与天数为数字格（`<v>` 为原样十进制文字）：应收用格式 `0.0`（样式 2）；取整用带正负号的格式（有小数部分样式 3 `+0.##########;-0.##########;0`，整数样式 4 `+0;-0;0`）；其他金额为通用格式。出园日为文字。文件不含客户姓名、电话、邮箱。
+
+## 14. 几张单一起结账（005）
+
+三个接口只放行前台与主管（财务 403，第 12 节）；都要求 JSON 请求体，不接受查询参数。单子列表放在请求体里。候选与预览不改数据。
+
+| 原因（按顺序取第一条；进入时那张单只查 1、4～6） |
+| --- |
+| 1 这张单没有客户信息，不能一起结账；补填客户信息后可以 |
+| 2 客户电话与 {进入时的单号}（{3-4-4 分段}）不同，不能一起结账 |
+| 3 在 {苗圃} 苗圃，与这次结账的 {苗圃} 苗圃不同，不能一起结账 |
+| 4 已作废，不能登记出园 |
+| 5 已结束，不能再登记出园 |
+| 6 按所填出园日不能登记出园：现有登记出园的全部原因，以“；”连接 |
+
+- `POST /api/joint-checkouts/options` `{ from, date, added? }` → 200 `{ from: { id, nursery, customer }, date, today, orders: JointOption[], missing: string[] }`。`orders` 依次为：`from` 本身；同一电话、同一苗圃、还没结束（没有作废、出园、续寄）的其他单（按单号）；`added` 中查到且不在前面的单（按添加先后）。`from` 没有客户信息时只有它自己。`JointOption = { id, source: "from"|"auto"|"added", nursery, status, statusLabel, checkIn, pickupDate, potCount, customer, eligible, reason }`。400：`缺少 from`、`from 必须是文字`、`缺少 出园日`、`出园日 不是 YYYY-MM-DD 格式`、`added 必须是文字组成的数组`；404 `ORDER_NOT_FOUND`。
+- `POST /api/joint-checkouts/preview` `{ from, date, orderIds }` → 200 `{ from, date, rules, orders: [{ id, total, settlement }], count, total }`：各单的 `settlement` 与单独出园预览相同（续寄链为整条链），`total` 为各单整单合计之和。400：上面 `from`、`date` 的问题；`orderIds 必须是文字组成的数组`；`至少选 2 张单才能一起结账；只结一张请用“登记出园”。`；`同一张单不能选两次`；`所选的单子里没有进入时的单 {from}`。409 `JOINT_CHECKOUT_REJECTED`：查不到（`没有单号为 {单号} 的寄养单`）或不满足上表的单逐张列出。
+- `POST /api/joint-checkouts`（确认）：请求体与 400、409 同预览。一个事务里按不变的内部序号从小到大锁住全部单子、重新检查，任一张不满足整次不办；否则取编号（`HJ` + 出园日年份两位 + 苗圃代码 + 至少三位流水，按前缀单独计数，不占寄养单单号流水），每张单按现有登记出园结算、各自保存结算与办理日，并记上编号。201 `{ jointCheckout: JointCheckoutView }`。同一请求再提交一次时这些单已结束，409；没有撤销接口。
+
+`JointCheckoutView = { id, nursery, date, recordedOn, by: { name }, count, total, orders: [{ id, status, statusLabel, total }] }`（`orders` 按单号码点序；`total` 一位小数）。

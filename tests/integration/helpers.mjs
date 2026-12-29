@@ -10,10 +10,16 @@ import { upsertAccount } from '../../src/server/accounts.mjs';
 import { setLogSink } from '../../src/server/log.mjs';
 
 export const CLOCK_TOKEN = randomBytes(24).toString('hex');
-export const PASSWORDS = { front: randomBytes(12).toString('hex'), sup: randomBytes(12).toString('hex') };
+export const PASSWORDS = {
+  front: randomBytes(12).toString('hex'), sup: randomBytes(12).toString('hex'),
+  fin: randomBytes(12).toString('hex'), nsup: randomBytes(12).toString('hex'),
+};
 export const ACCOUNTS = {
   front: { login: 'it-front', name: '测试前台', role: 'frontdesk' },
   sup: { login: 'it-sup', name: '测试主管', role: 'supervisor' },
+  // 005 编码计划第 11 节：财务与设了所属苗圃的主管
+  fin: { login: 'it-fin', name: '测试财务', role: 'finance' },
+  nsup: { login: 'it-nsup', name: '测试苗圃主管', role: 'supervisor', nursery: 'QS' },
 };
 
 // 本地时刻（苗圃时区 Asia/Shanghai）上午 9 点
@@ -30,7 +36,7 @@ export function useServer() {
     await admin.end();
     env.pool = createPool(process.env, { searchPath: env.schema });
     await migrate(env.pool);
-    for (const key of ['front', 'sup']) await upsertAccount(env.pool, { ...ACCOUNTS[key], password: PASSWORDS[key] }, 'test-setup');
+    for (const key of Object.keys(ACCOUNTS)) await upsertAccount(env.pool, { ...ACCOUNTS[key], password: PASSWORDS[key] }, 'test-setup');
     env.prevSink = setLogSink((line) => logs.push(line));
     env.server = createServer(createApp({ pool: env.pool, timeZone: 'Asia/Shanghai', testClockToken: CLOCK_TOKEN }));
     await new Promise((r) => env.server.listen(0, '127.0.0.1', r));

@@ -30,7 +30,7 @@ test('AC16 错误口令与不存在的账号同一提示；登录后 /api/me 返
   const cookie = await login('sup');
   const me = await request('GET', '/api/me', { cookie });
   assert.equal(me.status, 200);
-  assert.deepEqual(me.body.account, { login: ACCOUNTS.sup.login, name: '测试主管', role: 'supervisor', roleLabel: '主管' });
+  assert.deepEqual(me.body.account, { login: ACCOUNTS.sup.login, name: '测试主管', role: 'supervisor', roleLabel: '主管', nursery: null });
   assert.equal(me.body.sessionIdleMinutes, 480);
   assert.match(me.body.today, /^\d{4}-\d{2}-\d{2}$/);
 });

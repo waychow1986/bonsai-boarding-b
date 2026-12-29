@@ -85,7 +85,25 @@ export function renewalProblems(input, order, today) {
   return problems;
 }
 
+export const FINANCE_READ_ONLY = '财务账号只能查看，不能办理寄养单的操作';
+
 export function allowedActions(order, today, role) {
+  // 财务全部不可办（005 FR-050）；字段与前台、主管相同，不新增
+  if (role === 'finance') {
+    return {
+      canCheckOut: false,
+      canNotice: false,
+      canRenew: false,
+      canTransfer: false,
+      transferDisabledReason: FINANCE_READ_ONLY,
+      canPause: false,
+      pauseDisabledReason: FINANCE_READ_ONLY,
+      canVoid: false,
+      voidDisabledReason: FINANCE_READ_ONLY,
+      canMove: false,
+      moveDisabledReason: FINANCE_READ_ONLY,
+    };
+  }
   const status = currentStatus(order, today);
   const isSupervisor = role === 'supervisor';
   let transferDisabledReason = null;
