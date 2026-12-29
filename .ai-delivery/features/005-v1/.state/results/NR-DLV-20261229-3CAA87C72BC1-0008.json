@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出 005-v1 规格：对账单（按苗圃、月份收录已结算单，应收拆分、断号、合计、导出 xlsx）、几张单一起结账（HJ 编号、全办或全不办）、财务只读角色与主管按所属苗圃限制；R1～R17 的决定全部写入，覆盖意图 AC1～AC13，另加 AC-101～AC-110、LF-001～LF-018，没有待人决定的问题。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/005-v1/spec.md"
+  ]
+}
