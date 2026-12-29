@@ -218,6 +218,11 @@ test('002 AC-8 续寄链两段各有暂停：合并结算扣掉暂停日，段�
   await expect(table.getByRole('row', { name: new RegExp(`^续寄单 ${b}`) })).toContainText('7 个养护日；本单参展暂停 2027年2月25日至2月26日');
   await expect(page.getByLabel('已扣参展暂停')).toHaveText('已扣参展暂停 5 天');
   await expect(page.getByLabel('整单合计')).toHaveText('104.0 元');
+  // 续寄链一节：各单节点写明暂停次数，节下说明各单的暂停都扣掉（按原型）
+  const chain = page.getByRole('region', { name: '续寄链' });
+  await expect(chain.getByRole('link', { name: new RegExp(`^${a}`) })).toContainText('2027年2月1日 进园，2027年2月20日 续寄，暂停 1 次');
+  await expect(chain.getByRole('link', { name: new RegExp(`^${b}`) })).toContainText('2027年2月20日 进园，2027年3月1日 出园，暂停 1 次');
+  await expect(chain).toContainText('整条链在最后一张单出园时合并结算，各单登记的参展暂停都扣掉。');
 });
 
 test('002 AC-102 暂停期间能记通知（标“暂停期间”并计入次数）、主管能转待处置', async ({ page, context }) => {

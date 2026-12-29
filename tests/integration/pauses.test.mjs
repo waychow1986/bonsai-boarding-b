@@ -214,6 +214,9 @@ test('002 AC7 暂停与代管、待处置重叠的日子不收费不加价，其
 test('002 AC8 续寄链各单的暂停都扣掉，明细分段写明暂停；保底按全链', async () => {
   const a = await create({ pickupDate: '2027-02-10' });
   await pause(a, '2027-02-04', { start: '2027-02-05', end: '2027-02-07' });
+  const extra = await pause(a, '2027-02-11', { start: '2027-02-12', end: '2027-02-13' });
+  const extraId = extra.body.pauses.find((p) => p.start === '2027-02-12').id;
+  assert.equal((await cancel(a, extraId, '2027-02-11')).status, 200);
   const r = await as('front', '2027-02-20', 'POST', `/api/orders/${a}/renewals`, { renewDate: '2027-02-20', pickupDate: '2027-03-10' });
   assert.equal(r.status, 201);
   const b = r.body.id;
@@ -224,6 +227,9 @@ test('002 AC8 续寄链各单的暂停都扣掉，明细分段写明暂停；保
     [a, 16, 3, [{ start: '2027-02-05', end: '2027-02-07' }]], [b, 7, 2, [{ start: '2027-02-25', end: '2027-02-26' }]],
   ]);
   assert.deepEqual([s.pausedDays, s.totalCareDays, s.total], [5, 23, '104.0']);
+  // 续寄链各节点写明本单未撤销的暂停次数（原型“暂停 N 次”；撤销的不计）
+  const d = await detail(b, '2027-03-01');
+  assert.deepEqual(d.body.chain.map((c) => [c.id, c.pauseCount]), [[a, 1], [b, 1]]);
 });
 
 test('002 AC-103 续寄日落在暂停期间或早于暂停开始日时不能续寄', async () => {

@@ -4,7 +4,7 @@
 import { settle, dailyAmounts, isLargePot, potMultiplier } from '../domain/billing.mjs';
 import { daysBetween } from '../domain/dates.mjs';
 import * as D from '../domain/decimal.mjs';
-import { editableReason, pauseDays, pauseOn, pauseProblems, pauseState, yearIndex } from '../domain/pauses.mjs';
+import { activePauses, editableReason, pauseDays, pauseOn, pauseProblems, pauseState, yearIndex } from '../domain/pauses.mjs';
 import {
   currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, plainCustodyFrom, plainEarliestTransferDate, STATUS_LABELS, STATUSES,
 } from '../domain/status.mjs';
@@ -214,6 +214,7 @@ export async function buildDetail(db, order, today, account) {
         checkIn: c.checkIn,
         endDate: c.renewedOn ?? c.checkedOutOn ?? null,
         endReason: c.renewedOn ? 'renewal' : c.checkedOutOn ? 'checkout' : null,
+        pauseCount: activePauses(c).length,
         current: c.id === order.id,
       };
     }),

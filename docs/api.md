@@ -124,7 +124,7 @@
 | `checkOut` | `{ date, by: { name }, reason: "checkout"|"renewal_voided" }` 或 `null`；`renewal_voided` 表示续寄单作废时原单按续寄日出园结算 |
 | `voidedRenewal` | 本单续寄到的单已作废时 `{ id }`，否则 `null` |
 | `renewedFrom`、`renewal` | 续自哪张单；已续寄时 `{ to, date, by: { name } }` |
-| `chain[]` | 整条续寄链：`{ id, status, statusLabel, checkIn, endDate, endReason: "renewal"|"checkout"|null, current }` |
+| `chain[]` | 整条续寄链：`{ id, status, statusLabel, checkIn, endDate, endReason: "renewal"|"checkout"|null, pauseCount, current }`；`pauseCount` 为该单未撤销的参展暂停次数（只读展示） |
 | `settlement` | 本单是已出园的链尾时为出园时存下的结算快照 `Settlement`，否则 `null` |
 | `settledAt` | 本单已续寄时为链上本单之后第一张有出园的单的单号，否则 `null` |
 | `noteFacts` | 同 `OrderSummary`（本次补充，详情页头部状态说明用） |

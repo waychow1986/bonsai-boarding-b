@@ -84,9 +84,10 @@
           h('a', { class: `node${c.current ? ' cur' : ''}`, href: `/orders/${encodeURIComponent(c.id)}`, 'aria-current': c.current ? 'page' : null },
             `${c.id} `, badge(c.status, c.statusLabel),
             h('div', { class: 'small muted' }, `${fd(c.checkIn)} 进园`,
-              c.endReason === 'renewal' ? `，${fd(c.endDate)} 续寄` : c.endReason === 'checkout' ? `，${fd(c.endDate)} 出园` : '')),
+              c.endReason === 'renewal' ? `，${fd(c.endDate)} 续寄` : c.endReason === 'checkout' ? `，${fd(c.endDate)} 出园` : '',
+              c.pauseCount ? `，暂停 ${c.pauseCount} 次` : '')),
         ])),
-        h('div', { class: 'small muted mt8' }, '续寄单以续寄日为进园日，按自己的约定取回日重新判断状态；整条链在最后一张单出园时合并结算。')));
+        h('div', { class: 'small muted mt8' }, '续寄单以续寄日为进园日，按自己的约定取回日重新判断状态；整条链在最后一张单出园时合并结算，各单登记的参展暂停都扣掉。')));
     }
 
     // 左栏：基本信息、盆栽、结算
