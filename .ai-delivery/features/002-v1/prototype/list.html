@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>寄养单 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page" id="app"></div>
+<script src="app.js"></script>
+<script>
+if (requireLogin()) {
+  shell('list');
+  const map = buildState();
+  const all = [...map.values()];
+  const status = Q.get('status') || '全部';
+  const nursery = Q.get('nursery') || '';
+  const kw = (Q.get('q') || '').trim();
+  const page = Math.max(1, Number(Q.get('page')) || 1);
+  const PER = 20;
+
+  // 按单号查找：当前单号包含它，或转苗圃前的原单号包含它（区分大小写，与现有查找相同）
+  const hitFormer = (o) => kw && !o.id.includes(kw) && o.formerIds.some((x) => x.includes(kw));
+  const base = all.filter((o) => (!nursery || o.nursery === nursery) && (!kw || o.id.includes(kw) || o.formerIds.some((x) => x.includes(kw))));
+  // “全部”含已作废；其他状态标签不计已作废的单子
+  const count = (s) => base.filter((o) => s === '全部' || statusOf(o) === s).length;
+  const seq = (o) => (o.fresh ? 1e6 : 0) + dn(o.orderedOn);
+  const rows = base.filter((o) => status === '全部' || statusOf(o) === status).sort((a, b) => seq(b) - seq(a) || b.id.localeCompare(a.id));
+  const pages = Math.max(1, Math.ceil(rows.length / PER));
+  const cur = Math.min(page, pages);
+  const shown = rows.slice((cur - 1) * PER, cur * PER);
+  const keep = { status: status === '全部' ? '' : status, nursery, q: kw };
+
+  const tabs = ['全部', ...STATUSES].map((s) =>
+    `<a href="${href('list.html', { ...keep, status: s === '全部' ? '' : s, page: '' })}" class="${s === status ? 'active' : ''}" data-status="${s}">${s}<span class="cnt">${count(s)}</span></a>`).join('');
+
+  const lastNote = (o) => { const n = o.notices.map((x) => x.d).sort().pop(); return n ? fmd(n) + `（共 ${o.notices.length} 次）` : '<span class="muted">—</span>'; };
+  const created = Q.get('created');
+  const body = shown.map((o) => {
+    const s = statusOf(o);
+    const ready = s === '代管' && transferCheck(o).ok;
+    const sub = [];
+    if (o.renewOf) sub.push(`续自 ${map.get(o.renewOf).id}`);
+    if (o.formerIds.length) sub.push(`原单号 ${o.formerIds.join('、')}`);
+    else if (o.moves.length) sub.push(`${fmd(o.moves[o.moves.length - 1].d)}由 ${o.moves[o.moves.length - 1].from} 转入（旧单，单号不变）`);
+    return `<tr class="${o.id === created ? 'hl' : ''}${s === '已作废' ? ' voided' : ''}">
+      <td><a class="mono" href="${href('detail.html', { id: o.id })}">${o.id}</a>${sub.length ? `<div class="small muted">${sub.join('；')}${hitFormer(o) ? ' <span class="tag moved">按原单号找到</span>' : ''}</div>` : ''}</td>
+      <td>${o.nursery}${o.moves.length ? ' <span class="tag moved" title="转过苗圃">转入</span>' : ''}</td>
+      <td class="nowrap">${fd(o.checkIn)}</td>
+      <td class="nowrap">${fd(o.pickupDate)}</td>
+      <td class="num">${o.pots.length}</td>
+      <td>${badge(s)}</td>
+      <td class="small">${statusNote(o, map)}${ready ? ' <span class="tag ready">可转待处置</span>' : ''} ${pauseTag(o)}</td>
+      <td class="small">${lastNote(o)}</td>
+      <td class="nowrap"><a href="${href('detail.html', { id: o.id })}">查看</a></td>
+    </tr>`;
+  }).join('');
+
+  const empty = `<div class="empty"><div class="icon">🪴</div>
+    ${base.length === 0 && (kw || nursery) ? `没有找到${kw ? `单号含“${esc(kw)}”` : ''}${nursery ? `苗圃 ${nursery} ` : ''}的寄养单。单号区分大小写，正式单号形如 JY27HQ0007。` :
+      status === '全部' ? '还没有寄养单。' : `目前没有“${status}”的寄养单。`}
+    ${(kw || nursery || status !== '全部') ? `<div style="margin-top:8px"><a href="${href('list.html')}">清除筛选</a></div>` : ''}</div>`;
+
+  const pager = `<div class="pager"><span class="muted" role="status">共 ${rows.length} 张${pages > 1 ? '，每页 20 张' : ''}</span>${pages > 1 ? `<span class="pages">${
+    Array.from({ length: pages }, (_, i) => i + 1).map((n) => n === cur ? `<span class="cur">${n}</span>` : `<a href="${href('list.html', { ...keep, page: n })}">${n}</a>`).join('')}</span>` : ''}</div>`;
+
+  const createdOrder = created && findById(map, created);
+  document.getElementById('app').innerHTML = `
+    ${createdOrder ? `<div class="alert ok">寄养单已保存，系统给的单号是 <b class="mono" style="font-size:16px">${esc(created)}</b>，状态为“${statusOf(createdOrder.o)}”。请把单号告诉客户。</div>` : ''}
+    <div class="page-head">
+      <div><h1>寄养单</h1><div class="muted">状态按今天（${fd(TODAY)}）自动判断；作废的单子在“全部”和“已作废”里能查到</div></div>
+      <a class="btn primary" href="${href('new.html')}">＋ 新建寄养单</a>
+    </div>
+    <div class="card">
+      <div class="tabs" id="status-tabs" role="tablist" aria-label="按状态筛选">${tabs}</div>
+      <form class="toolbar" id="filter">
+        <input type="search" name="q" aria-label="按单号查找" placeholder="按单号查找（含原单号）" value="${esc(kw)}" style="width:230px">
+        <select name="nursery" aria-label="苗圃"><option value="">全部苗圃</option>
+          ${NURSERY_CODES.map((n) => `<option${n === nursery ? ' selected' : ''}>${n}</option>`).join('')}</select>
+        <button class="btn" type="submit">查找</button>
+        <span class="muted small" style="margin-left:auto">正式单号：JY + 年份两位 + 苗圃代码 + 四位流水号；旧单保持原单号</span>
+      </form>
+      ${shown.length ? `<table id="orders" aria-label="寄养单列表"><thead><tr><th>单号</th><th>苗圃</th><th>进园日</th><th>约定取回日</th><th class="num">盆数</th><th>状态</th><th>说明</th><th>最近通知</th><th></th></tr></thead>
+        <tbody>${body}</tbody></table>${pager}` : empty}
+    </div>`;
+  document.getElementById('filter').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    location.href = href('list.html', { status: keep.status, q: f.get('q').trim(), nursery: f.get('nursery') });
+  });
+}
+</script>
+</body>
+</html>

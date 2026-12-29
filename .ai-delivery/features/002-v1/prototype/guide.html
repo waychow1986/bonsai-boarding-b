@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>原型导览 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page" id="app"></div>
+<script src="app.js"></script>
+<script>
+(() => {
+  if (!ME) { location.replace('guide.html?as=front'); return; }
+  shell('');
+  const L = (text, page, params) => `<a href="${href(page, params)}">${text}</a>`;
+  const S = (text, page, params, role) => {
+    const p = new URLSearchParams(href(page, params).split('?')[1] || ''); p.set('as', role);
+    return `<a href="${page}?${p}">${text}</a>`;
+  };
+  const scn = [
+    ['AC1', '登记参展暂停', `${L('JY27HQ0001（在养，没有暂停）', 'detail.html', { id: 'JY27HQ0001' })}：点“＋ 登记参展暂停”，填开始日期与回园日期保存，暂停记录显示起止日期和登记人。`],
+    ['AC2', '不受理的情况', `${L('JY27HQ0002（2027 年已暂停 2 次，其中一次恰好 14 天）', 'detail.html', { id: 'JY27HQ0002' })}：再登记一次 2027 年的暂停，提示同年已 2 次；登记 2028 年开始的则可以。
+      在 ${L('JY27HQ0001', 'detail.html', { id: 'JY27HQ0001' })} 试：超过 14 天、回园日期不晚于开始日期、开始日期早于进园日。
+      ${L('JY27HQ0004', 'detail.html', { id: 'JY27HQ0004' })} 已有 3月8日–14日 的暂停，试重叠的日期。
+      待处置 ${L('2026110809', 'detail.html', { id: '2026110809' })}、已结束 ${L('JY26HQ0001', 'detail.html', { id: 'JY26HQ0001' })}、已作废 ${L('JY27HQ0005', 'detail.html', { id: 'JY27HQ0005' })} 的登记按钮不可用，写明原因。`],
+    ['AC3', '修改回园日期、撤销', `${L('JY27HQ0004（3月8日–14日暂停中）', 'detail.html', { id: 'JY27HQ0004' })}：今天 3 月 10 日可以修改回园日期或撤销；页顶把“今天”换成 3 月 15 日，就不能再改了。这张单还有一条已撤销的暂停。`],
+    ['AC4', '含暂停的出园结算', `${L('JY27HQ0003', 'detail.html', { id: 'JY27HQ0003' })}：点“登记出园”，预览里 3月3日–6日 单独一行“参展暂停期间”，不计养护日、金额为 0。`],
+    ['AC5', '保底', `${L('JY27QS0002（已出园）', 'detail.html', { id: 'JY27QS0002' })}：2月21日–25日 5 个养护日，其中 3 天暂停，按 3 个养护日计，补足 1 个按原价与大盆倍率、不翻倍，合计 34.5 元。`],
+    ['AC6', '状态与推后的日期', `${L('JY27HQ0003（约定取回日 3月1日，暂停 3月3日–6日）', 'detail.html', { id: 'JY27HQ0003' })}：状态待取，代管起始日从 3月9日 推后到 3月13日，最早可转待处置日也推后；${L('列表里同样显示', 'list.html', { q: 'JY27HQ0003' })}。把“今天”换成 3 月 14 日，变为代管。`],
+    ['AC7', '暂停与代管重叠', `${L('2026112518（代管，2月14日–20日暂停）', 'detail.html', { id: '2026112518' })}：登记出园预览中，暂停的 7 天不计、不加价，其余代管日“加价 ×2”；转待处置条件里代管养护日不含暂停日，最早可转日 3月17日（原为 3月10日）。`],
+    ['AC8', '续寄链合并结算', `${L('JY27QS0001（续自旧单 2026112003）', 'detail.html', { id: 'JY27QS0001' })}：原单与续寄单各有一次暂停；点“登记出园”，明细按单分段，看得出每段暂停属于哪张单。`],
+    ['AC9', '自动给号', `${L('新建寄养单', 'new.html')}：没有单号输入框，按苗圃和下单日期显示前缀。苗圃 HQ、下单日期 2027 年保存后是 JY27HQ0007（0005 已作废、0006 已转走，都不重用）；QS 是 JY27QS0004；下单日期改成 2026 年是 JY26HQ0003。续寄单号同样自动给。`],
+    ['AC10', '旧单不变', `${L('按“2026”查找', 'list.html', { q: '2026' })}：上线前的旧单保持手填的单号，能打开。`],
+    ['AC11', '主管作废', `以主管身份打开 ${S('JY27HQ0001', 'detail.html', { id: 'JY27HQ0001' }, 'sup')}，点“作废”，不填原因不能确认。已作废的样子：${L('JY27HQ0005', 'detail.html', { id: 'JY27HQ0005' })}；${L('列表“已作废”标签', 'list.html', { status: '已作废' })}。已结束的单子没有作废按钮。`],
+    ['AC12', '前台不能作废', `以前台身份打开 ${S('JY27HQ0001', 'detail.html', { id: 'JY27HQ0001' }, 'front')}：“作废”按钮不可用，注明只有主管能作废。`],
+    ['AC13', '作废后不能再办', `${L('JY27HQ0005', 'detail.html', { id: 'JY27HQ0005' })}：没有通知、暂停、出园、续寄、转苗圃、转待处置的可用操作，页面写明已作废。`],
+    ['AC14', '转苗圃', `已转的正式单：${L('JY27QS0003（原单号 JY27HQ0006）', 'detail.html', { id: 'JY27QS0003' })}；${L('按原单号 JY27HQ0006 查找', 'list.html', { q: 'JY27HQ0006' })}也能找到。
+      自己试：在 ${L('JY27HQ0003', 'detail.html', { id: 'JY27HQ0003' })} 点“转苗圃”选 QS，新号 JY27QS0004。旧单：${L('2026101502', 'detail.html', { id: '2026101502' })} 转后单号不变；已转过的旧单 ${L('2026102207', 'detail.html', { id: '2026102207' })}。`],
+  ];
+  document.getElementById('app').innerHTML = `
+    <h1>原型导览</h1>
+    <div class="muted" style="margin-bottom:16px">按意图的验收标准逐条给出场景入口。演示的“今天”默认 2027 年 3 月 10 日；2026 年 12 月 1 日起登记的单子用正式单号，之前的是旧单。</div>
+    <div class="card"><h2>场景</h2><table class="scn"><thead><tr><th>验收</th><th>看什么</th><th>入口与操作</th></tr></thead>
+      <tbody>${scn.map(([a, b, c]) => `<tr><td>${a}</td><td style="white-space:nowrap">${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
+    <div class="card"><h2>原型里出现、意图没有的规则（待产品负责人决定）</h2>
+      <div class="small muted" style="margin-bottom:8px">原型先按推荐做法画出，页面上以紫色虚线“待定 R…”标出。</div>
+      <table class="scn"><thead><tr><th>编号</th><th>推荐做法（已画出）</th><th>状态</th></tr></thead>
+      <tbody>${Object.entries(RULES).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td><td><span class="tbd">待定</span></td></tr>`).join('')}</tbody></table></div>`;
+})();
+</script>
+</body>
+</html>

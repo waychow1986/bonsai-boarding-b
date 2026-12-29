@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>寄养单详情 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page" id="app"></div>
+<script src="app.js"></script>
+<script>
+// 结算明细：按续寄链分段，每段按“状态 + 是否暂停”连续的日期合并成行；暂停期间单独成行，写明起止日期，不计养护日、不收费
+function renderSettlement(st, opts = {}) {
+  const cols = 4 + st.pots.length;
+  const potHead = st.pots.map((p) => `<th class="num">盆 ${p.no}<div class="small muted" style="font-weight:400">${p.diameterCm} 厘米 · ${money(p.unit)} 元/日</div></th>`).join('');
+  let rows = '';
+  for (const seg of st.segments) {
+    if (st.segments.length > 1) {
+      const isFinal = seg.order === st.chain[st.chain.length - 1];
+      rows += `<tr class="seg-head"><td colspan="${cols}"><span class="mono">${seg.order.id}</span>（${seg.order.renewOf ? '续寄单' : '原单'}）：${fd(seg.from)}进园，${isFinal ? fd(seg.to) + '出园' : fd(seg.to) + '续寄（养护日截止到续寄日，含当天）'}，${seg.days} 个养护日${seg.pauses.length ? `；本单参展暂停 ${seg.pauses.map((p) => frange(p.start, p.end)).join('、')}` : ''}</td></tr>`;
+    }
+    if (!seg.runs.length) rows += `<tr><td colspan="${cols}" class="muted">本段没有养护日（进园当天不计）</td></tr>`;
+    for (const r of seg.runs) {
+      if (r.pause) {
+        const whole = r.from === r.pause.start && r.to === r.pause.end;
+        rows += `<tr class="pause"><td>${frange(r.from, r.to)}</td><td>${badge(r.status)}</td><td class="num">0<div class="small">暂停 ${r.days} 天</div></td>
+          <td><span class="tag pause">参展暂停期间</span><div class="small">暂停 ${frange(r.pause.start, r.pause.end)}${whole ? '' : '（部分）'}，开始当天和回园当天都不计；不收养护费，不加价</div></td>
+          ${st.pots.map(() => '<td class="num">0</td>').join('')}</tr>`;
+      } else {
+        rows += `<tr class="${r.sur ? 'sur' : ''}"><td>${frange(r.from, r.to)}</td><td>${badge(r.status)}</td><td class="num">${r.days}</td>
+          <td>${r.sur ? '<span class="surcharge">加价 ×2</span>' : '原价'}</td>
+          ${st.pots.map((p) => `<td class="num">${money(runAmount(p, r))}</td>`).join('')}</tr>`;
+      }
+    }
+  }
+  if (st.fillDays) {
+    rows += `<tr><td>保底补足</td><td class="small muted">全${st.segments.length > 1 ? '链' : '单'}扣掉暂停日后只有 ${st.totalDays} 个养护日，按 3 个计</td><td class="num">${st.fillDays}</td><td>原价（不翻倍）</td>
+      ${st.pots.map((p) => `<td class="num">${money(p.unit * st.fillDays)}</td>`).join('')}</tr>`;
+  }
+  rows += `<tr class="total-row"><td colspan="2">逐盆金额（不取整）</td><td class="num">${st.totalDays + st.fillDays}</td><td></td>
+    ${st.pots.map((p) => `<td class="num">${money(p.amount)}</td>`).join('')}</tr>`;
+
+  const potRows = st.pots.map((p) => `<tr><td>盆 ${p.no}</td><td class="num">${p.diameterCm} 厘米</td><td class="num">${p.dailyPrice.toFixed(2)}</td>
+    <td>${p.mult === 15 ? '大盆 ×1.5' : '—'}</td><td class="num">${p.plain + st.fillDays}</td><td class="num">${p.surDays}</td>
+    <td class="num"><b>${money(p.amount)}</b></td></tr>`).join('');
+
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px">
+      <div>${opts.title || ''}<div class="muted small">养护日：进园当天不计，出园当天计；参展暂停从开始日到回园日（两头都含）不计养护日、不收费也不加价；
+        扣掉暂停日后整${st.segments.length > 1 ? '链' : '单'}不足 3 个养护日按 3 个计；盆径 40 厘米及以上按 1.5 倍；代管、待处置的养护日翻倍</div></div>
+      <div style="text-align:right;white-space:nowrap"><div class="muted small">整单合计（四舍五入到角）</div><div class="big-total" aria-label="整单合计">${jiao(st.total)} 元</div>
+        <div class="muted small" aria-label="逐盆相加">逐盆相加 ${money(st.sum)} 元</div>
+        ${st.pausedDays ? `<div class="small" style="color:#5a32a3">已扣参展暂停 ${st.pausedDays} 天</div>` : ''}</div>
+    </div>
+    <h3>每盆小计</h3>
+    <table aria-label="每盆小计"><thead><tr><th>盆</th><th class="num">盆径</th><th class="num">日单价（元）</th><th>倍率</th><th class="num">原价养护日</th><th class="num">加价养护日</th><th class="num">金额（元）</th></tr></thead>
+      <tbody>${potRows}</tbody></table>
+    <h3>按日期的明细${st.segments.length > 1 ? `（续寄链合并结算，共 ${st.segments.length} 段，只收这一次）` : ''}</h3>
+    <table aria-label="按日期的明细"><thead><tr><th>日期</th><th>当时状态</th><th class="num">养护日</th><th>计价</th>${potHead}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+</script>
+<script src="detail.js"></script>
+</body>
+</html>
