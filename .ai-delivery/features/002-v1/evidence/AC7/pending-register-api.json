@@ -1,0 +1,10 @@
+{
+ "status": 409,
+ "body": {
+  "error": {
+   "code": "ORDER_STATE_CONFLICT",
+   "message": "该单当前状态是“待处置”，不能登记参展暂停（只受理在养、待取、代管的单子）",
+   "status": "pending_disposal"
+  }
+ }
+}

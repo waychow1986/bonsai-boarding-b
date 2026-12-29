@@ -10,7 +10,7 @@
   const nurseries = list.ok ? list.data.nurseries : [];
   clear(app);
 
-  const NAMES = { id: '单号', nursery: '苗圃', orderedOn: '下单日期', checkIn: '进园日', pickupDate: '约定取回日' };
+  const NAMES = { nursery: '苗圃', orderedOn: '下单日期', checkIn: '进园日', pickupDate: '约定取回日' };
   const errBox = {};
   const inputs = {};
   const field = (key, input, hint) => {
@@ -50,11 +50,17 @@
     return tr;
   }
 
+  // 单号由系统在保存时给出（002 FR-033、LF-001）：这里只显示随苗圃、下单日期变化的前缀
+  const prefix = h('span', { class: 'prefix' });
+  const idBox = h('div', { class: 'field' }, h('div', { class: 'label', id: 'id-label' }, '单号'),
+    h('div', { class: 'idbox', role: 'group', 'aria-label': '单号（自动生成）' }, prefix,
+      h('span', { class: 'small muted' }, '保存后自动生成，不能手改')),
+    h('div', { class: 'hint' }, '正式单号：JY + 下单年份两位 + 苗圃代码 + 四位流水号'));
   const form = h('form', { class: 'card', novalidate: true },
     h('div', { class: 'grid2' },
-      field('id', h('input', { type: 'text', placeholder: '例如 JY26QS0135', autocomplete: 'off' }), '不能与已有单号（含续寄单号）重复'),
-      field('nursery', h('input', { type: 'text', list: 'nurseries', placeholder: '苗圃代码，例如 QS', autocomplete: 'off' }), '苗圃代码，与已有单子的写法一致'),
-      field('orderedOn', dateInput(today)),
+      idBox,
+      field('nursery', h('input', { type: 'text', list: 'nurseries', placeholder: '苗圃代码，例如 QS', autocomplete: 'off' }), '苗圃代码，与已有单子的写法一致；就是单号里的苗圃代码'),
+      field('orderedOn', dateInput(today), '单号的年份取下单日期的年份'),
       field('checkIn', dateInput(today), '进园当天不计养护日'),
       field('pickupDate', dateInput(''), '不能早于进园日，可以同一天；从这天起为“待取”，之后第 8 个养护日起为“代管”')),
     h('datalist', { id: 'nurseries' }, nurseries.map((n) => h('option', { value: n }))),
@@ -66,11 +72,16 @@
     h('button', { type: 'button', class: 'btn small mt8', onclick: () => addRow().querySelector('.dia').focus() }, '＋ 再加一盆'),
     h('div', { class: 'form-actions' }, h('a', { class: 'btn', href: '/orders' }, '取消'), h('button', { class: 'btn primary', type: 'submit' }, '保存')));
   addRow();
+  const refreshPrefix = () => clear(prefix).append(...idPreview(inputs.nursery.value.trim(), inputs.orderedOn.value));
+  inputs.nursery.addEventListener('input', refreshPrefix);
+  inputs.orderedOn.addEventListener('input', refreshPrefix);
+  inputs.orderedOn.addEventListener('change', refreshPrefix);
+  refreshPrefix();
 
   append(app, [
     h('div', { class: 'small' }, h('a', { href: '/orders' }, '← 寄养单列表')),
     h('div', { class: 'page-head mt8' }, h('div', {}, h('h1', {}, '新建寄养单'),
-      h('div', { class: 'muted' }, '字段和校验与现有登记规则相同；保存后状态按日期自动判断'))),
+      h('div', { class: 'muted' }, '单号不用填，保存时系统自动给号；保存后状态按日期自动判断'))),
     errors, form]);
 
   function showProblems(problems) {
@@ -96,7 +107,7 @@
     e.preventDefault();
     const v = (k) => inputs[k].value.trim();
     const body = {
-      id: v('id'), nursery: v('nursery'), orderedOn: v('orderedOn'), checkIn: v('checkIn'), pickupDate: v('pickupDate'),
+      nursery: v('nursery'), orderedOn: v('orderedOn'), checkIn: v('checkIn'), pickupDate: v('pickupDate'),
       pots: [...tbody.rows].map((tr) => ({ diameterCm: tr.querySelector('.dia').value.trim(), dailyPrice: tr.querySelector('.price').value.trim() })),
     };
     // 先在页面上按现有登记规则检查一遍（只为提示）；保存时以服务端校验为准
@@ -112,7 +123,7 @@
     const r = await api('POST', '/api/orders', body);
     submit.disabled = false;
     if (r.ok) {
-      setFlash(`寄养单 ${r.data.id} 已保存，状态为“${r.data.statusLabel}”。`, { highlight: r.data.id });
+      setFlash(`寄养单已保存，系统给的单号是 ${r.data.id}，状态为“${r.data.statusLabel}”。`, { highlight: r.data.id, newId: r.data.id, statusLabel: r.data.statusLabel });
       location.assign('/orders');
       return;
     }

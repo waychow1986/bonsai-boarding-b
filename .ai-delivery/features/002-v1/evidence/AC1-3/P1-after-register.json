@@ -1,0 +1,34 @@
+[
+ {
+  "id": "43",
+  "start": "2026-02-15",
+  "end": "2026-02-28",
+  "days": 14,
+  "state": "upcoming",
+  "yearIndex": 1,
+  "createdOn": "2026-02-10",
+  "createdBy": {
+   "name": "核验前台"
+  },
+  "edits": [],
+  "cancelled": null,
+  "editable": true,
+  "lockedReason": null
+ },
+ {
+  "id": "44",
+  "start": "2026-03-01",
+  "end": "2026-03-05",
+  "days": 5,
+  "state": "upcoming",
+  "yearIndex": 2,
+  "createdOn": "2026-02-10",
+  "createdBy": {
+   "name": "核验前台"
+  },
+  "edits": [],
+  "cancelled": null,
+  "editable": true,
+  "lockedReason": null
+ }
+]

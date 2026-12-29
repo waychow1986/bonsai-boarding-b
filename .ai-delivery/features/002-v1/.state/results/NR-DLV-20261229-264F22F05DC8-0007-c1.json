@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "stepId": "prototype",
+  "result": "continue",
+  "reply": "第 2 轮原型已更新，入口仍是 prototype/index.html。\n\n按您对 R9 的回答（续寄单作废时，原单在续寄日按出园结算，不能漏收）改了：\n- 主管作废续寄单时，对话框先显示原单按续寄日出园的结算预览，包括续寄链前面各段和各单的参展暂停。\n- 原单详情页的出园日显示续寄日，并注明“续寄单作废，按续寄日出园结算”；结算区显示完整明细和办理人。列表说明栏同样标出。\n- 已作废的续寄单详情页写明原单已按续寄日结算，并链接过去。\n- 新增演示：旧单 2026112209 续寄到 JY27BH0001，后者已作废；原单按 2027年2月15日 结算，合计 920.0 元，已扣参展暂停 5 天。也可以以主管身份作废 JY27QS0001 来试。原型导览里有入口。\n\n这次改动引出一条新的待定规则，请决定：\n- R12 续寄单作废时原单按续寄日出园结算的办理方式：结算何时生成、出园日与办理人怎么记、续寄链前面各段与暂停如何计入？推荐：作废续寄单时自动生成并保存原单的结算：出园日记为续寄日，办理人记为作废的主管；续寄链前面各段（含各单的参展暂停）合并结算，按全链判断 3 天保底；作废对话框先预览这份结算，原单详情页显示结算明细，按整单合计线下收取。备选：作废时不自动结算，原单改回可办理状态，由前台另行按续寄日登记出园；只结算被作废续寄单的直接原单这一段，不合并续寄链更前面的段。",
+  "summary": "第 2 轮原型：按 R9 的回答，作废续寄单时原单按续寄日出园结算并显示明细，新增待定规则 R12。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/prototype/index.html",
+    ".ai-delivery/features/002-v1/prototype/list.html",
+    ".ai-delivery/features/002-v1/prototype/new.html",
+    ".ai-delivery/features/002-v1/prototype/detail.html",
+    ".ai-delivery/features/002-v1/prototype/detail.js",
+    ".ai-delivery/features/002-v1/prototype/guide.html",
+    ".ai-delivery/features/002-v1/prototype/app.js",
+    ".ai-delivery/features/002-v1/prototype/app.css",
+    ".ai-delivery/features/002-v1/prototype/ROUNDS.md"
+  ],
+  "prototype": {
+    "entry": "prototype/index.html",
+    "round": 2,
+    "commitSha": null,
+    "newRules": [
+      {
+        "id": "R12",
+        "rule": "续寄单作废时原单按续寄日出园结算的办理方式：结算何时生成、出园日与办理人怎么记、续寄链前面各段与暂停如何计入",
+        "recommended": "作废续寄单时自动生成并保存原单的结算：出园日记为续寄日，办理人记为作废的主管；续寄链前面各段（含各单的参展暂停）合并结算，按全链判断 3 天保底；作废对话框先预览这份结算，原单详情页显示结算明细，按整单合计线下收取",
+        "alternatives": [
+          "作废时不自动结算，原单改回可办理状态，由前台另行按续寄日登记出园",
+          "只结算被作废续寄单的直接原单这一段，不合并续寄链更前面的段"
+        ],
+        "drawn": true
+      }
+    ]
+  }
+}

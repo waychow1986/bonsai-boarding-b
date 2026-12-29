@@ -92,7 +92,8 @@ export function uid(prefix = 'IT') {
   return `${prefix}${randomBytes(3).toString('hex').toUpperCase()}${counter}`;
 }
 
-export const orderBody = (id, over = {}) => ({
-  id, nursery: 'QS', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10',
+// 新建请求体：单号由系统给，不带 id（002 FR-033）
+export const orderBody = (over = {}) => ({
+  nursery: 'QS', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10',
   pots: [{ diameterCm: 30, dailyPrice: 4 }], ...over,
 });

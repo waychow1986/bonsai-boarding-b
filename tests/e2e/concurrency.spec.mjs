@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { at, cleanup, createOrder, prefixFor, setNow } from './support/env.mjs';
+import { at, cleanup, createOrder, setNow } from './support/env.mjs';
 
-const P = prefixFor('CC');
+// 用例码：本文件的单子都建在本次运行专用的苗圃 nurseryFor(P) 下
+const P = 'CC';
 test.afterAll(() => cleanup(P));
 
 test('AC-117 两个账号同时打开同一张代管单，先后提交出园，第二个被告知已结束', async ({ browser }) => {
-  const id = `${P}1`;
-  await createOrder(id);
+  const id = await createOrder(P);
   const ctxA = await browser.newContext();
   const ctxB = await browser.newContext();
   const a = await ctxA.newPage();

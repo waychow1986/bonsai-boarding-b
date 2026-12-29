@@ -1,0 +1,148 @@
+{
+ "id": "JY26PZ0007",
+ "status": "closed",
+ "checkOut": {
+  "date": "2026-08-05",
+  "by": {
+   "name": "核验主管"
+  },
+  "reason": "renewal_voided"
+ },
+ "renewal": {
+  "to": "JY26PZ0008",
+  "date": "2026-08-05",
+  "by": {
+   "name": "核验前台"
+  }
+ },
+ "voidedRenewal": {
+  "id": "JY26PZ0008"
+ },
+ "settlement": {
+  "pots": [
+   {
+    "amount": "30",
+    "baseDays": 3,
+    "position": 1,
+    "dailyPrice": "10",
+    "diameterCm": "30",
+    "multiplier": "1",
+    "surchargedDays": 0
+   },
+   {
+    "amount": "36",
+    "baseDays": 3,
+    "position": 2,
+    "dailyPrice": "8",
+    "diameterCm": "45",
+    "multiplier": "1.5",
+    "surchargedDays": 0
+   }
+  ],
+  "total": "66.0",
+  "merged": true,
+  "minimum": {
+   "applied": true,
+   "topUpDays": 1,
+   "potAmounts": [
+    "10",
+    "12"
+   ]
+  },
+  "segments": [
+   {
+    "rows": [
+     {
+      "to": "2026-08-02",
+      "days": 1,
+      "from": "2026-08-02",
+      "pause": {
+       "end": "2026-08-03",
+       "start": "2026-08-02"
+      },
+      "paused": true,
+      "status": "boarding",
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "surcharged": false,
+      "statusLabel": "在养"
+     },
+     {
+      "to": "2026-08-03",
+      "days": 1,
+      "from": "2026-08-03",
+      "pause": {
+       "end": "2026-08-03",
+       "start": "2026-08-02"
+      },
+      "paused": true,
+      "status": "awaiting_pickup",
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "surcharged": false,
+      "statusLabel": "待取"
+     },
+     {
+      "to": "2026-08-04",
+      "days": 1,
+      "from": "2026-08-04",
+      "pause": null,
+      "paused": false,
+      "status": "awaiting_pickup",
+      "potAmounts": [
+       "10",
+       "12"
+      ],
+      "surcharged": false,
+      "statusLabel": "待取"
+     }
+    ],
+    "pauses": [
+     {
+      "end": "2026-08-03",
+      "start": "2026-08-02"
+     }
+    ],
+    "checkIn": "2026-08-01",
+    "endDate": "2026-08-04",
+    "orderId": "JY26PZ0006",
+    "careDays": 1,
+    "endReason": "renewal",
+    "pausedDays": 2
+   },
+   {
+    "rows": [
+     {
+      "to": "2026-08-05",
+      "days": 1,
+      "from": "2026-08-05",
+      "pause": null,
+      "paused": false,
+      "status": "awaiting_pickup",
+      "potAmounts": [
+       "10",
+       "12"
+      ],
+      "surcharged": false,
+      "statusLabel": "待取"
+     }
+    ],
+    "pauses": [],
+    "checkIn": "2026-08-04",
+    "endDate": "2026-08-05",
+    "orderId": "JY26PZ0007",
+    "careDays": 1,
+    "endReason": "checkout",
+    "pausedDays": 0
+   }
+  ],
+  "pausedDays": 2,
+  "checkOutDate": "2026-08-05",
+  "totalCareDays": 2,
+  "unroundedTotal": "66"
+ }
+}

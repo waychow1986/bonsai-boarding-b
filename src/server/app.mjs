@@ -21,6 +21,7 @@ const CONTENT_TYPES = {
 const PUBLIC_ASSETS = new Set(['app.css', 'app.js', 'login.js', 'favicon.svg']);
 
 const ID = '([^/]+)';
+const PAUSE_ID = '([1-9][0-9]{0,17})';
 
 const API_ROUTES = [
   { method: 'GET', path: /^\/healthz$/, name: '/healthz', auth: false, handler: health },
@@ -38,6 +39,30 @@ const API_ROUTES = [
   { method: 'POST', path: new RegExp(`^/api/orders/${ID}/checkout$`), name: '/api/orders/:id/checkout', body: true, handler: api.postCheckoutHandler },
   { method: 'POST', path: new RegExp(`^/api/orders/${ID}/transfer$`), name: '/api/orders/:id/transfer', body: true, handler: api.postTransferHandler },
   { method: 'POST', path: new RegExp(`^/api/orders/${ID}/renewals$`), name: '/api/orders/:id/renewals', body: true, handler: api.postRenewalHandler },
+  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/pauses$`), name: '/api/orders/:id/pauses', body: true, handler: api.postPauseHandler },
+  {
+    method: 'POST', path: new RegExp(`^/api/orders/${ID}/pauses/${PAUSE_ID}/end$`), name: '/api/orders/:id/pauses/:pauseId/end',
+    body: true, handler: api.postPauseEndHandler,
+  },
+  {
+    method: 'POST', path: new RegExp(`^/api/orders/${ID}/pauses/${PAUSE_ID}/cancel$`), name: '/api/orders/:id/pauses/:pauseId/cancel',
+    body: true, handler: api.postPauseCancelHandler,
+  },
+  { method: 'GET', path: new RegExp(`^/api/orders/${ID}/void-preview$`), name: '/api/orders/:id/void-preview', handler: api.voidPreviewHandler },
+  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/void$`), name: '/api/orders/:id/void', body: true, handler: api.postVoidHandler },
+  {
+    method: 'GET', path: new RegExp(`^/api/orders/${ID}/move-preview$`), name: '/api/orders/:id/move-preview',
+    query: api.MOVE_PREVIEW_QUERY, handler: api.movePreviewHandler,
+  },
+  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/moves$`), name: '/api/orders/:id/moves', body: true, handler: api.postMoveHandler },
+];
+
+// 只在配置了测试令牌时存在（正式环境与模拟运行没有这个入口，002 编码计划 7.3）
+const TEST_SUPPORT_ROUTES = [
+  {
+    method: 'POST', path: /^\/api\/test-support\/legacy-orders$/, name: '/api/test-support/legacy-orders',
+    body: true, handler: api.createLegacyOrderHandler,
+  },
 ];
 
 const PAGE_ROUTES = [
@@ -66,6 +91,7 @@ function decodeParam(raw) {
 
 export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = null, realNow } = {}) {
   const clock = createClock({ timeZone, testClockToken, realNow });
+  const apiRoutes = testClockToken ? [...API_ROUTES, ...TEST_SUPPORT_ROUTES] : API_ROUTES;
   const files = new Map();
   for (const name of readdirSync(PUBLIC_DIR)) {
     const ext = name.slice(name.lastIndexOf('.'));
@@ -91,6 +117,7 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
       if (id === null) throw new HttpError(404, 'ORDER_NOT_FOUND', '找不到该寄养单');
       ctx.params.id = id;
     }
+    if (match[2] !== undefined) ctx.params.pauseId = match[2];
     const session = await sessionFor(req, time.now);
     ctx.sessionToken = session.token;
     if (route.auth !== false) {
@@ -125,7 +152,7 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
-      const candidates = API_ROUTES.map((r) => ({ r, m: r.path.exec(path) })).filter((x) => x.m);
+      const candidates = apiRoutes.map((r) => ({ r, m: r.path.exec(path) })).filter((x) => x.m);
       if (candidates.length) {
         routeName = candidates[0].r.name;
         const hit = candidates.find((x) => x.r.method === req.method);

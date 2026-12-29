@@ -1,4 +1,4 @@
-// 端到端用例公用：测试时钟、登录、经公开接口造数、按单号前缀清理（编码计划 7.3、7.6）。
+// 端到端用例公用：测试时钟、登录、经公开接口造数、按本次运行专用的苗圃与单号前缀清理（编码计划 7.3、7.6；002 编码计划 7.3）。
 
 import { randomBytes } from 'node:crypto';
 import { request as pwRequest, expect } from '@playwright/test';
@@ -17,7 +17,9 @@ for (const [name, v] of Object.entries({ AIDH_SERVICE_WEB_URL: BASE, AIDH_SECRET
 }
 
 const RUN = randomBytes(3).toString('hex').toUpperCase();
-// 本次运行唯一的单号前缀：E2E{运行号6位}{用例号}
+// 本次运行唯一的苗圃代码：T{运行号6位}{用例码}。单号由系统给，形如 JY26T1A2B3CNW0001，含苗圃代码，按它查找只找到本用例的单子
+export const nurseryFor = (code) => `T${RUN}${code}`;
+// 旧单（测试环境专用造数入口）的单号前缀：E2E{运行号6位}{用例码}
 export const prefixFor = (code) => `E2E${RUN}${code}`;
 
 // 苗圃所在地（Asia/Shanghai）的某日上午 9 点
@@ -65,16 +67,27 @@ export async function seed(who, date, fn) {
   }
 }
 
-export const orderBody = (id, over = {}) => ({
-  id, nursery: 'QS', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10',
+// 新建请求体：单号由系统给，不带 id
+export const orderBody = (code, over = {}) => ({
+  nursery: nurseryFor(code), orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10',
   pots: [{ diameterCm: 30, dailyPrice: 4 }], ...over,
 });
 
-export async function createOrder(id, over = {}, date = '2026-12-01') {
+// 在用例码对应的苗圃新建一张单，返回系统给的单号
+export async function createOrder(code, over = {}, date = '2026-12-01') {
   return seed('front', date, async (api) => {
-    const r = await api.post('/api/orders', orderBody(id, over));
+    const r = await api.post('/api/orders', orderBody(code, over));
     if (r.status !== 201) throw new Error(`造数失败 ${r.status} ${JSON.stringify(r.body)}`);
-    return r.body;
+    return r.body.id;
+  });
+}
+
+// 造一张“本次上线前已有的旧单”（只在测试环境开放的造数入口，需要测试令牌；单号用 prefixFor 开头）
+export async function createLegacyOrder(code, id, over = {}, date = '2026-12-01') {
+  return seed('front', date, async (api) => {
+    const r = await api.post('/api/test-support/legacy-orders', { ...orderBody(code, over), id });
+    if (r.status !== 201) throw new Error(`旧单造数失败 ${r.status} ${JSON.stringify(r.body)}`);
+    return r.body.id;
   });
 }
 
@@ -87,8 +100,9 @@ export async function addNotices(id, dates, today) {
   }
 }
 
-// 测试代码直连测试库，按本用例的单号前缀清理自造数据（盆栽、通知级联删除）
-export async function cleanup(prefix) {
+// 测试代码直连测试库，按本用例码的苗圃与旧单单号前缀清理自造数据（盆栽、通知、暂停、转苗圃记录级联删除），
+// 以及这些苗圃的流水号计数
+export async function cleanup(code) {
   const address = process.env.AIDH_DEP_DB_ADDRESS;
   if (!address) return;
   const cut = address.lastIndexOf(':');
@@ -102,7 +116,8 @@ export async function cleanup(prefix) {
   });
   await client.connect();
   try {
-    await client.query("DELETE FROM orders WHERE id LIKE $1 || '%'", [prefix]);
+    await client.query("DELETE FROM orders WHERE nursery LIKE $1 || '%' OR id LIKE $2 || '%'", [nurseryFor(code), prefixFor(code)]);
+    await client.query("DELETE FROM id_serials WHERE prefix LIKE 'JY__' || $1 || '%'", [nurseryFor(code)]);
   } finally {
     await client.end();
   }

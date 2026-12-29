@@ -62,3 +62,9 @@ export function formatFull(s) {
 export function formatMonthDay(s) {
   return MONTH_DAY.format(new Date(toDayNumber(s) * DAY_MS));
 }
+
+// 日期范围：“2027年3月3日至3月6日”；跨年时两头都写年份
+export function formatRange(a, b) {
+  if (a === b) return formatFull(a);
+  return a.slice(0, 4) === b.slice(0, 4) ? `${formatFull(a)}至${formatMonthDay(b)}` : `${formatFull(a)}至${formatFull(b)}`;
+}

@@ -7,13 +7,29 @@
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 8
   }, {
     "id" : "SMK-002",
     "title" : "转待处置起始日与记录（AC10、AC-111）",
     "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"AC10\"",
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
+    },
+    "lastSeconds" : 4
+  }, {
+    "id" : "SMK-003",
+    "title" : "002 AC-9 新建寄养单自动给号",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"002 AC-9\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-264F22F05DC8"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-004",
+    "title" : "002 AC-4 含参展暂停的出园结算",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"002 AC-4\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-264F22F05DC8"
     },
     "lastSeconds" : null
   } ]

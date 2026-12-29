@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见与技术负责人决定修订 002 编码计划：记下不拆分交付的决定；第 9 节补列 rules.test.mjs 与 operations.test.mjs 中整对象比对可办操作（及 checkOut）的断言要补的新字段取值，并让 transfer.test.mjs 的 facts 比对无需改动；改写回退方式（保留作废约束、旧代码出园/续寄已作废单报系统出错、原单号可能被重用及回退前交给前台的清单）；写明旧单造数入口只在测试环境、不属于产品接口、不是 AC9 反例，补入测试缺口表，并说明不改用固定旧单的理由。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/plan.md"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/unit/input.test.mjs",
+    "tests/unit/query.test.mjs",
+    "tests/unit/status.test.mjs",
+    "tests/unit/billing.test.mjs",
+    "tests/unit/transfer.test.mjs",
+    "tests/unit/rules.test.mjs",
+    "tests/integration/helpers.mjs",
+    "tests/integration/orders.test.mjs",
+    "tests/integration/operations.test.mjs",
+    "tests/integration/auth.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/e2e/support/env.mjs",
+    "tests/e2e/new-order.spec.mjs",
+    "tests/e2e/renewal.spec.mjs",
+    "tests/e2e/transfer.spec.mjs",
+    "tests/e2e/billing.spec.mjs",
+    "tests/e2e/list.spec.mjs",
+    "tests/e2e/auth.spec.mjs",
+    "tests/e2e/concurrency.spec.mjs"
+  ]
+}

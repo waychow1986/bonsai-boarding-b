@@ -1,0 +1,26 @@
+日志来源：QA_SERVICE_LOGS_DIR（平台读取的 web 服务日志，已脱敏）
+status.json:
+{"status":"ok","readAt":"2026-12-29T06:01:07.589921283Z","reason":null,"logsReadAt":"2026-12-29T06:01:07.589921283Z","lines":3262,"droppedOldest":0,"pending":false,"refreshSeconds":30,"gaps":[]}
+logs.jsonl 行数: 3262
+核验中作废操作的时间：约 2026-12-29T05:5x～06:0x（UTC）
+作废路由日志（最后 8 条）:
+{\"time\":\"2026-12-29T06:00:18.073Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"POST\",\"route\":\"/api/orders/:id/void\",\"status\":403,\"ms\":2}"}
+{\"time\":\"2026-12-29T06:00:18.077Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"GET\",\"route\":\"/api/orders/:id/void-preview\",\"status\":403,\"ms\":2}"}
+{\"time\":\"2026-12-29T06:00:36.668Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"POST\",\"route\":\"/api/orders/:id/void\",\"status\":409,\"ms\":4}"}
+{\"time\":\"2026-12-29T06:00:36.673Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"GET\",\"route\":\"/api/orders/:id/void-preview\",\"status\":409,\"ms\":4}"}
+{\"time\":\"2026-12-29T06:00:36.678Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"DELETE\",\"route\":\"/api/orders/:id/void\",\"status\":405,\"ms\":0}"}
+{\"time\":\"2026-12-29T06:00:50.315Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"GET\",\"route\":\"/api/orders/:id/void-preview\",\"status\":200,\"ms\":47}"}
+{\"time\":\"2026-12-29T06:00:50.924Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"GET\",\"route\":\"/api/orders/:id/void-preview\",\"status\":200,\"ms\":14}"}
+{\"time\":\"2026-12-29T06:00:52.675Z\",\"level\":\"info\",\"msg\":\"request\",\"method\":\"POST\",\"route\":\"/api/orders/:id/void\",\"status\":200,\"ms\":20}"}
+
+grep -c '客户下错单QA核验原因甲乙丙' -> 0
+grep -c '续寄单录错，核验' -> 0
+grep -c '核验：待取单作废' -> 0
+grep -c '核验：代管单作废' -> 0
+grep -c '核验：待处置单作废' -> 0
+grep -c '前台试图作废' -> 0
+grep -c '字字字字字字字字字字' -> 0
+grep -c 'reason' -> 0
+grep -c 'JY26' -> 0
+grep -c '核验主管' -> 0
+grep -c 'HQ' -> 0

@@ -23,12 +23,28 @@ function isPositiveDecimal(text) {
   return !text.startsWith('-') && /[1-9]/.test(text);
 }
 
-// 新建寄养单（6.3）
+// 新建寄养单（6.3）：单号由系统给（002 FR-033），请求里带了 id 也不使用、不报错（A-4）
 export function parseNewOrder(body) {
+  const { id: _ignored, ...rest } = body;
+  const r = parseOrderBody(rest, ['nursery']);
+  // src/orders.mjs 的登记规则仍要求 id：把它的问题过滤掉（002 编码计划 T-3）
+  const problems = r.problems.filter((p) => p.field !== 'id');
+  if (problems.length) return { problems };
+  const { id: _, ...value } = r.value;
+  return { problems: [], value };
+}
+
+// 测试环境专用的旧单造数入口：规则同上线前的新建（单号必填、文字，002 编码计划 7.3）
+export function parseLegacyOrder(body) {
+  const r = parseOrderBody(body, ['id', 'nursery']);
+  return r.problems.length ? { problems: r.problems } : { problems: [], value: r.value };
+}
+
+function parseOrderBody(body, textFields) {
   const typeProblems = [];
   const typeBad = new Set();
   const checked = {};
-  for (const field of ['id', 'nursery']) {
+  for (const field of textFields) {
     const v = body[field];
     if (!isAbsent(v) && typeof v !== 'string') {
       typeBad.add(field);
@@ -66,9 +82,10 @@ export function parseNewOrder(body) {
   // 现有规则：有类型问题的字段不再参与（传 undefined 后把它的“缺少”问题去掉）
   const ruleProblems = orderProblems(checked).filter((p) => !typeBad.has(p.field));
   const problems = [...typeProblems, ...ruleProblems];
-  if (problems.length) return { problems };
+  const usable = problems.every((p) => p.field === 'id');
+  if (!usable) return { problems };
   return {
-    problems: [],
+    problems,
     value: {
       id: checked.id,
       nursery: checked.nursery,
@@ -97,20 +114,53 @@ export function parseCheckout(body) {
   return r.problem ? { problems: [r.problem] } : { problems: [], value: { date: r.value } };
 }
 
-// 续寄：有问题的字段在 value 中为 undefined，后续规则跳过它
+// 续寄：有问题的字段在 value 中为 undefined，后续规则跳过它。续寄单号由系统给，带了 newId 也不使用（002 FR-034）
 export function parseRenewal(body) {
   const problems = [];
   const value = {};
-  const newId = body.newId;
-  if (newId === undefined || newId === null || newId === '') problems.push({ field: 'newId', message: '缺少 续寄单号' });
-  else if (typeof newId !== 'string') problems.push({ field: 'newId', message: '续寄单号 必须是文字' });
-  else value.newId = newId;
   for (const [field, label] of [['renewDate', '续寄日'], ['pickupDate', '新的约定取回日']]) {
     const r = parseDateField(body[field], field, label);
     if (r.problem) problems.push(r.problem);
     else value[field] = r.value;
   }
   return { problems, value };
+}
+
+function parseDates(body, fields) {
+  const problems = [];
+  const value = {};
+  for (const [field, label] of fields) {
+    const r = parseDateField(body[field], field, label);
+    if (r.problem) problems.push(r.problem);
+    else value[field] = r.value;
+  }
+  return problems.length ? { problems } : { problems: [], value };
+}
+
+// 登记参展暂停：{ start, end }
+export function parsePause(body) {
+  return parseDates(body, [['start', '开始日期'], ['end', '回园日期']]);
+}
+
+// 修改回园日期：{ end }
+export function parsePauseEnd(body) {
+  return parseDates(body, [['end', '新的回园日期']]);
+}
+
+// 作废：{ reason }，去掉首尾空白后的长度在领域规则 voidReasonProblems 中判断
+export function parseVoid(body) {
+  const v = body.reason;
+  if (v === undefined || v === null || v === '') return { problems: [{ field: 'reason', message: '请填写作废原因' }] };
+  if (typeof v !== 'string') return { problems: [{ field: 'reason', message: '作废原因 必须是文字' }] };
+  return { problems: [], value: { reason: v } };
+}
+
+// 转苗圃：{ nursery }，是否为已有苗圃、是否与当前相同在接口层对照数据判断
+export function parseMove(body) {
+  const v = body.nursery;
+  if (v === undefined || v === null || v === '') return { problems: [{ field: 'nursery', message: '缺少 转入苗圃' }] };
+  if (typeof v !== 'string') return { problems: [{ field: 'nursery', message: '转入苗圃 必须是文字' }] };
+  return { problems: [], value: { nursery: v } };
 }
 
 export function parseLogin(body) {

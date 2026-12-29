@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出 002 编码计划：参展暂停（独立记录，暂停日不计养护日并推后代管起始日，代管起始日存列供列表 SQL 用）、正式单号（按前缀计数表在事务中加锁取号、跳过已用号）、作废（主管专属，续寄单作废时为原单按续寄日保存全链结算）、转苗圃（外键级联改主键、按 seq 加锁、原单号可查可开）；含迁移 002 的字段级数据模型、接口契约与错误码、页面控件、可测性约定（含只在测试环境开放的旧单造数入口，复用 testOnly 的测试时钟令牌）、开发者命令、回退方式、风险与可选拆分建议；依赖声明只更新了 db 与 TEST_CLOCK_TOKEN 的用途说明，部署声明不变。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/plan.md",
+    ".ai-delivery/features/002-v1/runtime/deployment.json",
+    "docs/dependencies.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/unit/input.test.mjs",
+    "tests/unit/query.test.mjs",
+    "tests/unit/status.test.mjs",
+    "tests/unit/billing.test.mjs",
+    "tests/unit/transfer.test.mjs",
+    "tests/unit/rules.test.mjs",
+    "tests/integration/helpers.mjs",
+    "tests/integration/orders.test.mjs",
+    "tests/integration/operations.test.mjs",
+    "tests/integration/auth.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/e2e/support/env.mjs",
+    "tests/e2e/new-order.spec.mjs",
+    "tests/e2e/renewal.spec.mjs",
+    "tests/e2e/transfer.spec.mjs",
+    "tests/e2e/billing.spec.mjs",
+    "tests/e2e/list.spec.mjs",
+    "tests/e2e/auth.spec.mjs",
+    "tests/e2e/concurrency.spec.mjs"
+  ]
+}

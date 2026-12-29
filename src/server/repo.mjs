@@ -3,24 +3,29 @@
 
 export const PAGE_SIZE = 20;
 
-// 与 src/domain/status.mjs 的 currentStatus 一致（D-10），$1 为今天
+// 与 src/domain/status.mjs 的 currentStatus 一致（D-10），$1 为今天。
+// 代管起始日受参展暂停影响，由领域函数算出后存进 custody_from（空值表示没有推后，002 编码计划 M-2）
 export const STATUS_SQL = `CASE
+  WHEN o.voided_on IS NOT NULL THEN 'voided'
   WHEN o.checked_out_on IS NOT NULL OR o.renewed_to IS NOT NULL THEN 'closed'
   WHEN o.transferred_on IS NOT NULL THEN 'pending_disposal'
-  WHEN $1::date >= o.pickup_date + 8 THEN 'custody'
+  WHEN $1::date >= COALESCE(o.custody_from, o.pickup_date + 8) THEN 'custody'
   WHEN $1::date >= o.pickup_date THEN 'awaiting_pickup'
   ELSE 'boarding' END`;
 
 const ORDER_COLUMNS = `o.seq, o.id, o.nursery, o.ordered_on, o.check_in, o.pickup_date, o.created_at,
   o.renewed_from, o.renewed_to, o.renewed_on, o.checked_out_on, o.transferred_on, o.settlement,
-  rb.name AS renewed_by_name, cb.name AS checked_out_by_name, tb.name AS transferred_by_name`;
+  o.formal_id, o.custody_from, o.voided_on, o.void_reason,
+  rb.name AS renewed_by_name, cb.name AS checked_out_by_name, tb.name AS transferred_by_name, vb.name AS voided_by_name`;
 
 const ORDER_JOINS = `LEFT JOIN accounts rb ON rb.login = o.renewed_by
   LEFT JOIN accounts cb ON cb.login = o.checked_out_by
-  LEFT JOIN accounts tb ON tb.login = o.transferred_by`;
+  LEFT JOIN accounts tb ON tb.login = o.transferred_by
+  LEFT JOIN accounts vb ON vb.login = o.voided_by`;
 
 function mapOrder(r) {
   return {
+    seq: String(r.seq),
     id: r.id,
     nursery: r.nursery,
     orderedOn: r.ordered_on,
@@ -35,22 +40,136 @@ function mapOrder(r) {
     transferredOn: r.transferred_on,
     transferredByName: r.transferred_by_name,
     settlement: r.settlement,
+    formalId: r.formal_id,
+    custodyFromStored: r.custody_from,
+    voidedOn: r.voided_on,
+    voidedByName: r.voided_by_name,
+    voidReason: r.void_reason,
   };
 }
 
-export async function findOrder(db, id, { forUpdate = false } = {}) {
-  if (forUpdate) {
-    // 先锁住这一行，再带上姓名读出
-    const locked = await db.query('SELECT id FROM orders WHERE id = $1 FOR UPDATE', [id]);
-    if (!locked.rows.length) return null;
-  }
-  const { rows } = await db.query(`SELECT ${ORDER_COLUMNS} FROM orders o ${ORDER_JOINS} WHERE o.id = $1`, [id]);
-  return rows[0] ? mapOrder(rows[0]) : null;
+// 当前单号或原单号 → { seq, viaFormerId }；找不到时为 null（002 编码计划 M-5）
+export async function resolveSeq(db, idOrFormer) {
+  const cur = await db.query('SELECT seq FROM orders WHERE id = $1', [idOrFormer]);
+  if (cur.rows.length) return { seq: String(cur.rows[0].seq), viaFormerId: false };
+  const former = await db.query(
+    'SELECT o.seq FROM order_moves m JOIN orders o ON o.id = m.order_id WHERE m.old_id = $1 AND m.old_id <> m.new_id',
+    [idOrFormer],
+  );
+  return former.rows.length ? { seq: String(former.rows[0].seq), viaFormerId: true } : null;
 }
 
-export async function orderExists(db, id) {
-  const { rows } = await db.query('SELECT 1 FROM orders WHERE id = $1', [id]);
+// 按当前单号或原单号读出一张单（带参展暂停与转苗圃记录）。forUpdate 时按不变的 seq 先锁住这一行（T-2）
+export async function findOrder(db, idOrFormer, { forUpdate = false } = {}) {
+  const hit = await resolveSeq(db, idOrFormer);
+  if (!hit) return null;
+  if (forUpdate) {
+    const locked = await db.query('SELECT id FROM orders WHERE seq = $1 FOR UPDATE', [hit.seq]);
+    if (!locked.rows.length) return null;
+  }
+  const { rows } = await db.query(`SELECT ${ORDER_COLUMNS} FROM orders o ${ORDER_JOINS} WHERE o.seq = $1`, [hit.seq]);
+  if (!rows[0]) return null;
+  const order = mapOrder(rows[0]);
+  const pauses = await findPauses(db, order.id);
+  const moves = await findMoves(db, order.id);
+  return { ...order, pauses, moves, openedByFormerId: hit.viaFormerId ? idOrFormer : null };
+}
+
+export async function findPauses(db, orderId) {
+  const ids = Array.isArray(orderId) ? orderId : [orderId];
+  const { rows } = await db.query(
+    `SELECT p.id::text AS id, p.order_id, p.start_on, p.end_on, p.created_on, ca.name AS created_by_name,
+            p.cancelled_on, xa.name AS cancelled_by_name
+       FROM pauses p JOIN accounts ca ON ca.login = p.created_by LEFT JOIN accounts xa ON xa.login = p.cancelled_by
+      WHERE p.order_id = ANY($1::text[]) ORDER BY p.start_on, p.id`,
+    [ids],
+  );
+  const edits = await db.query(
+    `SELECT e.pause_id::text AS pause_id, e.from_end, e.to_end, e.edited_on, a.name
+       FROM pause_edits e JOIN pauses p ON p.id = e.pause_id JOIN accounts a ON a.login = e.edited_by
+      WHERE p.order_id = ANY($1::text[]) ORDER BY e.id`,
+    [ids],
+  );
+  const byPause = new Map();
+  for (const e of edits.rows) {
+    if (!byPause.has(e.pause_id)) byPause.set(e.pause_id, []);
+    byPause.get(e.pause_id).push({ fromEnd: e.from_end, toEnd: e.to_end, date: e.edited_on, byName: e.name });
+  }
+  const list = rows.map((r) => ({
+    id: r.id,
+    orderId: r.order_id,
+    start: r.start_on,
+    end: r.end_on,
+    createdOn: r.created_on,
+    createdByName: r.created_by_name,
+    cancelled: r.cancelled_on ? { date: r.cancelled_on, byName: r.cancelled_by_name } : null,
+    edits: byPause.get(r.id) ?? [],
+  }));
+  return Array.isArray(orderId) ? list : list.map(({ orderId: _, ...p }) => p);
+}
+
+export async function findMoves(db, orderId) {
+  const ids = Array.isArray(orderId) ? orderId : [orderId];
+  const { rows } = await db.query(
+    `SELECT m.order_id, m.moved_on, m.from_nursery, m.to_nursery, m.old_id, m.new_id, a.name
+       FROM order_moves m JOIN accounts a ON a.login = m.moved_by
+      WHERE m.order_id = ANY($1::text[]) ORDER BY m.id`,
+    [ids],
+  );
+  const list = rows.map((r) => ({
+    orderId: r.order_id, date: r.moved_on, from: r.from_nursery, to: r.to_nursery, oldId: r.old_id, newId: r.new_id, byName: r.name,
+  }));
+  return Array.isArray(orderId) ? list : list.map(({ orderId: _, ...m }) => m);
+}
+
+// 原单号：转苗圃时换下来的号，按先后排列
+export const formerIdsOf = (moves) => moves.filter((m) => m.oldId !== m.newId).map((m) => m.oldId);
+
+// 单号是否已被占用：当前单号或原单号（I-1）
+export async function idTaken(db, id) {
+  const { rows } = await db.query(
+    'SELECT 1 FROM orders WHERE id = $1 UNION ALL SELECT 1 FROM order_moves WHERE old_id = $1 AND old_id <> new_id LIMIT 1',
+    [id],
+  );
   return rows.length > 0;
+}
+
+export class SerialExhaustedError extends Error {
+  constructor(year) {
+    super('ID_SERIAL_EXHAUSTED');
+    this.year = year;
+  }
+}
+
+export const MAX_SERIAL = 9999;
+const formalPrefix = (nursery, orderedOn) => `JY${orderedOn.slice(2, 4)}${nursery}`;
+const formalNumber = (prefix, serial) => `${prefix}${String(serial).padStart(4, '0')}`;
+
+// 正式单号（M-3）：计数行按前缀取号并锁住到提交；与现有单号或原单号相同的号跳过（也算用掉，T-6）
+export async function allocateFormalId(db, nursery, orderedOn) {
+  const prefix = formalPrefix(nursery, orderedOn);
+  for (;;) {
+    const { rows } = await db.query(
+      `INSERT INTO id_serials (prefix, last_serial) VALUES ($1, 1)
+       ON CONFLICT (prefix) DO UPDATE SET last_serial = id_serials.last_serial + 1 RETURNING last_serial`,
+      [prefix],
+    );
+    const serial = rows[0].last_serial;
+    if (serial > MAX_SERIAL) throw new SerialExhaustedError(orderedOn.slice(0, 4));
+    const id = formalNumber(prefix, serial);
+    if (!(await idTaken(db, id))) return id;
+  }
+}
+
+// 只读地算出下一个正式单号（转苗圃预览用）；用完时为 null
+export async function peekFormalId(db, nursery, orderedOn) {
+  const prefix = formalPrefix(nursery, orderedOn);
+  const { rows } = await db.query('SELECT last_serial FROM id_serials WHERE prefix = $1', [prefix]);
+  for (let serial = (rows[0]?.last_serial ?? 0) + 1; serial <= MAX_SERIAL; serial += 1) {
+    const id = formalNumber(prefix, serial);
+    if (!(await idTaken(db, id))) return id;
+  }
+  return null;
 }
 
 export async function findPots(db, orderId) {
@@ -90,11 +209,11 @@ export async function findChain(db, order) {
   return [...before, order, ...after];
 }
 
-export async function insertOrder(db, value, by, now, renewedFrom = null) {
+export async function insertOrder(db, value, by, now, { renewedFrom = null, formalId }) {
   await db.query(
-    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, created_at, created_by, renewed_from)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [value.id, value.nursery, value.orderedOn, value.checkIn, value.pickupDate, now, by, renewedFrom],
+    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, created_at, created_by, renewed_from, formal_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [value.id, value.nursery, value.orderedOn, value.checkIn, value.pickupDate, now, by, renewedFrom, formalId],
   );
   for (const pot of value.pots) {
     await db.query('INSERT INTO pots (order_id, position, diameter_cm, daily_price) VALUES ($1, $2, $3, $4)', [
@@ -121,6 +240,51 @@ export async function setRenewed(db, orderId, newId, date, by) {
   await db.query('UPDATE orders SET renewed_to = $2, renewed_on = $3, renewed_by = $4 WHERE id = $1', [orderId, newId, date, by]);
 }
 
+/* ---------- 参展暂停、作废、转苗圃（002） ---------- */
+
+export async function insertPause(db, orderId, { start, end }, by, today, now) {
+  const { rows } = await db.query(
+    `INSERT INTO pauses (order_id, start_on, end_on, created_on, created_by, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id::text AS id`,
+    [orderId, start, end, today, by, now],
+  );
+  return rows[0].id;
+}
+
+export async function updatePauseEnd(db, pauseId, fromEnd, toEnd, by, today, now) {
+  await db.query('UPDATE pauses SET end_on = $2 WHERE id = $1', [pauseId, toEnd]);
+  await db.query(
+    'INSERT INTO pause_edits (pause_id, from_end, to_end, edited_on, edited_by, edited_at) VALUES ($1, $2, $3, $4, $5, $6)',
+    [pauseId, fromEnd, toEnd, today, by, now],
+  );
+}
+
+export async function cancelPause(db, pauseId, by, today, now) {
+  await db.query('UPDATE pauses SET cancelled_on = $2, cancelled_by = $3, cancelled_at = $4 WHERE id = $1', [pauseId, today, by, now]);
+}
+
+// 代管起始日（I-2）：没有推后时写 NULL
+export async function setCustodyFrom(db, seq, date) {
+  await db.query('UPDATE orders SET custody_from = $2 WHERE seq = $1', [seq, date]);
+}
+
+export async function setVoid(db, seq, date, by, reason) {
+  await db.query('UPDATE orders SET voided_on = $2, voided_by = $3, void_reason = $4 WHERE seq = $1', [seq, date, by, reason]);
+}
+
+// 改主键时，盆栽、通知、暂停、转苗圃记录与续寄引用随外键级联更新（T-1）
+export async function moveOrder(db, seq, { newId, toNursery }) {
+  await db.query('UPDATE orders SET id = $2, nursery = $3 WHERE seq = $1', [seq, newId, toNursery]);
+}
+
+export async function insertMove(db, orderId, { date, from, to, oldId, newId }, by, now) {
+  await db.query(
+    `INSERT INTO order_moves (order_id, moved_on, from_nursery, to_nursery, old_id, new_id, moved_by, moved_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [orderId, date, from, to, oldId, newId, by, now],
+  );
+}
+
 export async function listNurseries(db) {
   const { rows } = await db.query('SELECT nursery FROM orders GROUP BY nursery ORDER BY nursery COLLATE "C"');
   return rows.map((r) => r.nursery);
@@ -128,12 +292,13 @@ export async function listNurseries(db) {
 
 // 列表：状态在 SQL 里按今天计算，在数据库里筛选、计数和分页（D-10）
 export async function listOrders(db, { status, nursery, q, page }, today) {
-  const baseWhere = `($2::text IS NULL OR o.nursery = $2) AND ($3::text IS NULL OR strpos(o.id, $3) > 0)`;
+  const baseWhere = `($2::text IS NULL OR o.nursery = $2) AND ($3::text IS NULL OR strpos(o.id, $3) > 0
+    OR EXISTS (SELECT 1 FROM order_moves m WHERE m.order_id = o.id AND m.old_id <> m.new_id AND strpos(m.old_id, $3) > 0))`;
   const counts = await db.query(
     `SELECT ${STATUS_SQL} AS status, count(*)::int AS n FROM orders o WHERE ${baseWhere} GROUP BY 1`,
     [today, nursery, q],
   );
-  const statusCounts = { all: 0, boarding: 0, awaiting_pickup: 0, custody: 0, pending_disposal: 0, closed: 0 };
+  const statusCounts = { all: 0, boarding: 0, awaiting_pickup: 0, custody: 0, pending_disposal: 0, closed: 0, voided: 0 };
   for (const r of counts.rows) {
     statusCounts[r.status] = r.n;
     statusCounts.all += r.n;
@@ -160,6 +325,15 @@ export async function listOrders(db, { status, nursery, q, page }, today) {
     const res = await db.query('SELECT order_id, notice_date FROM notices WHERE order_id = ANY($1::text[]) ORDER BY notice_date, id', [ids]);
     for (const r of res.rows) notices.get(r.order_id).push({ date: r.notice_date });
   }
-  const items = rows.map((r) => ({ order: mapOrder(r), sqlStatus: r.status, potCount: r.pot_count, notices: notices.get(r.id) }));
+  const pauses = ids.length ? await findPauses(db, ids) : [];
+  const moves = ids.length ? await findMoves(db, ids) : [];
+  const items = rows.map((r) => {
+    const order = {
+      ...mapOrder(r),
+      pauses: pauses.filter((p) => p.orderId === r.id),
+      moves: moves.filter((m) => m.orderId === r.id),
+    };
+    return { order, sqlStatus: r.status, potCount: r.pot_count, notices: notices.get(r.id) };
+  });
   return { items, total, pageCount, statusCounts };
 }

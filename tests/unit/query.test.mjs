@@ -20,8 +20,12 @@ test('列表参数缺省值', () => {
 
 test('AC-106 状态取值不在允许的取值里', () => {
   const e = fail(() => parseQuery(q('status=代管'), LIST_QUERY));
-  assert.deepEqual(e, { status: 400, code: 'INVALID_QUERY', param: 'status', reason: '必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed 之一' });
+  assert.deepEqual(e, { status: 400, code: 'INVALID_QUERY', param: 'status', reason: '必须是 all、boarding、awaiting_pickup、custody、pending_disposal、closed、voided 之一' });
   assert.equal(fail(() => parseQuery(q('status='), LIST_QUERY)).param, 'status');
+});
+
+test('002 AC-105 状态筛选接受 voided（已作废）', () => {
+  assert.equal(parseQuery(q('status=voided'), LIST_QUERY).status, 'voided');
 });
 
 test('AC-106 页码为 0、不是整数、前导 0', () => {

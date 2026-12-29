@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见修订 002 编码计划第 9 节：补列续寄不再收单号后必须改的已有测试（input.test.mjs“续寄输入”及新建单 id 的断言、operations.test.mjs 第 212～214 行与续寄单号并发、各处续寄请求体与取单号方式、renewal.spec.mjs），写明逐行改法并改为断言“带了续寄单号也不报错、也不使用”，续寄日与新的约定取回日的断言不变；改写第 9 节开头关于断言的说明，并在第 16 节记下处理；拆分决定（不拆）沿用已记录的 K-6。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/plan.md"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/unit/input.test.mjs",
+    "tests/unit/query.test.mjs",
+    "tests/unit/status.test.mjs",
+    "tests/unit/billing.test.mjs",
+    "tests/unit/transfer.test.mjs",
+    "tests/unit/rules.test.mjs",
+    "tests/integration/helpers.mjs",
+    "tests/integration/orders.test.mjs",
+    "tests/integration/operations.test.mjs",
+    "tests/integration/auth.test.mjs",
+    "tests/integration/db.test.mjs",
+    "tests/e2e/support/env.mjs",
+    "tests/e2e/new-order.spec.mjs",
+    "tests/e2e/renewal.spec.mjs",
+    "tests/e2e/transfer.spec.mjs",
+    "tests/e2e/billing.spec.mjs",
+    "tests/e2e/list.spec.mjs",
+    "tests/e2e/auth.spec.mjs",
+    "tests/e2e/concurrency.spec.mjs"
+  ]
+}

@@ -1,0 +1,152 @@
+{
+ "status": "closed",
+ "checkOut": {
+  "date": "2026-03-20",
+  "by": {
+   "name": "核验前台"
+  },
+  "reason": "checkout"
+ },
+ "settlement": {
+  "pots": [
+   {
+    "amount": "510",
+    "baseDays": 35,
+    "position": 1,
+    "dailyPrice": "10",
+    "diameterCm": "30",
+    "multiplier": "1",
+    "surchargedDays": 8
+   },
+   {
+    "amount": "612",
+    "baseDays": 35,
+    "position": 2,
+    "dailyPrice": "8",
+    "diameterCm": "45",
+    "multiplier": "1.5",
+    "surchargedDays": 8
+   }
+  ],
+  "total": "1122.0",
+  "merged": false,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "segments": [
+   {
+    "rows": [
+     {
+      "to": "2026-02-28",
+      "days": 27,
+      "from": "2026-02-02",
+      "pause": null,
+      "paused": false,
+      "status": "boarding",
+      "potAmounts": [
+       "270",
+       "324"
+      ],
+      "surcharged": false,
+      "statusLabel": "在养"
+     },
+     {
+      "to": "2026-03-02",
+      "days": 2,
+      "from": "2026-03-01",
+      "pause": null,
+      "paused": false,
+      "status": "awaiting_pickup",
+      "potAmounts": [
+       "20",
+       "24"
+      ],
+      "surcharged": false,
+      "statusLabel": "待取"
+     },
+     {
+      "to": "2026-03-06",
+      "days": 4,
+      "from": "2026-03-03",
+      "pause": {
+       "end": "2026-03-06",
+       "start": "2026-03-03"
+      },
+      "paused": true,
+      "status": "awaiting_pickup",
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "surcharged": false,
+      "statusLabel": "待取"
+     },
+     {
+      "to": "2026-03-12",
+      "days": 6,
+      "from": "2026-03-07",
+      "pause": null,
+      "paused": false,
+      "status": "awaiting_pickup",
+      "potAmounts": [
+       "60",
+       "72"
+      ],
+      "surcharged": false,
+      "statusLabel": "待取"
+     },
+     {
+      "to": "2026-03-20",
+      "days": 8,
+      "from": "2026-03-13",
+      "pause": null,
+      "paused": false,
+      "status": "custody",
+      "potAmounts": [
+       "160",
+       "192"
+      ],
+      "surcharged": true,
+      "statusLabel": "代管"
+     }
+    ],
+    "pauses": [
+     {
+      "end": "2026-03-06",
+      "start": "2026-03-03"
+     }
+    ],
+    "checkIn": "2026-02-01",
+    "endDate": "2026-03-20",
+    "orderId": "JY26HQ0001",
+    "careDays": 43,
+    "endReason": "checkout",
+    "pausedDays": 4
+   }
+  ],
+  "pausedDays": 4,
+  "checkOutDate": "2026-03-20",
+  "totalCareDays": 43,
+  "unroundedTotal": "1122"
+ },
+ "pauses": [
+  {
+   "id": "47",
+   "start": "2026-03-03",
+   "end": "2026-03-06",
+   "days": 4,
+   "state": "returned",
+   "yearIndex": 1,
+   "createdOn": "2026-02-20",
+   "createdBy": {
+    "name": "核验前台"
+   },
+   "edits": [],
+   "cancelled": null,
+   "editable": false,
+   "lockedReason": "该单已结束，不能修改参展暂停"
+  }
+ ]
+}

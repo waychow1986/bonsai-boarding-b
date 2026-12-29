@@ -1,0 +1,22 @@
+[2026-02-20 frontdesk] AC6 单登记暂停 POST /api/orders/JY26HQ0001/pauses {"start":"2026-03-03","end":"2026-03-06"} -> 201 
+新建 AC5: PZ 进园/下单 2026-04-01 约定取回 2026-04-10 盆 30cm@10、45cm@8 -> 201 JY26PZ0003
+[2026-04-06 frontdesk] AC5 补登已发生的暂停 POST /api/orders/JY26PZ0003/pauses {"start":"2026-04-02","end":"2026-04-04"} -> 201 
+新建 AC7: PZ 进园/下单 2026-05-01 约定取回 2026-05-10 盆 30cm@10、45cm@8 -> 201 JY26PZ0004
+[2026-05-12 frontdesk] AC7 通知 POST /api/orders/JY26PZ0004/notices {"date":"2026-05-12"} -> 201 
+[2026-05-19 frontdesk] AC7 暂停 P1 POST /api/orders/JY26PZ0004/pauses {"start":"2026-05-20","end":"2026-05-25"} -> 201 
+新建 AC8_R0: PZ 进园/下单 2026-07-01 约定取回 2026-07-05 盆 30cm@10、45cm@8 -> 201 JY26PZ0005
+[2026-07-01 frontdesk] AC8 原单暂停 POST /api/orders/JY26PZ0005/pauses {"start":"2026-07-02","end":"2026-07-04"} -> 201 
+新建 X0: PZ 进园/下单 2026-08-01 约定取回 2026-08-03 盆 30cm@10、45cm@8 -> 201 JY26PZ0006
+[2026-08-01 frontdesk] AC-101 原单暂停 POST /api/orders/JY26PZ0006/pauses {"start":"2026-08-02","end":"2026-08-03"} -> 201 
+[2026-08-04 frontdesk] AC-101 续寄 X0→X1 POST /api/orders/JY26PZ0006/renewals {"renewDate":"2026-08-04","pickupDate":"2026-08-05"} -> 201 
+X1 = JY26PZ0007
+[2026-08-05 frontdesk] AC-101 续寄 X1→X2 POST /api/orders/JY26PZ0007/renewals {"renewDate":"2026-08-05","pickupDate":"2026-08-10"} -> 201 
+X2 = JY26PZ0008
+[2026-02-20 frontdesk] P1b 登记 POST /api/orders/JY26PZ0002/pauses {"start":"2026-03-01","end":"2026-03-03"} -> 201 
+[2026-03-05 frontdesk] P1b 撤销前预览 GET /api/orders/JY26PZ0002/checkout-preview?date=2026-03-05  -> 200 
+撤销前 totalCareDays/total/pausedDays: 24 240.0 8
+[2026-02-20 frontdesk] P1b 撤销 3月1日–3日 POST /api/orders/JY26PZ0002/pauses/52/cancel {} -> 200 
+[2026-03-05 frontdesk] P1b 撤销后预览 GET /api/orders/JY26PZ0002/checkout-preview?date=2026-03-05  -> 200 
+撤销后 totalCareDays/total/pausedDays: 27 270.0 5
+[2026-02-10 frontdesk] P1 登记 2027 年开始的暂停（2026 年已 2 次） POST /api/orders/JY26PZ0001/pauses {"start":"2027-01-10","end":"2027-01-12"} -> 201 
+P1 pauses: [["2026-02-15","2026-02-28","upcoming",1],["2026-03-01","2026-03-06","cancelled",null],["2026-12-30","2027-01-03","upcoming",2],["2027-01-10","2027-01-12","upcoming",1]]

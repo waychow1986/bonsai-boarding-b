@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { USERS, at, cleanup, clockHeaders, createOrder, prefixFor } from './support/env.mjs';
+import { USERS, at, cleanup, clockHeaders, createOrder } from './support/env.mjs';
 
-const P = prefixFor('AU');
+// 用例码：本文件的单子都建在本次运行专用的苗圃 nurseryFor(P) 下
+const P = 'AU';
 test.afterAll(() => cleanup(P));
 
 test('AC16 未登录打开详情页 → 登录 → 回到详情；顶部显示角色；错误口令不能登录', async ({ page, context }) => {
-  const id = `${P}1`;
-  await createOrder(id);
+  const id = await createOrder(P);
   await context.setExtraHTTPHeaders(clockHeaders(at('2026-12-05')));
   await page.goto(`/orders/${id}`);
   await expect(page).toHaveURL(/\/login\?next=/);

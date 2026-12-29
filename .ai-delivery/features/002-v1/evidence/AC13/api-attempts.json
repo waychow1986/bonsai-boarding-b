@@ -1,0 +1,146 @@
+[
+ {
+  "op": "记录通知",
+  "req": "POST /api/orders/JY26HQ0007/notices",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能记录通知",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "登记暂停",
+  "req": "POST /api/orders/JY26HQ0007/pauses",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能登记参展暂停",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "修改暂停回园日期",
+  "req": "POST /api/orders/JY26HQ0007/pauses/57/end",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能修改参展暂停",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "撤销暂停",
+  "req": "POST /api/orders/JY26HQ0007/pauses/57/cancel",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能撤销参展暂停",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "出园预览",
+  "req": "GET /api/orders/JY26HQ0007/checkout-preview?date=2026-05-02",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能登记出园",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "登记出园",
+  "req": "POST /api/orders/JY26HQ0007/checkout",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能登记出园",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "续寄",
+  "req": "POST /api/orders/JY26HQ0007/renewals",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能续寄",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "转苗圃预览",
+  "req": "GET /api/orders/JY26HQ0007/move-preview?nursery=QS",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能转苗圃",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "转苗圃",
+  "req": "POST /api/orders/JY26HQ0007/moves",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能转苗圃",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "转待处置",
+  "req": "POST /api/orders/JY26HQ0007/transfer",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能转待处置",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "再次作废",
+  "req": "POST /api/orders/JY26HQ0007/void",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能作废",
+    "status": "voided"
+   }
+  }
+ },
+ {
+  "op": "作废预览",
+  "req": "GET /api/orders/JY26HQ0007/void-preview",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ORDER_STATE_CONFLICT",
+    "message": "该单已作废，不能作废",
+    "status": "voided"
+   }
+  }
+ }
+]

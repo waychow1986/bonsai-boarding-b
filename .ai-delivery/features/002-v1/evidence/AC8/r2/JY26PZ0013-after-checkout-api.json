@@ -1,0 +1,165 @@
+{
+  "id": "JY26PZ0013",
+  "status": "closed",
+  "checkOut": {
+    "date": "2026-10-08",
+    "by": {
+      "name": "核验前台"
+    },
+    "reason": "checkout"
+  },
+  "chain": [
+    {
+      "id": "JY26PZ0012",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "checkIn": "2026-10-01",
+      "endDate": "2026-10-05",
+      "endReason": "renewal",
+      "pauseCount": 1,
+      "current": false
+    },
+    {
+      "id": "JY26PZ0013",
+      "status": "closed",
+      "statusLabel": "已结束",
+      "checkIn": "2026-10-05",
+      "endDate": "2026-10-08",
+      "endReason": "checkout",
+      "pauseCount": 1,
+      "current": true
+    }
+  ],
+  "settlement": {
+    "pots": [
+      {
+        "amount": "30",
+        "baseDays": 3,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "30",
+        "multiplier": "1",
+        "surchargedDays": 0
+      },
+      {
+        "amount": "36",
+        "baseDays": 3,
+        "position": 2,
+        "dailyPrice": "8",
+        "diameterCm": "45",
+        "multiplier": "1.5",
+        "surchargedDays": 0
+      }
+    ],
+    "total": "66.0",
+    "merged": true,
+    "minimum": {
+      "applied": true,
+      "topUpDays": 1,
+      "potAmounts": [
+        "10",
+        "12"
+      ]
+    },
+    "segments": [
+      {
+        "rows": [
+          {
+            "to": "2026-10-04",
+            "days": 3,
+            "from": "2026-10-02",
+            "pause": {
+              "end": "2026-10-04",
+              "start": "2026-10-02"
+            },
+            "paused": true,
+            "status": "boarding",
+            "potAmounts": [
+              "0",
+              "0"
+            ],
+            "surcharged": false,
+            "statusLabel": "在养"
+          },
+          {
+            "to": "2026-10-05",
+            "days": 1,
+            "from": "2026-10-05",
+            "pause": null,
+            "paused": false,
+            "status": "awaiting_pickup",
+            "potAmounts": [
+              "10",
+              "12"
+            ],
+            "surcharged": false,
+            "statusLabel": "待取"
+          }
+        ],
+        "pauses": [
+          {
+            "end": "2026-10-04",
+            "start": "2026-10-02"
+          }
+        ],
+        "checkIn": "2026-10-01",
+        "endDate": "2026-10-05",
+        "orderId": "JY26PZ0012",
+        "careDays": 1,
+        "endReason": "renewal",
+        "pausedDays": 3
+      },
+      {
+        "rows": [
+          {
+            "to": "2026-10-07",
+            "days": 2,
+            "from": "2026-10-06",
+            "pause": {
+              "end": "2026-10-07",
+              "start": "2026-10-06"
+            },
+            "paused": true,
+            "status": "boarding",
+            "potAmounts": [
+              "0",
+              "0"
+            ],
+            "surcharged": false,
+            "statusLabel": "在养"
+          },
+          {
+            "to": "2026-10-08",
+            "days": 1,
+            "from": "2026-10-08",
+            "pause": null,
+            "paused": false,
+            "status": "boarding",
+            "potAmounts": [
+              "10",
+              "12"
+            ],
+            "surcharged": false,
+            "statusLabel": "在养"
+          }
+        ],
+        "pauses": [
+          {
+            "end": "2026-10-07",
+            "start": "2026-10-06"
+          }
+        ],
+        "checkIn": "2026-10-05",
+        "endDate": "2026-10-08",
+        "orderId": "JY26PZ0013",
+        "careDays": 1,
+        "endReason": "checkout",
+        "pausedDays": 2
+      }
+    ],
+    "pausedDays": 5,
+    "checkOutDate": "2026-10-08",
+    "totalCareDays": 2,
+    "unroundedTotal": "66"
+  }
+}

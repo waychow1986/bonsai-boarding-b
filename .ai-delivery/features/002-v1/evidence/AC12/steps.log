@@ -1,0 +1,4 @@
+前台 JY26QS0004 作废按钮: 数量 1 可用 false 页面含“只有主管能作废” true
+前台直接调用作废 -> 403 {"error":{"code":"FORBIDDEN_ROLE","message":"只有主管能作废"}}
+前台调用作废预览 -> 403 {"error":{"code":"FORBIDDEN_ROLE","message":"只有主管能作废"}}
+之后单子 JY26QS0004 awaiting_pickup void null
