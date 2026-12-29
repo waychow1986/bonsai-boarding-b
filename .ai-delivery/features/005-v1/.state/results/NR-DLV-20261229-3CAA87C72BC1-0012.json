@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按两条计划审查意见修订 plan.md：xlsx 数字格式只在用到时写进样式表，现有寄养单清单导出逐字节不变并按此守护；带正负号的取整格按值选格式（小数用 +0.##########，整数用 +0;-0;0），取整合计为整数时显示 +1 而不是“+1.”，并补了对应的单元与集成测试；接口、页面、依赖与部署声明不变。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/005-v1/plan.md",
+    ".ai-delivery/features/005-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/integration/auth.test.mjs",
+    "tests/integration/helpers.mjs",
+    "tests/e2e/support/env.mjs"
+  ]
+}
