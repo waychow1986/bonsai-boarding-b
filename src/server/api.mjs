@@ -21,7 +21,7 @@ import { withSnapshot, withTransaction } from './db.mjs';
 import { HttpError, invalidQuery } from './http.mjs';
 import {
   parseCheckout, parseCustomer, parseDateField, parseLegacyOrder, parseLogin, parseMove, parseNewOrder, parseNotice, parsePause, parsePauseEnd, parseRenewal,
-  parseVoid,
+  parseUsedSerial, parseVoid,
 } from './input.mjs';
 import * as repo from './repo.mjs';
 import { writeXlsx } from './xlsx.mjs';
@@ -194,7 +194,7 @@ export function settlementView(snapshot, order) {
 }
 
 // 出园预览与作废预览：还没保存的结算
-function previewView(settlement) {
+export function previewView(settlement) {
   return { ...settlement, rules: { ...ruleView(ruleByVersion(settlement.rules.version)), basis: settlement.rules.basis, preRelease: false } };
 }
 
@@ -218,10 +218,27 @@ function pauseView(order, p, today, status) {
   };
 }
 
+// 一起结账（005 编码计划 7.3）：编号、出园日、办理日与办理人、各单与合计。各单都已出园，状态为已结束
+export async function jointCheckoutView(db, jointId) {
+  const j = await repo.findJointCheckout(db, jointId);
+  if (!j) return null;
+  const members = (await repo.findJointMembers(db, [jointId])).get(jointId) ?? [];
+  return {
+    id: j.id,
+    nursery: j.nursery,
+    date: j.date,
+    recordedOn: j.recordedOn,
+    by: { name: j.byName },
+    count: members.length,
+    total: D.formatJiao(D.sum(members.map((m) => D.parseDecimal(m.total)))),
+    orders: members.map((m) => ({ id: m.id, status: 'closed', statusLabel: STATUS_LABELS.closed, total: m.total })),
+  };
+}
+
 export async function buildDetail(db, order, today, account) {
-  const [pots, notices, chain, nurseries, customerRecords] = await Promise.all([
+  const [pots, notices, chain, nurseries, customerRecords, jointCheckout] = await Promise.all([
     repo.findPots(db, order.id), repo.findNotices(db, order.id), repo.findChain(db, order), repo.listNurseries(db),
-    repo.findCustomerRecords(db, order.id),
+    repo.findCustomerRecords(db, order.id), order.jointCheckoutId ? jointCheckoutView(db, order.jointCheckoutId) : null,
   ]);
   const status = currentStatus(order, today);
   const index = chain.findIndex((c) => c.id === order.id);
@@ -297,6 +314,7 @@ export async function buildDetail(db, order, today, account) {
       };
     }),
     settlement,
+    jointCheckout: jointCheckout ?? null,
     settledAt: order.renewedTo ? (after.find((c) => c.checkedOutOn)?.id ?? null) : null,
     noteFacts: noteFacts(order, status, today, notices),
     actions: { ...actions, moveTargets: actions.canMove ? nurseries.filter((n) => n !== order.nursery) : [] },
@@ -304,7 +322,7 @@ export async function buildDetail(db, order, today, account) {
 }
 
 // 从原单到 order 的各段，每段带盆栽（与暂停）
-async function chainForSettlement(db, order) {
+export async function chainForSettlement(db, order) {
   const chain = await repo.findChain(db, order);
   const upto = chain.slice(0, chain.findIndex((c) => c.id === order.id) + 1);
   return Promise.all(upto.map(async (c) => ({ ...c, pots: await repo.findPots(db, c.id) })));
@@ -411,7 +429,8 @@ export async function createLegacyOrderHandler(ctx) {
   if (problems.length) throw validation(problems);
   const detail = await withTransaction(ctx.pool, async (db) => {
     await repo.insertOrder(db, input.value, ctx.account.login, ctx.now, { formalId: false });
-    // 带 checkOut 时：造“本次上线前已出园结算”的单子，快照按原口径计算、去掉 rules，与上线前保存的格式相同（003 编码计划 4.4）
+    // 带 checkOut 时：造“本次上线前已出园结算”的单子，快照按原口径计算、去掉 rules，与上线前保存的格式相同（003 编码计划 4.4）；
+    // 办理日留空，模拟上线前没有办理日的结算（005 A-3）
     if (input.value.checkOut) {
       const order = await repo.findOrder(db, input.value.id);
       const { rules: _, ...snapshot } = settle(await chainForSettlement(db, order), input.value.checkOut.date);
@@ -420,6 +439,16 @@ export async function createLegacyOrderHandler(ctx) {
     return buildDetail(db, await repo.findOrder(db, input.value.id), ctx.today, ctx.account);
   });
   return { status: 201, body: detail };
+}
+
+// 测试环境专用：按正式单号规则在该苗圃、该年份的流水上取一个号，不建单（005 编码计划 9.3、T-11）。
+// 产品操作造不出“号已用掉、没有对应的寄养单”，只为让这一种断号说明可以被核验
+export async function createUsedSerialHandler(ctx) {
+  if (ctx.req.headers['x-test-clock-token'] === undefined) throw new HttpError(403, 'TEST_SEED_FORBIDDEN', '造数入口只在测试环境开放，需要测试令牌');
+  const input = parseUsedSerial(ctx.body);
+  if (input.problems.length) throw validation(input.problems);
+  const id = await withSerialGuard(() => withTransaction(ctx.pool, (db) => repo.allocateFormalId(db, input.value.nursery, input.value.orderedOn)));
+  return { status: 201, body: { id } };
 }
 
 export async function getOrderHandler(ctx) {
@@ -469,7 +498,7 @@ export async function postCheckoutHandler(ctx) {
     const problems = input.problems.length ? input.problems : checkoutProblems(input.value.date, order, ctx.today);
     if (problems.length) throw validation(problems);
     const settlement = settle(await chainForSettlement(db, order), input.value.date);
-    await repo.setCheckout(db, order.id, input.value.date, ctx.account.login, settlement);
+    await repo.setCheckout(db, order.id, input.value.date, ctx.account.login, settlement, { recordedOn: ctx.today });
     return buildDetail(db, await repo.findOrder(db, order.id), ctx.today, ctx.account);
   });
   return { status: 200, body: detail };
@@ -642,7 +671,7 @@ export async function postVoidHandler(ctx) {
     const problems = input.problems.length ? input.problems : voidReasonProblems(input.value.reason);
     if (problems.length) throw validation(problems);
     const r = await originalSettlement(db, order, { forUpdate: true });
-    if (r) await repo.setCheckout(db, r.original.id, r.original.renewedOn, ctx.account.login, r.settlement);
+    if (r) await repo.setCheckout(db, r.original.id, r.original.renewedOn, ctx.account.login, r.settlement, { recordedOn: ctx.today });
     await repo.setVoid(db, order.seq, ctx.today, ctx.account.login, input.value.reason.trim());
     return buildDetail(db, await repo.findOrder(db, order.id), ctx.today, ctx.account);
   });

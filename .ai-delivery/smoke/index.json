@@ -7,7 +7,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
     },
-    "lastSeconds" : 7
+    "lastSeconds" : 6
   }, {
     "id" : "SMK-002",
     "title" : "转待处置起始日与记录（AC10、AC-111）",
@@ -15,7 +15,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
     },
-    "lastSeconds" : 3
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-003",
     "title" : "002 AC-9 新建寄养单自动给号",
@@ -23,7 +23,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-264F22F05DC8"
     },
-    "lastSeconds" : 7
+    "lastSeconds" : 5
   }, {
     "id" : "SMK-004",
     "title" : "002 AC-4 含参展暂停的出园结算",
@@ -39,13 +39,29 @@
     "source" : {
       "deliveryId" : "DLV-20261229-184BF858056F"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-006",
     "title" : "004 AC7 主管跨页导出 Excel",
     "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"004 AC7\"",
     "source" : {
       "deliveryId" : "DLV-20261229-184BF858056F"
+    },
+    "lastSeconds" : 5
+  }, {
+    "id" : "SMK-007",
+    "title" : "005 AC3、AC4 对账单应收与拆分",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"005 AC3\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-3CAA87C72BC1"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-008",
+    "title" : "005 几张单一起结账（joint.spec）",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs joint.spec",
+    "source" : {
+      "deliveryId" : "DLV-20261229-3CAA87C72BC1"
     },
     "lastSeconds" : null
   } ]

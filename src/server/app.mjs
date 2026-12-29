@@ -3,10 +3,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as api from './api.mjs';
+import * as joint from './joint-api.mjs';
+import * as statement from './statement-api.mjs';
 import { clearSessionCookie, resolveSession, SESSION_COOKIE } from './auth.mjs';
 import { createClock } from './clock.mjs';
 import { HttpError, parseCookies, parseQuery, readJsonBody, SECURITY_HEADERS, sendError, sendJson } from './http.mjs';
 import { errorFields, log } from './log.mjs';
+import { FINANCE_READ_ONLY } from '../domain/rules.mjs';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url));
 
@@ -23,44 +26,63 @@ const PUBLIC_ASSETS = new Set(['app.css', 'app.js', 'login.js', 'favicon.svg']);
 const ID = '([^/]+)';
 const PAUSE_ID = '([1-9][0-9]{0,17})';
 
+// 能办理寄养单的角色（005 编码计划 5.2）：财务对全部办理与预览接口一律 403，先于单号、状态、请求体与查询参数的判断
+const OPERATORS = ['frontdesk', 'supervisor'];
+const OPERATOR_DENIED = { message: FINANCE_READ_ONLY };
+const EXPORT_DENIED = { message: '只有主管能导出寄养单清单', page: 'export-denied.html' };
+const op = (route) => ({ ...route, roles: OPERATORS, denied: OPERATOR_DENIED });
+
 const API_ROUTES = [
   { method: 'GET', path: /^\/healthz$/, name: '/healthz', auth: false, handler: health },
   { method: 'POST', path: /^\/api\/session$/, name: '/api/session', auth: false, body: true, handler: api.postSession },
   { method: 'DELETE', path: /^\/api\/session$/, name: '/api/session', auth: false, handler: api.deleteSession },
   { method: 'GET', path: /^\/api\/me$/, name: '/api/me', handler: api.getMe },
   { method: 'GET', path: /^\/api\/orders$/, name: '/api/orders', query: api.LIST_QUERY, handler: api.listOrdersHandler },
-  { method: 'POST', path: /^\/api\/orders$/, name: '/api/orders', body: true, handler: api.createOrderHandler },
+  op({ method: 'POST', path: /^\/api\/orders$/, name: '/api/orders', body: true, handler: api.createOrderHandler }),
   // 导出排在单号详情路由之前：详情路由的路径模式也能匹配 /api/orders/export（004 编码计划 7.1）
   {
-    method: 'GET', path: /^\/api\/orders\/export$/, name: '/api/orders/export', roles: ['supervisor'],
+    method: 'GET', path: /^\/api\/orders\/export$/, name: '/api/orders/export', roles: ['supervisor'], denied: EXPORT_DENIED,
     query: api.EXPORT_QUERY, handler: api.exportOrdersHandler,
   },
   { method: 'GET', path: new RegExp(`^/api/orders/${ID}$`), name: '/api/orders/:id', handler: api.getOrderHandler },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/customer$`), name: '/api/orders/:id/customer', body: true, handler: api.postCustomerHandler },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/notices$`), name: '/api/orders/:id/notices', body: true, handler: api.postNoticeHandler },
-  {
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/customer$`), name: '/api/orders/:id/customer', body: true, handler: api.postCustomerHandler }),
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/notices$`), name: '/api/orders/:id/notices', body: true, handler: api.postNoticeHandler }),
+  op({
     method: 'GET', path: new RegExp(`^/api/orders/${ID}/checkout-preview$`), name: '/api/orders/:id/checkout-preview',
     query: api.PREVIEW_QUERY, handler: api.checkoutPreviewHandler,
-  },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/checkout$`), name: '/api/orders/:id/checkout', body: true, handler: api.postCheckoutHandler },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/transfer$`), name: '/api/orders/:id/transfer', body: true, handler: api.postTransferHandler },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/renewals$`), name: '/api/orders/:id/renewals', body: true, handler: api.postRenewalHandler },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/pauses$`), name: '/api/orders/:id/pauses', body: true, handler: api.postPauseHandler },
-  {
+  }),
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/checkout$`), name: '/api/orders/:id/checkout', body: true, handler: api.postCheckoutHandler }),
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/transfer$`), name: '/api/orders/:id/transfer', body: true, handler: api.postTransferHandler }),
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/renewals$`), name: '/api/orders/:id/renewals', body: true, handler: api.postRenewalHandler }),
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/pauses$`), name: '/api/orders/:id/pauses', body: true, handler: api.postPauseHandler }),
+  op({
     method: 'POST', path: new RegExp(`^/api/orders/${ID}/pauses/${PAUSE_ID}/end$`), name: '/api/orders/:id/pauses/:pauseId/end',
     body: true, handler: api.postPauseEndHandler,
-  },
-  {
+  }),
+  op({
     method: 'POST', path: new RegExp(`^/api/orders/${ID}/pauses/${PAUSE_ID}/cancel$`), name: '/api/orders/:id/pauses/:pauseId/cancel',
     body: true, handler: api.postPauseCancelHandler,
-  },
-  { method: 'GET', path: new RegExp(`^/api/orders/${ID}/void-preview$`), name: '/api/orders/:id/void-preview', handler: api.voidPreviewHandler },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/void$`), name: '/api/orders/:id/void', body: true, handler: api.postVoidHandler },
-  {
+  }),
+  op({ method: 'GET', path: new RegExp(`^/api/orders/${ID}/void-preview$`), name: '/api/orders/:id/void-preview', handler: api.voidPreviewHandler }),
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/void$`), name: '/api/orders/:id/void', body: true, handler: api.postVoidHandler }),
+  op({
     method: 'GET', path: new RegExp(`^/api/orders/${ID}/move-preview$`), name: '/api/orders/:id/move-preview',
     query: api.MOVE_PREVIEW_QUERY, handler: api.movePreviewHandler,
+  }),
+  op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/moves$`), name: '/api/orders/:id/moves', body: true, handler: api.postMoveHandler }),
+  // 一起结账（005 编码计划第 7 节）：都要求 JSON 请求体，不接受查询参数
+  op({ method: 'POST', path: /^\/api\/joint-checkouts\/options$/, name: '/api/joint-checkouts/options', body: true, handler: joint.optionsHandler }),
+  op({ method: 'POST', path: /^\/api\/joint-checkouts\/preview$/, name: '/api/joint-checkouts/preview', body: true, handler: joint.previewHandler }),
+  op({ method: 'POST', path: /^\/api\/joint-checkouts$/, name: '/api/joint-checkouts', body: true, handler: joint.confirmHandler }),
+  // 对账单（005 编码计划第 6 节）：守卫先于查询参数检查
+  {
+    method: 'GET', path: /^\/api\/statements$/, name: '/api/statements', guard: statement.statementGuard,
+    query: statement.STATEMENT_QUERY, handler: statement.getStatementHandler,
   },
-  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/moves$`), name: '/api/orders/:id/moves', body: true, handler: api.postMoveHandler },
+  {
+    method: 'GET', path: /^\/api\/statements\/export$/, name: '/api/statements/export', guard: statement.statementGuard,
+    deniedHtml: statement.statementDeniedHtml, query: statement.STATEMENT_QUERY, handler: statement.exportStatementHandler,
+  },
 ];
 
 // 只在配置了测试令牌时存在（正式环境与模拟运行没有这个入口，002 编码计划 7.3）
@@ -69,6 +91,10 @@ const TEST_SUPPORT_ROUTES = [
     method: 'POST', path: /^\/api\/test-support\/legacy-orders$/, name: '/api/test-support/legacy-orders',
     body: true, handler: api.createLegacyOrderHandler,
   },
+  {
+    method: 'POST', path: /^\/api\/test-support\/used-serials$/, name: '/api/test-support/used-serials',
+    body: true, handler: api.createUsedSerialHandler,
+  },
 ];
 
 const PAGE_ROUTES = [
@@ -76,6 +102,8 @@ const PAGE_ROUTES = [
   { path: /^\/orders$/, name: '/orders', file: 'orders.html' },
   { path: /^\/orders\/new$/, name: '/orders/new', file: 'new.html' },
   { path: new RegExp(`^/orders/${ID}$`), name: '/orders/:id', file: 'order.html' },
+  { path: /^\/statements$/, name: '/statements', file: 'statement.html' },
+  { path: new RegExp(`^/orders/${ID}/together$`), name: '/orders/:id/together', file: 'together.html' },
 ];
 
 async function health(ctx) {
@@ -104,6 +132,11 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
     if (CONTENT_TYPES[ext]) files.set(name, { body: readFileSync(PUBLIC_DIR + name), type: CONTENT_TYPES[ext] });
   }
 
+  function sendHtml(res, status, text) {
+    res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': CONTENT_TYPES['.html'], 'Cache-Control': 'no-store' });
+    res.end(text);
+  }
+
   function sendFile(res, name, status = 200) {
     const f = files.get(name);
     res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': f.type, 'Cache-Control': 'no-cache' });
@@ -117,7 +150,7 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
 
   async function handleApi(req, res, url, route, match) {
     const time = clock(req);
-    const ctx = { pool, req, now: time.now, today: time.today, params: {}, query: {}, body: {} };
+    const ctx = { pool, req, timeZone, now: time.now, today: time.today, params: {}, query: {}, body: {} };
     if (match[1] !== undefined) {
       const id = decodeParam(match[1]);
       if (id === null) throw new HttpError(404, 'ORDER_NOT_FOUND', '找不到该寄养单');
@@ -134,9 +167,19 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
       ctx.account = session.account;
     }
     // 路由级角色检查，先于查询参数检查（004 T-5）：浏览器直接打开时给拒绝页，其他给 JSON 403（T-6）
+    const wantsHtml = (req.headers.accept || '').includes('text/html');
     if (route.roles && !route.roles.includes(ctx.account.role)) {
-      if ((req.headers.accept || '').includes('text/html')) return sendFile(res, 'export-denied.html', 403);
-      throw new HttpError(403, 'FORBIDDEN_ROLE', '只有主管能导出寄养单清单');
+      const denied = route.denied ?? EXPORT_DENIED;
+      if (denied.page && wantsHtml) return sendFile(res, denied.page, 403);
+      throw new HttpError(403, 'FORBIDDEN_ROLE', denied.message);
+    }
+    // 对账单的守卫（005 编码计划 6.1）：同样先于查询参数检查；被拒时不读任何寄养单数据
+    if (route.guard) {
+      const denial = route.guard(ctx.account, url.searchParams);
+      if (denial) {
+        if (route.deniedHtml && wantsHtml) return sendHtml(res, 403, route.deniedHtml(denial));
+        throw denial;
+      }
     }
     ctx.query = parseQuery(url.searchParams, route.query ?? []);
     if (route.body) ctx.body = await readJsonBody(req);

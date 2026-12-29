@@ -68,3 +68,39 @@ export function formatRange(a, b) {
   if (a === b) return formatFull(a);
   return a.slice(0, 4) === b.slice(0, 4) ? `${formatFull(a)}至${formatMonthDay(b)}` : `${formatFull(a)}至${formatFull(b)}`;
 }
+
+/* ---------- 月份（005 编码计划第 2 节第 2 步）：月份一律是 YYYY-MM 文字 ---------- */
+
+const YEAR_MONTH = /^(\d{4})-(\d{2})$/;
+
+export function isYearMonth(s) {
+  if (typeof s !== 'string') return false;
+  const m = YEAR_MONTH.exec(s);
+  return Boolean(m) && Number(m[2]) >= 1 && Number(m[2]) <= 12;
+}
+
+// 日期所在的月份：2026-12-05 → 2026-12
+export function monthOf(date) {
+  return date.slice(0, 7);
+}
+
+// 月初：2026-12 → 2026-12-01
+export function monthStart(ym) {
+  return `${ym}-01`;
+}
+
+function shiftMonth(ym, delta) {
+  const [y, m] = ym.split('-').map(Number);
+  const n = y * 12 + (m - 1) + delta;
+  return `${String(Math.floor(n / 12)).padStart(4, '0')}-${String((n % 12) + 1).padStart(2, '0')}`;
+}
+
+export const nextMonth = (ym) => shiftMonth(ym, 1);
+export const prevMonth = (ym) => shiftMonth(ym, -1);
+
+const YEAR_MONTH_FMT = new Intl.DateTimeFormat('zh-CN', { timeZone: 'UTC', year: 'numeric', month: 'long' });
+
+// “2026年12月”
+export function formatYearMonth(ym) {
+  return YEAR_MONTH_FMT.format(new Date(toDayNumber(monthStart(ym)) * DAY_MS));
+}

@@ -1,0 +1,432 @@
+{
+ "nursery": "QV",
+ "month": "2026-11",
+ "currentMonth": false,
+ "generatedAt": "2026-12-29T22:05:28+08:00",
+ "generatedOn": "2026-12-29",
+ "choices": {
+  "nurseries": [
+   "QV",
+   "QW"
+  ],
+  "nurseryFixed": false,
+  "months": {
+   "from": "2026-10",
+   "to": "2026-12"
+  }
+ },
+ "summary": {
+  "count": 11,
+  "legacyCount": 2,
+  "gapCount": 9,
+  "voidGapCount": 2,
+  "jointCount": 1,
+  "jointOrderCount": 2,
+  "total": "355.1"
+ },
+ "groups": [
+  {
+   "kind": "formal",
+   "prefix": "JY25QV",
+   "first": "JY25QV0001",
+   "last": "JY25QV0001",
+   "count": 1,
+   "gapCount": 0,
+   "voidGapCount": 0,
+   "items": [
+    {
+     "type": "row",
+     "id": "JY25QV0001",
+     "formalId": true,
+     "checkOutDate": "2026-11-03",
+     "jointId": null,
+     "care": "2",
+     "large": "0",
+     "surcharge": "0",
+     "minimum": "1",
+     "rounding": "0",
+     "total": "3.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "formal",
+   "prefix": "JY26QV",
+   "first": "JY26QV0001",
+   "last": "JY26QV0017",
+   "count": 8,
+   "gapCount": 9,
+   "voidGapCount": 2,
+   "items": [
+    {
+     "type": "row",
+     "id": "JY26QV0001",
+     "formalId": true,
+     "checkOutDate": "2026-11-04",
+     "jointId": null,
+     "care": "6.93",
+     "large": "0",
+     "surcharge": "0",
+     "minimum": "0",
+     "rounding": "-0.03",
+     "total": "6.9",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0002",
+     "formalId": true,
+     "checkOutDate": "2026-11-02",
+     "jointId": null,
+     "care": "90",
+     "large": "45",
+     "surcharge": "94.5",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "229.5",
+     "pausedDays": 2,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0003",
+     "formalId": true,
+     "checkOutDate": "2026-11-11",
+     "jointId": null,
+     "care": "1.333",
+     "large": "0.6665",
+     "surcharge": "0",
+     "minimum": "3.999",
+     "rounding": "0.0015",
+     "total": "6.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0004",
+     "orderId": "JY26QV0004",
+     "voided": {
+      "date": "2026-12-29",
+      "by": {
+       "name": "核验主管"
+      },
+      "renewalOf": null
+     },
+     "otherMonth": null,
+     "merged": null,
+     "unsettled": null,
+     "moved": null,
+     "kind": "voided"
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0005",
+     "orderId": "JY26QV0005",
+     "voided": null,
+     "otherMonth": {
+      "month": "2026-10",
+      "checkOutDate": "2026-10-03"
+     },
+     "merged": null,
+     "unsettled": null,
+     "moved": null,
+     "kind": "other_month"
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0006",
+     "orderId": "JY26QV0006",
+     "voided": null,
+     "otherMonth": {
+      "month": "2026-10",
+      "checkOutDate": "2026-10-03"
+     },
+     "merged": null,
+     "unsettled": null,
+     "moved": null,
+     "kind": "other_month"
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0007",
+     "orderId": "JY26QV0007",
+     "voided": null,
+     "otherMonth": {
+      "month": "2026-10",
+      "checkOutDate": "2026-10-03"
+     },
+     "merged": null,
+     "unsettled": null,
+     "moved": null,
+     "kind": "other_month"
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0008",
+     "orderId": "JY26QV0008",
+     "voided": null,
+     "otherMonth": null,
+     "merged": null,
+     "unsettled": {
+      "status": "boarding",
+      "statusLabel": "在养",
+      "renewedTo": null
+     },
+     "moved": null,
+     "kind": "unsettled"
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0009",
+     "orderId": "JY26QV0009",
+     "voided": null,
+     "otherMonth": null,
+     "merged": {
+      "into": "JY26QV0010",
+      "month": null
+     },
+     "unsettled": null,
+     "moved": null,
+     "kind": "merged"
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0010",
+     "formalId": true,
+     "checkOutDate": "2026-11-15",
+     "jointId": null,
+     "care": "26",
+     "large": "0",
+     "surcharge": "3",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "29.0",
+     "pausedDays": 0,
+     "chain": [
+      "JY26QV0009",
+      "JY26QV0010"
+     ],
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0011",
+     "orderId": "JY26QW0003",
+     "voided": null,
+     "otherMonth": null,
+     "merged": null,
+     "unsettled": null,
+     "moved": {
+      "newId": "JY26QW0003",
+      "nursery": "QW"
+     },
+     "kind": "moved"
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0012",
+     "orderId": null,
+     "voided": null,
+     "otherMonth": null,
+     "merged": null,
+     "unsettled": null,
+     "moved": null,
+     "kind": "unused"
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0013",
+     "formalId": true,
+     "checkOutDate": "2026-11-08",
+     "jointId": null,
+     "care": "19",
+     "large": "0",
+     "surcharge": "11",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "30.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": {
+      "id": "JY26QV0014",
+      "date": "2026-11-08"
+     },
+     "joint": null,
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    },
+    {
+     "type": "gap",
+     "id": "JY26QV0014",
+     "orderId": "JY26QV0014",
+     "voided": {
+      "date": "2026-12-29",
+      "by": {
+       "name": "核验主管"
+      },
+      "renewalOf": "JY26QV0013"
+     },
+     "otherMonth": null,
+     "merged": null,
+     "unsettled": null,
+     "moved": null,
+     "kind": "voided"
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0015",
+     "formalId": true,
+     "checkOutDate": "2026-11-20",
+     "jointId": "HJ26QV001",
+     "care": "11.5",
+     "large": "0",
+     "surcharge": "0",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "11.5",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": {
+      "id": "HJ26QV001",
+      "others": [
+       "JY26QV0016"
+      ],
+      "count": 2,
+      "total": "20.7"
+     },
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0016",
+     "formalId": true,
+     "checkOutDate": "2026-11-20",
+     "jointId": "HJ26QV001",
+     "care": "6.16",
+     "large": "3.08",
+     "surcharge": "0",
+     "minimum": "0",
+     "rounding": "-0.04",
+     "total": "9.2",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": {
+      "id": "HJ26QV001",
+      "others": [
+       "JY26QV0015"
+      ],
+      "count": 2,
+      "total": "20.7"
+     },
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    },
+    {
+     "type": "row",
+     "id": "JY26QV0017",
+     "formalId": true,
+     "checkOutDate": "2026-11-30",
+     "jointId": null,
+     "care": "20",
+     "large": "0",
+     "surcharge": "0",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "20.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": {
+      "recordedOn": "2026-12-29"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "legacy",
+   "count": 2,
+   "items": [
+    {
+     "type": "row",
+     "id": "QV-OLD-A",
+     "formalId": false,
+     "checkOutDate": "2026-11-15",
+     "jointId": null,
+     "care": "5",
+     "large": "0",
+     "surcharge": "0",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "5.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": null
+    },
+    {
+     "type": "row",
+     "id": "QV-OLD-B",
+     "formalId": false,
+     "checkOutDate": "2026-11-15",
+     "jointId": null,
+     "care": "5",
+     "large": "0",
+     "surcharge": "0",
+     "minimum": "0",
+     "rounding": "0",
+     "total": "5.0",
+     "pausedDays": 0,
+     "chain": null,
+     "renewalVoided": null,
+     "joint": null,
+     "backfill": null
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "care": "192.923",
+  "large": "48.7465",
+  "surcharge": "108.5",
+  "minimum": "4.999",
+  "rounding": "-0.0685",
+  "total": "355.1",
+  "pausedDays": 2
+ }
+}

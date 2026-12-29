@@ -131,10 +131,12 @@
       }, running ? '导出中……' : '导出 Excel'));
       if (d && d.total === 0) actions.appendChild(h('span', { class: 'export-note' }, '没有可导出的寄养单'));
     }
-    actions.appendChild(h('a', { class: `btn${isSup ? '' : ' primary'}`, href: '/orders/new' }, '＋ 新建寄养单'));
+    // 005 FR-050、LF-017：财务没有“新建寄养单”，页头注明只能查看
+    if (!isFinance()) actions.appendChild(h('a', { class: `btn${isSup ? '' : ' primary'}`, href: '/orders/new' }, '＋ 新建寄养单'));
     return h('div', { class: 'page-head' },
       h('div', {}, h('h1', {}, '寄养单'),
-        h('div', { class: 'muted' }, `状态按今天（${fd(today)}）自动判断，不需要手动修改；作废的单子在“全部”和“已作废”里能查到`)),
+        h('div', { class: 'muted' }, `状态按今天（${fd(today)}）自动判断，不需要手动修改；作废的单子在“全部”和“已作废”里能查到`),
+        isFinance() ? h('div', { class: 'small muted', role: 'note' }, '财务账号只能查看，不能办理寄养单的操作') : null),
       actions);
   }
 

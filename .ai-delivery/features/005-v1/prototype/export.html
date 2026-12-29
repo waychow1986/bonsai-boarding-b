@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对账单导出文件（示意） · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page wide" id="app"></main>
+<script src="app.js"></script>
+<script>
+(function () {
+  shell('statement');
+  const app = document.getElementById('app');
+  const nursery = Q.get('nursery') || (ME.role === 'supervisor' ? ME.nursery : nurseries()[0]);
+  const ym = Q.get('month') || prevYm(ymOf(TODAY));
+  const acc = statementAccess(ME.role === 'supervisor' && !ME.nursery ? null : nursery);
+  if (!acc.ok) {
+    app.innerHTML = `<div class="alert info small">这是在浏览器里直接打开导出地址时看到的页面，不生成文件。</div>` + deniedHtml(acc.kind, '导出');
+    return;
+  }
+  const S = buildStatement(nursery, ym);
+  const fname = fileName(nursery, ym);
+  // 工作表的行：[[单元格, 类型]]，类型 n=数字格，t=文字
+  const rows = [];
+  rows.push([['苗圃', 't'], [nursery, 't']]);
+  rows.push([['月份（按出园日）', 't'], [fym(ym), 't']]);
+  rows.push([['生成时间', 't'], [`${fd(AT)}，按当时的数据生成`, 't']]);
+  rows.push({ hdr: true, cells: ['单号', '出园日', '一起结账', '普通养护费', '大盆多出', '代管和待处置加价', '保底补足', '取整', '应收', '参展暂停扣掉的天数', '断号', '说明'].map((x) => [x, 't']) });
+  const num = (m) => [fm(m), 'n'];
+  const rowCells = (r) => {
+    const o = r.o; const c = r.c;
+    return [[o.id, 't'], [o.settle.out, 't'], [o.settle.hj || '', 't'], num(c.base), num(c.big), num(c.sur), num(c.fill), num(c.round), [ft(c.total), 'n'], [String(c.paused), 'n'], ['', 't'], [rowNoteText(o), 't']];
+  };
+  for (const g of S.groups) {
+    rows.push({ grp: true, cells: [[`${g.prefix} 组：${g.prefix}${String(g.min).padStart(4, '0')}～${String(g.max).padStart(4, '0')}，结算 ${g.count} 张，${g.gaps ? `断号 ${g.gaps} 个（作废 ${g.voids} 个）` : '没有断号'}`, 't']] });
+    for (const it of g.items) {
+      if (it.type === 'row') rows.push(rowCells(it));
+      else rows.push([[it.id, 't'], ['', 't'], ['', 't'], ['', 't'], ['', 't'], ['', 't'], ['', 't'], ['', 't'], ['', 't'], ['', 't'], [it.info.kind === 'void' ? '断号·作废' : '断号', 't'], [gapText(it.info), 't']]);
+    }
+  }
+  if (S.legacy.length) {
+    rows.push({ grp: true, cells: [[`旧单号：正式单号启用前的单子，不参与断号判断，${S.legacy.length} 张`, 't']] });
+    S.legacy.forEach((r) => rows.push(rowCells(r)));
+  }
+  rows.push({ tot: true, cells: [[`合计（${S.rows.length} 张）`, 't'], ['', 't'], ['', 't'], num(S.tot.base), num(S.tot.big), num(S.tot.sur), num(S.tot.fill), num(S.tot.round), [ft(S.tot.total), 'n'], [String(S.tot.paused), 'n'], ['', 't'], ['', 't']] });
+
+  const COLS = 'ABCDEFGHIJKL'.split('');
+  const body = rows.map((r, i) => {
+    const cells = Array.isArray(r) ? r : r.cells;
+    const cls = r.hdr ? ' class="hdr"' : r.grp ? ' class="grp"' : r.tot ? ' class="hdr"' : '';
+    const tds = r.grp ? `<td colspan="12">${esc(cells[0][0])}</td>` : COLS.map((_, k) => { const c = cells[k] || ['', 't']; return `<td${c[1] === 'n' ? ' class="n"' : ''}>${esc(c[0])}</td>`; }).join('');
+    return `<tr${cls}><td class="rn">${i + 1}</td>${tds}</tr>`;
+  }).join('');
+
+  app.innerHTML = `<p><a href="${url('statement.html', { nursery, month: ym })}">← 返回对账单</a></p>
+    <div class="alert ok">已下载 <b>${esc(fname)}</b>。下面示意用 Excel 打开后的样子（原型不生成真实文件）。${tbd('R12')}</div>
+    <div class="filebar"><span aria-hidden="true">📗</span><span class="fname">${esc(fname)}</span><span class="small" style="opacity:.8">工作表：对账单</span></div>
+    <div class="sheet"><table><thead><tr><th class="rn"></th>${COLS.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+    <ul class="small muted mt12">
+      <li>与屏幕上同一张对账单一致：单号与顺序、每张单的应收与拆分各项、断号及说明、一起结账编号、应收合计。</li>
+      <li>金额为数字格（右对齐，可以直接求和）；应收一位小数；日期写成 YYYY-MM-DD 文字。</li>
+      <li>断号在文件里逐个号一行，不合并（屏幕上连续的“其他月份结算”可以合并显示 ${tbd('R17')}）。</li>
+      <li>文件里没有客户姓名和电话，不涉及脱敏。</li>
+    </ul>`;
+})();
+</script>
+</body>
+</html>

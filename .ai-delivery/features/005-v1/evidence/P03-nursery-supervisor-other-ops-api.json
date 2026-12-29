@@ -1,0 +1,46 @@
+[
+ [
+  "create QV order",
+  201,
+  "JY26QV0027"
+ ],
+ [
+  "POST /api/orders/JY26QV0027/notices",
+  201,
+  "custody"
+ ],
+ [
+  "GET /api/orders/JY26QV0027/move-preview?nursery=QW",
+  200,
+  "JY26QW0004"
+ ],
+ [
+  "GET /api/orders/JY26QV0027/checkout-preview?date=2026-12-29",
+  200,
+  "40.0"
+ ],
+ [
+  "GET /api/orders/JY26QV0027/void-preview",
+  200,
+  null
+ ],
+ [
+  "POST /api/orders/JY26QV0027/void",
+  200,
+  "voided"
+ ],
+ [
+  "GET /api/orders?nursery=QV&pageSize=20",
+  200,
+  28
+ ],
+ [
+  "GET /api/orders/export?nursery=QV",
+  200,
+  "<xlsx 3406 bytes>"
+ ],
+ [
+  "nsup actions on QV order o18",
+  "{\"canCheckOut\":true,\"canNotice\":true,\"canRenew\":false,\"canTransfer\":false,\"transferDisabledReason\":\"只有“代管”的单子才能转待处置\",\"canPause\":true,\"pauseDisabledReason\":null,\"canVoid\":true,\"voidDisabledReason\":null,\"canMove\":true,\"moveDisabledReason\":null,\"moveTargets\":[\"E2ESUP\",\"QW\"]}"
+ ]
+]

@@ -284,3 +284,62 @@ table.orders td:last-child { white-space: nowrap; }
   .list-foot .opts { gap: 8px 12px; }
   .head-actions { justify-content: flex-start; }
 }
+
+/* ---------- 005 对账单、一起结账、财务只读（样式沿用已批准原型 prototype/app.css） ---------- */
+.page.wide { max-width: 1480px; }
+.nowrap { white-space: nowrap; }
+.filters { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.filters label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.filters .fixed { padding: 6px 0; font-weight: 600; }
+.filters .grow { flex: 1; }
+.alert.flush { margin-bottom: 0; }
+.gen-note { margin: 10px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fafbf9; }
+.tile .label { font-size: 12px; color: var(--muted); }
+.tile .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.tile .sub { font-size: 12px; color: var(--muted); }
+.tile.main { background: #edf7f0; border-color: #b9dfc6; }
+table.stmt { min-width: 1180px; font-variant-numeric: tabular-nums; }
+table.stmt th, table.stmt td { padding: 7px 8px; }
+table.stmt td.num, table.stmt th.num { text-align: right; white-space: nowrap; }
+table.stmt td.zero { color: #a3aba4; }
+table.stmt td.due { font-weight: 700; }
+table.stmt td.note { font-size: 12px; min-width: 240px; max-width: 360px; color: #3d463f; }
+table.stmt tr.grp td, table.stmt tr.grp th { background: #f3f5f2; font-weight: 600; font-size: 13px; border-top: 2px solid var(--line); text-align: left; }
+table.stmt tr.grp td .muted, table.stmt tr.grp th .muted { font-weight: 400; }
+table.stmt tr.gap td { background: #f6f6f4; color: #59625b; }
+table.stmt tr.gap.void td { background: #fdf3f1; }
+table.stmt tr.gap td.id { text-decoration: line-through; text-decoration-color: #b5bcb6; }
+table.stmt tr.fold td { background: #f6f6f4; color: #59625b; font-size: 13px; }
+table.stmt tfoot td { font-weight: 700; background: #fafbf9; border-top: 2px solid #cfd5cc; }
+table.stmt tr.hjhl td { background: #fff8e0 !important; }
+.gtag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 4px; padding: 0 6px; margin-right: 6px; white-space: nowrap; }
+.gtag.gap { background: #e2e5e0; color: #3d463f; }
+.gtag.void { background: #fde4e1; color: var(--danger); }
+.hj { display: inline-block; font-size: 12px; font-weight: 600; border: 1px solid #b08a2e; color: #7a5a10; background: #fff7e0; border-radius: 4px; padding: 0 6px; white-space: nowrap; cursor: pointer; font-family: inherit; }
+.hj:hover { background: #ffeec0; }
+.hj[aria-pressed="true"] { background: #ffe39a; }
+.tag.late { background: #eef4fb; color: #1f4b7d; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.denied { text-align: center; padding: 48px 20px; }
+.denied .icon { font-size: 36px; }
+.denied h1 { margin: 8px 0; }
+.split-help { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.split-help b { color: var(--text); }
+.cand { list-style: none; padding: 0; margin: 0; }
+.cand li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+.cand li.off { background: #f6f6f4; color: #7b847c; }
+.cand li.on { border-color: var(--primary); background: #f3faf5; }
+.cand .why { display: block; color: var(--danger); font-size: 12px; }
+.cand .grow { flex: 1; min-width: 0; }
+.steps { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.steps span { font-size: 13px; padding: 2px 10px; border-radius: 12px; background: #eceeeb; color: #59625b; }
+.steps span.cur { background: var(--primary); color: #fff; }
+.sum-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 0; border-top: 2px solid #cfd5cc; margin-top: 8px; flex-wrap: wrap; }
+.sum-line .big-total { font-size: 24px; font-weight: 700; }
+details.more summary { cursor: pointer; color: var(--primary); font-size: 12px; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+tr.self td { background: #fff8e0; }
+.btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kv.three { grid-template-columns: repeat(3, 1fr); }

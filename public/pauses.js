@@ -23,20 +23,21 @@ function pauseSection(o, ctx) {
         h('span', { class: 'small muted' }, `${nth}共 ${p.days} 天${p.cancelled ? '' : '，不计养护日'}`)),
       h('div', { class: 'small muted' }, `开始日期 ${fd(p.start)} · 回园日期 ${fd(p.end)}`),
       h('div', { class: 'small muted' }, trail.join('；')),
-      p.editable
+      // 005 FR-050：财务不显示办理按钮
+      p.editable && !isFinance()
         ? h('div', { class: 'ops' },
           h('button', { class: 'btn small', type: 'button', onclick: () => editDialog(o, p, ctx) }, '修改回园日期'),
           h('button', { class: 'btn small ghost-danger', type: 'button', onclick: () => cancelDialog(o, p, ctx) }, '撤销暂停'),
           h('span', { class: 'small muted' }, `回园日（${fmd(p.end)}）当天之后不能再改`))
-        : (!p.cancelled && isOpen && p.lockedReason ? h('div', { class: 'small muted mt8' }, p.lockedReason) : null));
+        : (!p.cancelled && isOpen && p.lockedReason && !isFinance() ? h('div', { class: 'small muted mt8' }, p.lockedReason) : null));
   });
 
   return h('section', { class: 'card', 'aria-label': '参展暂停', id: 'pauses' },
     h('div', { class: 'card-head' }, h('h2', {}, '参展暂停'),
-      h('button', { class: 'btn small', type: 'button', disabled: !a.canPause, onclick: () => registerDialog(o, ctx) }, '＋ 登记参展暂停')),
+      isFinance() ? null : h('button', { class: 'btn small', type: 'button', disabled: !a.canPause, onclick: () => registerDialog(o, ctx) }, '＋ 登记参展暂停')),
     h('div', { class: 'small muted mt8' },
       `客户把盆栽拿去参展、之后送回时登记。暂停期间（开始当天到回园当天）不计养护日，不收养护费也不加价；单子状态照常，约定取回日不顺延。单次最多 14 天（首尾都算），同一自然年最多 2 次${counts ? `（本单 ${counts}）` : ''}。`),
-    a.canPause ? null : h('div', { class: 'alert warn small mt8' }, `${a.pauseDisabledReason}。`),
+    a.canPause || isFinance() ? null : h('div', { class: 'alert warn small mt8' }, `${a.pauseDisabledReason}。`),
     o.pauses.length
       ? h('ul', { class: 'pause-list', 'aria-label': '暂停记录' }, items)
       : h('div', { class: 'muted mt8' }, '没有参展暂停记录。'));

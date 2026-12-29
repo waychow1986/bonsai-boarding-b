@@ -9,11 +9,25 @@ const CLOCK_TOKEN = process.env.AIDH_SECRET_TEST_CLOCK_TOKEN;
 export const USERS = {
   front: { login: 'e2e-frontdesk', name: '核验前台', role: '前台', password: process.env.AIDH_SECRET_E2E_FRONTDESK_PASSWORD },
   sup: { login: 'e2e-supervisor', name: '核验主管', role: '主管', password: process.env.AIDH_SECRET_E2E_SUPERVISOR_PASSWORD },
+  // 005 编码计划 9.4：财务与设了所属苗圃 E2ESUP 的主管
+  fin: { login: 'e2e-finance', name: '核验财务', role: '财务', password: process.env.AIDH_SECRET_E2E_FINANCE_PASSWORD, env: 'AIDH_SECRET_E2E_FINANCE_PASSWORD' },
+  nsup: {
+    login: 'e2e-nursery-supervisor', name: '核验苗圃主管', role: '主管 · E2ESUP', password: process.env.AIDH_SECRET_E2E_NURSERY_SUPERVISOR_PASSWORD,
+    env: 'AIDH_SECRET_E2E_NURSERY_SUPERVISOR_PASSWORD',
+  },
 };
+// 带所属苗圃的核验主管的苗圃（固定，见 scripts/provision-test-accounts.mjs）
+export const NSUP_NURSERY = 'E2ESUP';
 
 for (const [name, v] of Object.entries({ AIDH_SERVICE_WEB_URL: BASE, AIDH_SECRET_TEST_CLOCK_TOKEN: CLOCK_TOKEN,
   AIDH_SECRET_E2E_FRONTDESK_PASSWORD: USERS.front.password, AIDH_SECRET_E2E_SUPERVISOR_PASSWORD: USERS.sup.password })) {
   if (!v) throw new Error(`缺少环境变量 ${name}`);
+}
+// 005 的两个核验账号只在用到时检查口令，已有用例（含冒烟集）的前置条件不变
+function passwordOf(who) {
+  const u = USERS[who];
+  if (!u.password) throw new Error(`缺少环境变量 ${u.env}`);
+  return u.password;
 }
 
 const RUN = randomBytes(3).toString('hex').toUpperCase();
@@ -39,7 +53,7 @@ export async function setNow(context, page, iso, who) {
   await context.clearCookies();
   await page.goto('/login');
   await page.getByRole('textbox', { name: '账号' }).fill(USERS[who].login);
-  await page.getByLabel('密码').fill(USERS[who].password);
+  await page.getByLabel('密码').fill(passwordOf(who));
   await page.getByRole('button', { name: '登录' }).click();
   await expect(page).toHaveURL(/\/orders$/);
   await expect(page.getByLabel('当前账号')).toContainText(USERS[who].name);
@@ -49,7 +63,7 @@ export async function setNow(context, page, iso, who) {
 export async function apiAs(who, date) {
   const iso = at(date);
   const ctx = await pwRequest.newContext({ baseURL: BASE, extraHTTPHeaders: clockHeaders(iso) });
-  const res = await ctx.post('/api/session', { data: { login: USERS[who].login, password: USERS[who].password } });
+  const res = await ctx.post('/api/session', { data: { login: USERS[who].login, password: passwordOf(who) } });
   if (res.status() !== 200) throw new Error(`接口登录失败 ${res.status()}`);
   const cookie = res.headers()['set-cookie'].split(';')[0];
   const call = async (method, path, data) => {
@@ -130,13 +144,20 @@ export async function addNotices(id, dates, today) {
   }
 }
 
-// 测试代码直连测试库，按本用例码的苗圃与旧单单号前缀清理自造数据（盆栽、通知、暂停、转苗圃记录级联删除），
-// 以及这些苗圃的流水号计数
-export async function cleanup(code) {
+// 005：在测试环境把某苗圃、某年份的一个正式单号“用掉”而不建单（只在测试环境开放的造数入口），返回这个号
+export async function burnSerial(code, orderedOn = '2026-12-01', nursery = nurseryFor(code)) {
+  return seed('front', '2027-01-05', async (api) => {
+    const r = await api.post('/api/test-support/used-serials', { nursery, orderedOn });
+    if (r.status !== 201) throw new Error(`用掉单号失败 ${r.status} ${JSON.stringify(r.body)}`);
+    return r.body.id;
+  });
+}
+
+function dbClient() {
   const address = process.env.AIDH_DEP_DB_ADDRESS;
-  if (!address) return;
+  if (!address) return null;
   const cut = address.lastIndexOf(':');
-  const client = new pg.Client({
+  return new pg.Client({
     host: address.slice(0, cut),
     port: Number(address.slice(cut + 1)),
     database: process.env.AIDH_DEP_DB_DATABASE,
@@ -144,10 +165,31 @@ export async function cleanup(code) {
     password: process.env.AIDH_DEP_DB_PASSWORD,
     ssl: (process.env.AIDH_DEP_DB_SSLMODE || 'disable') === 'disable' ? false : { rejectUnauthorized: true },
   });
+}
+
+// 测试代码直连测试库，按本用例码的苗圃与旧单单号前缀清理自造数据（盆栽、通知、暂停、转苗圃记录级联删除），
+// 以及这些苗圃的流水号计数；005：再删这些苗圃的一起结账记录与编号流水（单子先删，外键不挡）
+export async function cleanup(code) {
+  const client = dbClient();
+  if (!client) return;
   await client.connect();
   try {
     await client.query("DELETE FROM orders WHERE nursery LIKE $1 || '%' OR id LIKE $2 || '%'", [nurseryFor(code), prefixFor(code)]);
     await client.query("DELETE FROM id_serials WHERE prefix LIKE 'JY__' || $1 || '%'", [nurseryFor(code)]);
+    await client.query("DELETE FROM joint_checkouts WHERE nursery LIKE $1 || '%'", [nurseryFor(code)]);
+    await client.query("DELETE FROM joint_serials WHERE prefix LIKE 'HJ__' || $1 || '%'", [nurseryFor(code)]);
+  } finally {
+    await client.end();
+  }
+}
+
+// 005：按单号逐张清理（固定苗圃 E2ESUP 里本用例造的单子；不按苗圃清理，避免误删同时在跑的其他用例或核验的数据）
+export async function cleanupIds(ids) {
+  const client = dbClient();
+  if (!client || !ids.length) return;
+  await client.connect();
+  try {
+    await client.query('DELETE FROM orders WHERE id = ANY($1::text[])', [ids]);
   } finally {
     await client.end();
   }

@@ -32,8 +32,30 @@ function columnName(index) {
   return name;
 }
 
+// 数字格 { num: "十进制文字", fmt?: "oneDecimal" | "signed" }（005 编码计划 6.5）：值原样写进 <v>，不经过浮点
+const NUM_TEXT = /^-?\d+(\.\d+)?$/;
+export const NUM_STYLES = { oneDecimal: 2, signedFraction: 3, signedInteger: 4 };
+
+function numStyle(num, fmt) {
+  if (!fmt) return 0;
+  if (fmt === 'oneDecimal') return NUM_STYLES.oneDecimal;
+  if (fmt === 'signed') {
+    // 去掉末尾的 0 后是否还有小数部分：有则带正负号的小数，没有则带正负号的整数（+1 而不是 +1.）
+    const frac = num.split('.')[1]?.replace(/0+$/, '') ?? '';
+    return frac ? NUM_STYLES.signedFraction : NUM_STYLES.signedInteger;
+  }
+  throw new Error('XLSX_UNKNOWN_NUMBER_FORMAT');
+}
+
+const isNumCell = (v) => v !== null && typeof v === 'object' && 'num' in v;
+
 function cell(value, ref, style) {
   if (value === null || value === undefined || value === '') return '';
+  if (isNumCell(value)) {
+    if (typeof value.num !== 'string' || !NUM_TEXT.test(value.num)) throw new Error('XLSX_INVALID_NUMBER');
+    const ns = numStyle(value.num, value.fmt);
+    return `<c r="${ref}"${ns ? ` s="${ns}"` : ''}><v>${value.num}</v></c>`;
+  }
   const s = style ? ` s="${style}"` : '';
   if (typeof value === 'number' && Number.isFinite(value)) return `<c r="${ref}"${s}><v>${value}</v></c>`;
   const text = xmlText(value);
@@ -79,30 +101,40 @@ function workbookRels() {
     + '</Relationships>';
 }
 
-// 最小样式表：默认字体与一个加粗的表头样式（s="1"）
-function styles() {
+// 三种自定义数字格式（只在文件里有带格式的数字格时写入，005 编码计划 6.5、T-15）
+const NUM_FMTS = '<numFmts count="3"><numFmt numFmtId="164" formatCode="0.0"/>'
+  + '<numFmt numFmtId="165" formatCode="+0.##########;-0.##########;0"/><numFmt numFmtId="166" formatCode="+0;-0;0"/></numFmts>';
+const NUM_XFS = '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+  + '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+  + '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>';
+
+// 最小样式表：默认字体与一个加粗的表头样式（s="1"）；withNumFmts 时另有 s="2"～"4" 三种数字格式
+function styles(withNumFmts = false) {
   return `${XML_HEAD}<styleSheet xmlns="${NS_MAIN}">`
+    + (withNumFmts ? NUM_FMTS : '')
     + '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
     + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
     + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
     + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-    + '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-    + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
+    + `<cellXfs count="${withNumFmts ? 5 : 2}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`
+    + `<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>${withNumFmts ? NUM_XFS : ''}</cellXfs>`
     + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
     + '</styleSheet>';
 }
 
-async function sheet(header, rows, widths) {
+// preamble：写在表头之前的行；表头在 preamble.length + 1 行，冻结到表头为止（005 编码计划 6.5）
+async function sheet(header, rows, widths, preamble = []) {
+  const headerRow = preamble.length + 1;
   const parts = [`${XML_HEAD}<worksheet xmlns="${NS_MAIN}" xmlns:r="${NS_REL}">`
-    + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${headerRow}" topLeftCell="A${headerRow + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
     + '<sheetFormatPr defaultRowHeight="15"/>'
     + `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`
-    + `<sheetData>${rowXml(header, 1, 1)}`];
+    + `<sheetData>${preamble.map((r, i) => rowXml(r, i + 1, 0)).join('')}${rowXml(header, headerRow, 1)}`];
   for (let start = 0; start < rows.length; start += CHUNK_ROWS) {
     if (start > 0) await yieldLoop();
     const end = Math.min(start + CHUNK_ROWS, rows.length);
     let chunk = '';
-    for (let i = start; i < end; i += 1) chunk += rowXml(rows[i], i + 2, 0);
+    for (let i = start; i < end; i += 1) chunk += rowXml(rows[i], i + headerRow + 1, 0);
     parts.push(chunk);
   }
   parts.push('</sheetData></worksheet>');
@@ -111,7 +143,7 @@ async function sheet(header, rows, widths) {
 
 // 列宽：按表头与前 200 行的显示宽度估算（中文按 2 个字符宽），8～40
 function columnWidths(header, rows) {
-  const width = (v) => [...String(v ?? '')].reduce((n, ch) => n + (ch.codePointAt(0) > 0x2e80 ? 2 : 1), 0);
+  const width = (v) => [...String(isNumCell(v) ? v.num : (v ?? ''))].reduce((n, ch) => n + (ch.codePointAt(0) > 0x2e80 ? 2 : 1), 0);
   return header.map((h, i) => {
     let w = width(h);
     for (const r of rows.slice(0, 200)) w = Math.max(w, width(r[i]));
@@ -200,15 +232,17 @@ async function zip(entries) {
 
 /* ---------- 入口 ---------- */
 
-// rows：二维数组，格的值为文字、有限数字或 null（空格）→ Promise<Buffer>
-export async function writeXlsx({ sheetName, header, rows }) {
-  const sheetXml = await sheet(header, rows, columnWidths(header, rows));
+// rows：二维数组，格的值为文字、有限数字、数字格 { num, fmt? } 或 null（空格）→ Promise<Buffer>。
+// preamble：表头之前的行（可省略）；widths：列宽（可省略，缺省按内容估算）
+export async function writeXlsx({ sheetName, header, rows, preamble = [], widths }) {
+  const sheetXml = await sheet(header, rows, widths ?? columnWidths(header, rows), preamble);
+  const withNumFmts = [...preamble, ...rows].some((r) => r.some((v) => isNumCell(v) && v.fmt));
   const parts = [
     ['[Content_Types].xml', contentTypes()],
     ['_rels/.rels', rootRels()],
     ['xl/workbook.xml', workbook(sheetName)],
     ['xl/_rels/workbook.xml.rels', workbookRels()],
-    ['xl/styles.xml', styles()],
+    ['xl/styles.xml', styles(withNumFmts)],
     ['xl/worksheets/sheet1.xml', sheetXml],
   ];
   return zip(parts.map(([name, text]) => ({ name, data: Buffer.from(text, 'utf8') })));

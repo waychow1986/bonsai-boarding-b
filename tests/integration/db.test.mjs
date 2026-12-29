@@ -11,7 +11,7 @@ const { env } = useServer();
 test('迁移可重复执行，已执行的版本不再执行', async () => {
   assert.deepEqual(await migrate(env.pool), []);
   const { rows } = await env.pool.query('SELECT version FROM schema_migrations ORDER BY version');
-  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3]);
+  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3, 4]);
 });
 
 test('数据库约束兜底：盆径不能为 Infinity，出园与结算快照同时有值', async () => {
@@ -91,7 +91,7 @@ test('AC10、D-3 只执行过 001 的库插入旧数据，再执行 002：旧行
     )).rows;
     const before = await snapshot();
     const pots = (await pool.query('SELECT * FROM pots ORDER BY order_id')).rows;
-    assert.deepEqual(await migrate(pool), [2, 3]);
+    assert.deepEqual(await migrate(pool), [2, 3, 4]);
     assert.deepEqual(await snapshot(), before);
     assert.deepEqual((await pool.query('SELECT * FROM pots ORDER BY order_id')).rows, pots);
     const extra = (await pool.query('SELECT formal_id, custody_from, voided_on FROM orders')).rows;

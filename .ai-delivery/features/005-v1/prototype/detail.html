@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>寄养单详情 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page" id="app"></main>
+<script src="app.js"></script>
+<script>
+(function () {
+  shell('list');
+  const app = document.getElementById('app');
+  let id = Q.get('id') || 'JY26QS0405';
+  let moved = '';
+  if (!ORDERS.has(id) && MOVED.has(id)) { moved = id; id = MOVED.get(id); }
+  const o = ORDERS.get(id);
+  if (!o) { app.innerHTML = `<p><a href="${url('list.html')}">← 返回列表</a></p><div class="card"><div class="empty"><p>没有单号为 ${esc(id)} 的寄养单。</p><p class="small">这个号已经用掉，但没有对应的寄养单。</p></div></div>`; return; }
+  const st = settledAt(o);
+  const status = statusAt(o);
+  const link = (x) => `<a class="mono" href="${url('detail.html', { id: x })}">${x}</a>`;
+  const isFin = ME.role === 'finance';
+  const canOut = !isFin && !st && ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal'].includes(status);
+  const phone = o.phone ? `${o.phone.slice(0, 3)} ${o.phone.slice(3, 7)} ${o.phone.slice(7)}` : '';
+
+  let hjBox = '';
+  if (st && st.hj) {
+    const m = hjMembers(st.hj); const sum = m.reduce((a, x) => a + calc(x.settle).total, 0);
+    hjBox = `<div class="card changed-card"><div class="card-head"><h2>一起结账 <span class="hj">${st.hj}</span> ${tbd('R7')}</h2></div>
+      <p class="mt8">${fd(st.out)}出园，${st.by}办理，这次一起结了 ${m.length} 张单：</p>
+      <table><thead><tr><th>单号</th><th class="num">整单合计（元）</th></tr></thead><tbody>
+      ${m.map((x) => `<tr${x.id === o.id ? ' class="hl"' : ''}><td>${x.id === o.id ? `<b class="mono">${x.id}</b>（本单）` : link(x.id)}</td><td class="num">${ft(calc(x.settle).total)}</td></tr>`).join('')}
+      <tr class="total-row"><td>这次一起结账合计</td><td class="num">${yuan(sum)}</td></tr></tbody></table>
+      <p class="small muted mt8">每张单各自结算、各自取整，合计为各单整单合计之和。一起结账确认后不能撤销。</p></div>`;
+  }
+
+  let settleHtml;
+  if (o.voided) settleHtml = `<p class="muted">已作废的单子不结算。</p>`;
+  else if (st) {
+    const c = calc(st);
+    settleHtml = `<div class="settle-head"><div><div class="small muted">计费口径：原口径（2027年3月1日前） · 按${st.chain ? '链尾' : st.viaVoid ? '续寄日' : ''}出园日 ${fd(st.out)} 判断</div>
+        ${st.chain ? `<div class="small">续寄链合并结算：${st.chain.map(link).join(' → ')}</div>` : ''}
+        ${st.viaVoid ? `<div class="small">续寄单 ${link(st.viaVoid)} 作废，按续寄日出园结算</div>` : ''}
+        ${c.paused ? `<div class="small">已扣参展暂停 ${c.paused} 天</div>` : ''}</div>
+        <div class="settle-total"><div class="small muted">整单合计</div><div class="big-total">${yuan(c.total)}</div></div></div>
+      <div class="table-wrap"><table><thead><tr><th>盆</th><th class="num">盆径</th><th class="num">原价/日</th><th class="num">倍率</th><th class="num">原价养护日</th><th class="num">加价养护日</th><th class="num">金额（元）</th></tr></thead><tbody>
+      ${c.pots.map((p, i) => `<tr><td>第 ${i + 1} 盆${p.isBig ? ' <span class="tag surcharge">大盆</span>' : ''}</td><td class="num">${p.d} 厘米</td><td class="num">${p.p}</td><td class="num">${p.isBig ? '×1.5' : '×1'}</td><td class="num">${c.n}</td><td class="num">${c.s}</td><td class="num">${fm(p.base + p.big + p.sur)}</td></tr>`).join('')}
+      ${c.fill ? `<tr class="sur"><td colspan="6">保底补足：扣掉暂停日后只有 ${c.n + c.s} 个养护日，补足到 3 个（补 ${c.fillDays} 个，按原价与大盆倍率）</td><td class="num">${fm(c.fill)}</td></tr>` : ''}
+      <tr><td colspan="6">逐盆相加</td><td class="num">${fm(c.exact)}</td></tr>
+      <tr class="total-row"><td colspan="6">整单合计（四舍五入到角）</td><td class="num">${ft(c.total)}</td></tr></tbody></table></div>
+      <p class="small muted">系统不收款，按整单合计线下收取。（结算明细本次没有改动，原型只画到盆一级，按日期分段的明细从略。）</p>`;
+  } else {
+    settleHtml = `<p>还没出园。登记出园时按出园日适用的口径结算。</p>`
+      + (canOut ? `<div class="head-actions mt8"><button class="btn" disabled title="本次没有改动，原型从略">登记出园并预览结算</button>
+          <a class="btn primary" href="${url('together.html', { id: o.id })}">一起结账</a></div>
+          <p class="small muted mt8">客户这次要取回好几张单时，用“一起结账”：同一客户电话、同一苗圃的几张单按同一个出园日一起结。${tbd('R15')}</p>` : '');
+  }
+
+  const doneNote = st && ymOf(st.done) !== ymOf(st.out) ? `（${fd(st.done)}补登，${st.by}办理）` : st ? `（${st.by}办理）` : '';
+  app.innerHTML = `<p><a href="${url('list.html')}">← 返回列表</a></p>
+    ${moved ? `<div class="alert warn">单号 ${moved} 已停用（转苗圃时换了新号），现在的单号是 ${o.id}。</div>` : ''}
+    <div class="page-head"><div class="title-row"><h1 class="mono">${o.id}</h1>${o.legacy ? '<span class="tag old">旧单号</span>' : ''}${badge(status)}
+      ${o.pause && !st ? `<span class="tag pause">参展暂停中 · ${fmd(o.pause[1])}回园</span>` : ''}</div>
+      ${isFin ? `<div class="muted small changed">财务账号只能查看，不能办理寄养单的操作 ${tbd('R14')}</div>` : ''}</div>
+    ${o.voided ? `<div class="void-banner"><b>已作废</b> · ${fd(o.voided.on)} ${o.voided.by}作废 · 原因：<span class="reason">${esc(o.voided.reason)}</span></div>` : ''}
+    ${hjBox}
+    <div class="layout">
+      <div>
+        <div class="card"><h2>客户信息</h2>${o.phone ? `<div class="cust-box"><div><span class="k">客户姓名</span><span class="v">${esc(o.name)}</span></div><div><span class="k">客户电话</span><span class="v phone-txt">${phone}</span></div></div>` : '<div class="cust-empty">这张单还没有客户信息，按电话查不到。</div>'}</div>
+        <div class="card"><h2>结算${st ? '明细' : ''}</h2>${settleHtml}</div>
+      </div>
+      <div>
+        <div class="card"><h2>基本信息</h2><div class="kv" style="grid-template-columns:1fr 1fr">
+          <div><span class="k">苗圃</span>${o.nursery}${o.movedFrom ? `（原单号 ${o.movedFrom}，${fd(o.movedOn)}从 QS 转入）` : ''}</div>
+          <div><span class="k">进园日</span>${fd(o.checkIn)}</div>
+          <div><span class="k">约定取回日</span>${fd(o.pickup)}</div>
+          <div><span class="k">出园日</span>${st ? fd(st.out) + doneNote : '—'}</div>
+          ${o.renewedTo ? `<div><span class="k">续寄到</span>${link(o.renewedTo)}</div>` : ''}
+          ${o.renewedFrom ? `<div><span class="k">续自</span>${link(o.renewedFrom)}</div>` : ''}
+          ${o.pause ? `<div><span class="k">参展暂停</span>${fmd(o.pause[0])}—${fmd(o.pause[1])}</div>` : ''}
+        </div></div>
+        <div class="card"><h2>其他各节</h2><p class="small muted">参展暂停、盆栽、取回通知、转待处置、转苗圃各节本次没有改动，原型从略。${isFin ? '财务看到的这些节与现在相同，只是没有任何办理按钮。' : ''}</p></div>
+      </div>
+    </div>`;
+})();
+</script>
+</body>
+</html>
