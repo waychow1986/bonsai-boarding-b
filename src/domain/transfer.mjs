@@ -2,6 +2,7 @@
 // notices：该单自己的通知 [{ date }]；today：苗圃所在地的今天。
 
 import { daysBetween, formatFull, formatMonthDay } from './dates.mjs';
+import { ruleFor } from './rulebook.mjs';
 import {
   currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, plainEarliestTransferDate, STATUS_LABELS,
 } from './status.mjs';
@@ -30,8 +31,9 @@ export function transferCheck(order, notices, today) {
     detail: statusMet ? '当前状态是“代管”' : `当前状态是“${label}”，只有“代管”的单子才能转待处置`,
   });
 
-  const start = custodyFrom(order);
-  const earliest = earliestTransferDate(order);
+  const rule = ruleFor(today); // 代管起始日与第 31 个代管养护日按今天适用的口径（003 FR-043）
+  const start = custodyFrom(order, rule);
+  const earliest = earliestTransferDate(order, rule);
   const n = custodyDayNumber(order, today);
   const daysMet = n !== null && n >= REQUIRED_CUSTODY_DAY;
   let daysDetail;
@@ -39,7 +41,7 @@ export function transferCheck(order, notices, today) {
   else if (n !== null) {
     daysDetail = `代管养护日还没满 30 个：今天是第 ${n} 个，还差 ${REQUIRED_CUSTODY_DAY - n} 天，最早 ${formatFull(earliest)} 可以转`;
   } else daysDetail = `还没进入代管：${formatFull(start)} 起代管，最早 ${formatFull(earliest)} 可以转`;
-  const plain = plainEarliestTransferDate(order);
+  const plain = plainEarliestTransferDate(order, rule);
   if (earliest !== plain) daysDetail += `（参展暂停的日子不计，比不暂停时的 ${formatMonthDay(plain)} 推后 ${daysBetween(plain, earliest)} 天）`;
   conditions.push({
     key: 'custodyDays',

@@ -1,17 +1,23 @@
 // 寄养单、盆栽、通知、出园、转待处置、续寄的 SQL（编码计划第二节第 12 步）。
+// 注意：orders.custody_from 只按原口径计算、仅供回退到 003 之前的代码时使用，本版代码不读取（见 statusSql 与 setCustodyFrom 的说明）。
 // db 可以是连接池或事务中的连接。
 
 export const PAGE_SIZE = 20;
 
-// 与 src/domain/status.mjs 的 currentStatus 一致（D-10），$1 为今天。
-// 代管起始日受参展暂停影响，由领域函数算出后存进 custody_from（空值表示没有推后，002 编码计划 M-2）
-export const STATUS_SQL = `CASE
+// 列表的状态表达式（003 编码计划第 5 节）。已作废、已结束、待处置直接在 SQL 里判断；
+// 进行中的单子（在养、待取、代管）由 api.mjs 用领域函数 currentStatus 按今天适用的口径判断后，
+// 把代管、待取的 seq 列表作为参数传进来（custodyParam、awaitingParam 为参数序号），与详情页用同一个判断（AC4）。
+// orders.custody_from 只按原口径（约定取回日之后第 7 个非暂停养护日的下一天）计算，仅供回退到 003 之前的代码时列表使用；
+// 本版代码不读取它判断状态或日期，2027-03-01 以后它与页面显示的代管起始日可能不同，不要读取。
+export function statusSql(custodyParam, awaitingParam) {
+  return `CASE
   WHEN o.voided_on IS NOT NULL THEN 'voided'
   WHEN o.checked_out_on IS NOT NULL OR o.renewed_to IS NOT NULL THEN 'closed'
   WHEN o.transferred_on IS NOT NULL THEN 'pending_disposal'
-  WHEN $1::date >= COALESCE(o.custody_from, o.pickup_date + 8) THEN 'custody'
-  WHEN $1::date >= o.pickup_date THEN 'awaiting_pickup'
+  WHEN o.seq = ANY($${custodyParam}::bigint[]) THEN 'custody'
+  WHEN o.seq = ANY($${awaitingParam}::bigint[]) THEN 'awaiting_pickup'
   ELSE 'boarding' END`;
+}
 
 const ORDER_COLUMNS = `o.seq, o.id, o.nursery, o.ordered_on, o.check_in, o.pickup_date, o.created_at,
   o.renewed_from, o.renewed_to, o.renewed_on, o.checked_out_on, o.transferred_on, o.settlement,
@@ -41,7 +47,7 @@ function mapOrder(r) {
     transferredByName: r.transferred_by_name,
     settlement: r.settlement,
     formalId: r.formal_id,
-    custodyFromStored: r.custody_from,
+    custodyFromStored: r.custody_from, // 只供 refreshCustody 比较是否需要写回；只按原口径计算、仅供回退，不要读取
     voidedOn: r.voided_on,
     voidedByName: r.voided_by_name,
     voidReason: r.void_reason,
@@ -263,7 +269,9 @@ export async function cancelPause(db, pauseId, by, today, now) {
   await db.query('UPDATE pauses SET cancelled_on = $2, cancelled_by = $3, cancelled_at = $4 WHERE id = $1', [pauseId, today, by, now]);
 }
 
-// 代管起始日（I-2）：没有推后时写 NULL
+// 代管起始日（I-2）：没有推后时写 NULL。
+// custody_from 只按原口径（约定取回日之后第 7 个非暂停养护日的下一天）计算，仅供回退到 003 之前的代码时列表使用；
+// 本版代码不读取它判断状态或日期，2027-03-01 以后它与页面显示的代管起始日可能不同，不要读取
 export async function setCustodyFrom(db, seq, date) {
   await db.query('UPDATE orders SET custody_from = $2 WHERE seq = $1', [seq, date]);
 }
@@ -290,13 +298,38 @@ export async function listNurseries(db) {
   return rows.map((r) => r.nursery);
 }
 
-// 列表：状态在 SQL 里按今天计算，在数据库里筛选、计数和分页（D-10）
-export async function listOrders(db, { status, nursery, q, page }, today) {
-  const baseWhere = `($2::text IS NULL OR o.nursery = $2) AND ($3::text IS NULL OR strpos(o.id, $3) > 0
-    OR EXISTS (SELECT 1 FROM order_moves m WHERE m.order_id = o.id AND m.old_id <> m.new_id AND strpos(m.old_id, $3) > 0))`;
+const LIST_BASE_WHERE = `($1::text IS NULL OR o.nursery = $1) AND ($2::text IS NULL OR strpos(o.id, $2) > 0
+    OR EXISTS (SELECT 1 FROM order_moves m WHERE m.order_id = o.id AND m.old_id <> m.new_id AND strpos(m.old_id, $2) > 0))`;
+
+// 列表筛选条件下“进行中”的单子（未作废、未出园、未续寄、未转待处置），带参展暂停，供领域函数判断状态（003 编码计划第 5 节）
+export async function findOpenOrders(db, { nursery, q }) {
+  const { rows } = await db.query(
+    `SELECT o.seq, o.id, o.check_in, o.pickup_date FROM orders o
+      WHERE ${LIST_BASE_WHERE} AND o.voided_on IS NULL AND o.checked_out_on IS NULL AND o.renewed_to IS NULL AND o.transferred_on IS NULL`,
+    [nursery, q],
+  );
+  if (!rows.length) return [];
+  const byOrder = new Map(rows.map((r) => [r.id, []]));
+  for (const p of await findPauses(db, rows.map((r) => r.id))) byOrder.get(p.orderId)?.push(p);
+  return rows.map((r) => ({
+    seq: String(r.seq),
+    id: r.id,
+    checkIn: r.check_in,
+    pickupDate: r.pickup_date,
+    checkedOutOn: null,
+    renewedTo: null,
+    transferredOn: null,
+    voidedOn: null,
+    pauses: byOrder.get(r.id),
+  }));
+}
+
+// 列表：在数据库里筛选、计数和分页。进行中单子的状态由调用方用领域函数判断后，以 seq 列表传入（003 编码计划第 5 节）
+export async function listOrders(db, { status, nursery, q, page }, { custodySeqs, awaitingSeqs }) {
+  const STATUS = statusSql(3, 4);
   const counts = await db.query(
-    `SELECT ${STATUS_SQL} AS status, count(*)::int AS n FROM orders o WHERE ${baseWhere} GROUP BY 1`,
-    [today, nursery, q],
+    `SELECT ${STATUS} AS status, count(*)::int AS n FROM orders o WHERE ${LIST_BASE_WHERE} GROUP BY 1`,
+    [nursery, q, custodySeqs, awaitingSeqs],
   );
   const statusCounts = { all: 0, boarding: 0, awaiting_pickup: 0, custody: 0, pending_disposal: 0, closed: 0, voided: 0 };
   for (const r of counts.rows) {
@@ -310,12 +343,12 @@ export async function listOrders(db, { status, nursery, q, page }, today) {
   if (pageBig <= BigInt(pageCount)) {
     const offset = (Number(pageBig) - 1) * PAGE_SIZE;
     const res = await db.query(
-      `SELECT ${ORDER_COLUMNS}, ${STATUS_SQL} AS status,
+      `SELECT ${ORDER_COLUMNS}, ${STATUS} AS status,
               (SELECT count(*)::int FROM pots p WHERE p.order_id = o.id) AS pot_count
          FROM orders o ${ORDER_JOINS}
-        WHERE ${baseWhere} AND ($4::text = 'all' OR ${STATUS_SQL} = $4)
+        WHERE ${LIST_BASE_WHERE} AND ($5::text = 'all' OR ${STATUS} = $5)
         ORDER BY o.seq DESC LIMIT ${PAGE_SIZE} OFFSET ${offset}`,
-      [today, nursery, q, status],
+      [nursery, q, custodySeqs, awaitingSeqs, status],
     );
     rows = res.rows;
   }

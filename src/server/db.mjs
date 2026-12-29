@@ -76,6 +76,23 @@ export async function migrate(pool) {
   }
 }
 
+// 只读的同一数据库快照（003 编码计划第 5 节）：列表先读进行中的单子判断状态，再按判断结果筛选、计数、分页，
+// 几步之间别人新建或出园不会让张数对不上
+export async function withSnapshot(pool, fn) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 export async function withTransaction(pool, fn) {
   const client = await pool.connect();
   try {

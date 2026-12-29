@@ -104,19 +104,31 @@
       kv('待取', `${fd(o.dates.awaitingFrom)} 起`),
       kv('代管', `${fd(o.dates.custodyFrom)} 起`, o.dates.custodyFrom !== o.dates.custodyFromPlain
         ? shiftNote(o.dates.custodyFrom, o.dates.custodyFromPlain)
-        : h('div', { class: 'small muted' }, '约定取回日后第 8 个养护日')),
+        : h('div', { class: 'small muted' }, `约定取回日后第 ${o.rules.custodyNthDay} 个养护日`)),
       isOpen && !o.transfer ? kv('最早可转待处置', fd(o.dates.earliestTransferDate), shiftNote(o.dates.earliestTransferDate, o.dates.earliestTransferDatePlain)) : null,
       kv('出园日', o.checkOut ? fd(o.checkOut.date) : o.renewal ? '—（已续寄）' : '—',
         o.checkOut && o.checkOut.reason === 'renewal_voided' ? h('div', { class: 'small muted' }, '续寄单作废，按续寄日出园结算') : null),
       kv('盆数', String(o.pots.length)),
-      o.formerIds.length ? kv('原单号', h('span', { class: 'mono' }, o.formerIds.join('、'))) : null));
+      o.formerIds.length ? kv('原单号', h('span', { class: 'mono' }, o.formerIds.join('、')))
+        : null),
+      // 新口径生效前的提前提示（003 FR-062、LF-005）：日期由接口按新口径（含暂停推后）算好
+      o.upcomingRules ? h('div', { class: 'pre-note', role: 'note', 'aria-label': '新口径提前提示' },
+        `2027年3月1日（含）以后出园时按新口径：代管从 ${fd(o.upcomingRules.custodyFrom)} 起，最早 ${fd(o.upcomingRules.earliestTransferDate)} 可转待处置；现在的状态与金额仍按原口径。`) : null);
 
+    // 盆栽一节按 potRules 的口径显示（003 FR-061、LF-004）
+    const pr = o.potRules;
+    const potNote = pr.basis === 'settlement'
+      ? ['按这张单结算时的 ', ruleTag(pr), ` 显示：盆径 ${pr.largePotCm} 厘米及以上为大盆。`]
+      : ['按今天适用的 ', ruleTag(pr), ` 显示：盆径 ${pr.largePotCm} 厘米及以上为大盆，日单价按 1.5 倍计。`];
     const pots = card('盆栽', h('h2', {}, '盆栽'),
       h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '盆栽' },
         h('thead', {}, h('tr', {}, ['盆', '盆径', '日单价（元）', '大盆', '在养/待取 每日', '代管/待处置 每日'].map((t, i) => h('th', { scope: 'col', class: [1, 2, 4, 5].includes(i) ? 'num' : null }, t)))),
         h('tbody', {}, o.pots.map((p) => h('tr', {},
           h('td', {}, `盆 ${p.position}`), h('td', { class: 'num' }, `${p.diameterCm} 厘米`), h('td', { class: 'num' }, price2(p.dailyPrice)),
-          h('td', {}, p.large ? '大盆，按 1.5 倍' : '—'), h('td', { class: 'num' }, p.dailyBase), h('td', { class: 'num' }, p.dailySurcharged)))))),
+          h('td', {}, p.large ? '大盆，按 1.5 倍' : '—',
+            p.largeFromSwitch ? h('div', { class: 'big-hint pre' }, '2027年3月1日（含）以后出园按大盆计') : null),
+          h('td', { class: 'num' }, p.dailyBase), h('td', { class: 'num' }, p.dailySurcharged)))))),
+      h('div', { class: 'small muted mt8', 'aria-label': '盆栽口径说明' }, potNote),
       o.renewedFrom ? h('div', { class: 'small muted mt8' }, '续寄单的盆栽与原单相同，盆径、日单价不变。') : null);
 
     let settlement;
@@ -140,11 +152,12 @@
       settlement = card('结算', h('h2', {}, '结算'), h('div', { class: 'alert info' },
         `本单已于 ${fd(o.renewal.date)} 续寄到 `, to, `，不单独收费；养护日截止到 ${fd(o.renewal.date)}（含当天），`,
         o.settledAt ? ['已在 ', h('a', { href: `/orders/${encodeURIComponent(o.settledAt)}` }, o.settledAt), ' 出园时合并结算。']
-          : '客户最终从续寄单出园时合并结算，续寄前已发生的加价照收。'));
+          : ['客户最终从续寄单出园时合并结算，续寄前已发生的加价照收。', h('div', { class: 'small mt8' }, '整条续寄链在最后一张单出园时合并结算，口径按链尾的出园日判断。')]));
     } else {
       settlement = card('结算', h('h2', {}, '结算'), h('div', { class: 'muted' },
         '还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。',
-        o.renewedFrom ? '本单是续寄单，出园时与之前各段合并结算。' : ''));
+        o.renewedFrom ? '本单是续寄单，出园时与之前各段合并结算。' : ''),
+      h('div', { class: 'small muted mt8', 'aria-label': '结算口径说明' }, `登记出园时按出园日适用的口径结算：出园日在 ${RULE_SWITCH_TEXT}`));
     }
 
     // 右栏：取回通知记录（LF-007）
@@ -175,7 +188,8 @@
           h('span', { class: 'mark' }, c.met ? '满足' : '不满足'), c.text, h('span', { class: 'why' }, c.detail)))),
         msg,
         h('button', { class: 'btn warn', type: 'button', disabled: !a.canTransfer, onclick: () => transferAction(o, msg) }, '转为待处置'),
-        a.transferDisabledReason ? h('div', { class: 'small muted mt8' }, isSup ? `${a.transferDisabledReason}。` : '只有主管能转待处置') : null);
+        a.transferDisabledReason ? h('div', { class: 'small muted mt8' }, isSup ? `${a.transferDisabledReason}。` : '只有主管能转待处置') : null,
+        h('div', { class: 'small muted mt8', 'aria-label': '代管起始日口径说明' }, '代管起始日按', ruleTag(o.rules), `：约定取回日后第 ${o.rules.custodyNthDay} 个养护日。`));
     }
 
     // 转苗圃记录（002 LF-015）
@@ -237,7 +251,7 @@
     const hint = o.transfer
       ? `不能早于转待处置日（${fd(o.transfer.date)}），不能晚于今天。`
       : `不能早于进园日（${fd(o.checkIn)}），不能晚于今天。`;
-    const f = fieldWithError('checkout-date', '出园日', dateInput(today, min, today), hint);
+    const f = fieldWithError('checkout-date', '出园日', dateInput(today, min, today), `${hint}计费口径按所填的出园日判断：${RULE_SWITCH_TEXT}`);
     const top = h('div', {});
     const preview = h('div', { class: 'preview', 'aria-live': 'polite' });
     const ok = h('button', { class: 'btn primary', type: 'button' }, '确认出园');
@@ -257,6 +271,10 @@
       clear(preview);
       if (res.ok) {
         ok.disabled = false;
+        // 所选出园日适用的口径与今天不同（补登 3 月 1 日以前的出园日）时提醒，照常可以确认（003 FR-030、LF-002）
+        if (res.data.rules && res.data.rules.version !== o.rules.version) {
+          preview.appendChild(h('div', { class: 'alert warn', role: 'status' }, '所选出园日早于 2027 年 3 月 1 日，整单按原口径计算'));
+        }
         preview.appendChild(h('div', { class: 'card' }, renderSettlement(res.data, h('b', {}, '结算预览'))));
       } else if (res.status === 400) {
         ok.disabled = true;
@@ -275,7 +293,12 @@
       const date = f.input.value;
       ok.disabled = true;
       const res = await api('POST', `${path}/checkout`, { date });
-      if (res.ok) { closeDialog(); render(res.data, '已登记出园，寄养单已结束。结算明细如下，请按整单合计向客户收款。'); return; }
+      if (res.ok) {
+        closeDialog();
+        const label = res.data.settlement && res.data.settlement.rules ? `（按${res.data.settlement.rules.label}计算）` : '';
+        render(res.data, `已登记出园，寄养单已结束。结算明细如下${label}，请按整单合计向客户收款。`);
+        return;
+      }
       if (res.status === 400) {
         ok.disabled = false;
         f.err.textContent = res.error.problems.map((p) => p.message).join('；');

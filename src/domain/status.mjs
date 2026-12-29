@@ -1,9 +1,10 @@
-// 寄养单状态（编码计划 3.1；002 编码计划 4.2）。状态不入库，按“今天”计算。
+// 寄养单状态（编码计划 3.1；002 编码计划 4.2；003 编码计划 3.2）。状态不入库，按“今天”与今天适用的口径计算。
 // order 的字段：checkIn、pickupDate、checkedOutOn、renewedTo、transferredOn（日期为 YYYY-MM-DD 或 null），
 // 以及可选的 pauses（参展暂停，缺省为空）与 voidedOn（作废日期，缺省为 null）。
 
 import { addDays } from './dates.mjs';
 import { activePauses } from './pauses.mjs';
+import { requireRule, ruleFor } from './rulebook.mjs';
 
 export const STATUSES = ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal', 'closed', 'voided'];
 
@@ -18,7 +19,6 @@ export const STATUS_LABELS = {
 
 export const SURCHARGED = new Set(['custody', 'pending_disposal']);
 
-export const CUSTODY_AFTER_DAYS = 7;
 export const REQUIRED_CUSTODY_DAY = 31;
 
 function pausedTest(order) {
@@ -44,47 +44,52 @@ export function pickupFrom(order) {
   return order.pickupDate;
 }
 
-// 不考虑暂停时的代管起始日：约定取回日之后第 8 天（显示“原来的日期”用）
-export function plainCustodyFrom(order) {
-  return addDays(order.pickupDate, CUSTODY_AFTER_DAYS + 1);
+// 以下几个函数的 rule 为口径（src/domain/rulebook.mjs），必须传入（003 编码计划 3.2、T-2）。
+
+// 不考虑暂停时的代管起始日：原口径为约定取回日 + 8 天，新口径 + 6 天（显示“原来的日期”用）
+export function plainCustodyFrom(order, rule) {
+  return addDays(order.pickupDate, requireRule(rule).custodyAfterDays + 1);
 }
 
-// 不考虑暂停时最早可转待处置日
-export function plainEarliestTransferDate(order) {
-  return addDays(order.pickupDate, CUSTODY_AFTER_DAYS + REQUIRED_CUSTODY_DAY);
+// 不考虑暂停时最早可转待处置日：原口径 + 38 天，新口径 + 36 天
+export function plainEarliestTransferDate(order, rule) {
+  return addDays(order.pickupDate, requireRule(rule).custodyAfterDays + REQUIRED_CUSTODY_DAY);
 }
 
-// 约定取回日之后不在暂停期间的日子满 7 天后，下一天起为代管（FR-022）
-export function custodyFrom(order) {
-  const last = nthUnpaused(addDays(order.pickupDate, 1), CUSTODY_AFTER_DAYS, pausedTest(order));
+// 约定取回日之后不在暂停期间的日子满 custodyAfterDays 天（原口径 7、新口径 5）后，下一天起为代管
+export function custodyFrom(order, rule) {
+  const last = nthUnpaused(addDays(order.pickupDate, 1), requireRule(rule).custodyAfterDays, pausedTest(order));
   return addDays(last, 1);
 }
 
-// 第 31 个不在暂停期间的代管养护日起可以转待处置（FR-023）
-export function earliestTransferDate(order) {
-  return nthUnpaused(custodyFrom(order), REQUIRED_CUSTODY_DAY, pausedTest(order));
+// 第 31 个不在暂停期间的代管养护日起可以转待处置
+export function earliestTransferDate(order, rule) {
+  return nthUnpaused(custodyFrom(order, rule), REQUIRED_CUSTODY_DAY, pausedTest(order));
 }
 
 export function currentStatus(order, today) {
   if (order.voidedOn) return 'voided';
   if (order.checkedOutOn || order.renewedTo) return 'closed';
   if (order.transferredOn) return 'pending_disposal';
-  if (today >= custodyFrom(order)) return 'custody';
+  if (today >= custodyFrom(order, ruleFor(today))) return 'custody';
   if (today >= order.pickupDate) return 'awaiting_pickup';
   return 'boarding';
 }
 
-// 某一个养护日的状态（计价用）。暂停不改变某天的状态（FR-021）
-export function dayStatus(order, day, custodyStart = custodyFrom(order)) {
+// 某一个养护日的状态（计价用）。暂停不改变某天的状态（FR-021）。
+// custodyStart 为按结算口径算好的代管起始日，必须传入
+export function dayStatus(order, day, custodyStart) {
+  if (!custodyStart) throw new Error('缺少代管起始日');
   if (order.transferredOn && day >= order.transferredOn) return 'pending_disposal';
   if (day >= custodyStart) return 'custody';
   if (day >= order.pickupDate) return 'awaiting_pickup';
   return 'boarding';
 }
 
-// 今天是第几个代管养护日（不含暂停日，可以为 0）；还没进入代管时为 null
+// 今天是第几个代管养护日（不含暂停日，可以为 0）；还没进入代管时为 null。
+// 按今天适用的口径的代管起始日数起，3 月 1 日以前的非暂停日也计入（FR-041）
 export function custodyDayNumber(order, today) {
-  const start = custodyFrom(order);
+  const start = custodyFrom(order, ruleFor(today));
   if (today < start) return null;
   const paused = pausedTest(order);
   let n = 0;

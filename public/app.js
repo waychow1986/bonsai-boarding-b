@@ -105,6 +105,22 @@ function statusNote(status, f, today) {
   return `${fmd(f.checkedOutOn)}出园`;
 }
 
+/* ---------- 计费口径（003 LF-001）：口径与判断都由接口给出，页面不自己推算 ---------- */
+// rules：接口的 RuleView（version、label、largePotCm、custodyNthDay）
+function ruleTag(rules) {
+  return h('span', { class: `ver ${rules.version}`, 'aria-label': '计费口径' }, rules.label);
+}
+// 结算口径的判断依据（FR-021）；preRelease 时另注上线前已结算
+function ruleBasisText(rules) {
+  const b = rules.basis || {};
+  let text;
+  if (b.kind === 'chain') text = `按链尾出园日 ${fd(b.date)} 判断，整条续寄链同一口径`;
+  else if (b.kind === 'renewal_voided') text = `按续寄日 ${fd(b.date)} 判断`;
+  else text = `按出园日 ${fd(b.date)} 判断`;
+  return rules.preRelease ? `${text}；本次调整上线前已结算，金额不变` : text;
+}
+const RULE_SWITCH_TEXT = '2027年3月1日（含）以后按新口径，之前按原口径。';
+
 // 参展暂停中的标记（LF-005）：未结束、未作废、今天在暂停期间
 function pauseTag(activePause) {
   return activePause ? h('span', { class: 'tag pause' }, `参展暂停中 · ${fmd(activePause.end)}回园`) : null;

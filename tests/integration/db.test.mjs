@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { migrate } from '../../src/server/db.mjs';
-import { STATUS_SQL } from '../../src/server/repo.mjs';
+import * as repo from '../../src/server/repo.mjs';
 import { currentStatus } from '../../src/domain/status.mjs';
+import { RULES } from '../../src/domain/rulebook.mjs';
 import { useServer } from './helpers.mjs';
 
 const { env } = useServer();
@@ -21,26 +22,41 @@ test('数据库约束兜底：盆径不能为 Infinity，出园与结算快照�
   await assert.rejects(env.pool.query("UPDATE orders SET pickup_date = '2026-11-30' WHERE id = 'DBC1'"), { code: '23514' });
 });
 
+// 003：列表的状态改为“领域函数判断进行中单子 + SQL 筛选”（编码计划第 5 节）。按接口同样的做法取某个苗圃的全部单子，
+// 返回 SQL 给出的状态与列表行上的单子（带暂停、作废等字段）
+async function listAll(today, nursery) {
+  const open = await repo.findOpenOrders(env.pool, { nursery, q: null });
+  const custodySeqs = [];
+  const awaitingSeqs = [];
+  for (const o of open) {
+    const s = currentStatus(o, today);
+    if (s === 'custody') custodySeqs.push(o.seq);
+    else if (s === 'awaiting_pickup') awaitingSeqs.push(o.seq);
+  }
+  const items = [];
+  for (let page = 1; ; page += 1) {
+    const r = await repo.listOrders(env.pool, { status: 'all', nursery, q: null, page: String(page) }, { custodySeqs, awaitingSeqs });
+    items.push(...r.items);
+    if (page >= r.pageCount) return items;
+  }
+}
+
 test('列表用的 SQL 状态与领域函数 currentStatus 逐一一致', async () => {
-  const cases = [
-    { pickup_date: '2026-12-10', today: '2026-12-09' },
-    { pickup_date: '2026-12-10', today: '2026-12-10' },
-    { pickup_date: '2026-12-10', today: '2026-12-17' },
-    { pickup_date: '2026-12-10', today: '2026-12-18' },
-    { pickup_date: '2026-12-10', today: '2027-01-17', transferred_on: '2027-01-17' },
-    { pickup_date: '2026-12-10', today: '2026-12-20', checked_out_on: '2026-12-20' },
-    { pickup_date: '2026-12-10', today: '2026-12-20', renewed_to: 'X' },
-  ];
-  for (const c of cases) {
-    const { rows } = await env.pool.query(
-      `SELECT ${STATUS_SQL} AS status FROM (SELECT $2::date AS pickup_date, $3::date AS transferred_on, $4::date AS checked_out_on, $5::text AS renewed_to,
-        NULL::date AS custody_from, NULL::date AS voided_on) o`,
-      [c.today, c.pickup_date, c.transferred_on ?? null, c.checked_out_on ?? null, c.renewed_to ?? null],
-    );
-    const expected = currentStatus({
-      pickupDate: c.pickup_date, transferredOn: c.transferred_on ?? null, checkedOutOn: c.checked_out_on ?? null, renewedTo: c.renewed_to ?? null,
-    }, c.today);
-    assert.equal(rows[0].status, expected, JSON.stringify(c));
+  const q = (sql, args) => env.pool.query(sql, args);
+  await q(`INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, created_at, created_by) VALUES
+    ('LS1', 'LS', '2026-12-01', '2026-12-01', '2026-12-10', now(), 'it-front'),
+    ('LS2', 'LS', '2026-12-01', '2026-12-01', '2026-12-10', now(), 'it-front'),
+    ('LS3', 'LS', '2026-12-01', '2026-12-01', '2026-12-10', now(), 'it-front'),
+    ('LS4', 'LS', '2026-12-01', '2026-12-01', '2026-12-10', now(), 'it-front'),
+    ('LS5', 'LS', '2027-02-01', '2027-02-01', '2027-02-22', now(), 'it-front'),
+    ('LS6', 'LS', '2027-02-01', '2027-02-01', '2027-03-10', now(), 'it-front')`);
+  await q("UPDATE orders SET transferred_on = '2027-01-17', transferred_by = 'it-sup' WHERE id = 'LS2'");
+  await q("UPDATE orders SET checked_out_on = '2026-12-20', checked_out_by = 'it-front', settlement = '{}' WHERE id = 'LS3'");
+  await q("UPDATE orders SET renewed_to = 'LS6', renewed_on = '2027-02-01', renewed_by = 'it-front' WHERE id = 'LS4'");
+  for (const today of ['2026-12-09', '2026-12-10', '2026-12-17', '2026-12-18', '2027-01-17', '2027-02-27', '2027-02-28', '2027-03-01', '2027-03-15', '2027-03-16']) {
+    const items = await listAll(today, 'LS');
+    assert.equal(items.length, 6);
+    for (const it of items) assert.equal(it.sqlStatus, currentStatus(it.order, today), `${it.order.id} ${today}`);
   }
 });
 
@@ -136,17 +152,27 @@ test('002 新约束：作废信息完整、原因 1～200 字、作废的单不�
   await q("UPDATE orders SET checked_out_on = '2026-12-12', checked_out_by = 'it-sup', settlement = '{}' WHERE id = 'CON2'");
 });
 
-test('R-1 含暂停与作废时，列表用的 SQL 状态与领域函数一致（custody_from 按领域函数写入）', async () => {
+test('R-1 含暂停与作废时，列表用的 SQL 状态与领域函数一致（custody_from 按原口径的领域函数写入）', async () => {
   const pauses = [{ id: 1, start: '2027-03-03', end: '2027-03-06', cancelled: null }];
   const base = { pickupDate: '2027-03-01', transferredOn: null, checkedOutOn: null, renewedTo: null, pauses };
-  const stored = custodyFrom(base) === plainCustodyFrom(base) ? null : custodyFrom(base);
+  // custody_from 只按原口径计算、仅供回退（003 编码计划第 5 节）
+  const stored = custodyFrom(base, RULES.original) === plainCustodyFrom(base, RULES.original) ? null : custodyFrom(base, RULES.original);
   assert.equal(stored, '2027-03-13');
-  for (const [today, voidedOn] of [['2027-03-09', null], ['2027-03-12', null], ['2027-03-13', null], ['2027-03-13', '2027-03-02']]) {
-    const { rows } = await env.pool.query(
-      `SELECT ${STATUS_SQL} AS status FROM (SELECT '2027-03-01'::date AS pickup_date, NULL::date AS transferred_on, NULL::date AS checked_out_on,
-        NULL::text AS renewed_to, $2::date AS custody_from, $3::date AS voided_on) o`,
-      [today, stored, voidedOn],
-    );
-    assert.equal(rows[0].status, currentStatus({ ...base, voidedOn }, today), today);
+  const q = (sql, args) => env.pool.query(sql, args);
+  await q(`INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, created_at, created_by, custody_from) VALUES
+    ('R1A', 'RP', '2027-02-01', '2027-02-01', '2027-03-01', now(), 'it-front', $1),
+    ('R1B', 'RP', '2027-02-01', '2027-02-01', '2027-03-01', now(), 'it-front', NULL),
+    ('R1C', 'RP', '2027-02-01', '2027-02-01', '2027-03-01', now(), 'it-front', $1)`, [stored]);
+  for (const id of ['R1A', 'R1C']) {
+    await q(`INSERT INTO pauses (order_id, start_on, end_on, created_on, created_by, created_at) VALUES ($1, '2027-03-03', '2027-03-06', '2027-03-01', 'it-front', now())`, [id]);
+  }
+  // R1B：登记过又撤销的暂停
+  await q(`INSERT INTO pauses (order_id, start_on, end_on, created_on, created_by, created_at, cancelled_on, cancelled_by, cancelled_at)
+    VALUES ('R1B', '2027-03-03', '2027-03-06', '2027-02-20', 'it-front', now(), '2027-02-25', 'it-front', now())`);
+  await q("UPDATE orders SET voided_on = '2027-03-02', voided_by = 'it-sup', void_reason = '下错了' WHERE id = 'R1C'");
+  for (const today of ['2027-02-28', '2027-03-01', '2027-03-06', '2027-03-07', '2027-03-08', '2027-03-09', '2027-03-10', '2027-03-11', '2027-03-12', '2027-03-13']) {
+    const items = await listAll(today, 'RP');
+    assert.equal(items.length, 3);
+    for (const it of items) assert.equal(it.sqlStatus, currentStatus(it.order, today), `${it.order.id} ${today}`);
   }
 });

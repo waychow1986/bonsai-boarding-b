@@ -3,31 +3,35 @@
 import { addDays, daysBetween } from './dates.mjs';
 import * as D from './decimal.mjs';
 import { pauseOn } from './pauses.mjs';
+import { requireRule, ruleFor } from './rulebook.mjs';
 import { custodyFrom, dayStatus, STATUS_LABELS, SURCHARGED } from './status.mjs';
 
 export const MINIMUM_CARE_DAYS = 3;
-export const LARGE_POT_CM = D.fromInt(40);
 
-export function isLargePot(diameterCm) {
-  return D.compare(D.parseDecimal(diameterCm), LARGE_POT_CM) >= 0;
+// 大盆：盆径达到口径的界线（含）即为大盆，精确十进制比较（原口径 40、新口径 35 厘米，AC1）
+export function isLargePot(diameterCm, rule) {
+  return D.compare(D.parseDecimal(diameterCm), D.parseDecimal(requireRule(rule).largePotCm)) >= 0;
 }
 
-export function potMultiplier(diameterCm) {
-  return isLargePot(diameterCm) ? D.ONE_AND_HALF : D.ONE;
+export function potMultiplier(diameterCm, rule) {
+  return isLargePot(diameterCm, rule) ? D.ONE_AND_HALF : D.ONE;
 }
 
 // 每盆每日的原价与加价金额
-export function dailyAmounts(pot) {
-  const base = D.mul(D.parseDecimal(pot.dailyPrice), potMultiplier(pot.diameterCm));
+export function dailyAmounts(pot, rule) {
+  const base = D.mul(D.parseDecimal(pot.dailyPrice), potMultiplier(pot.diameterCm, rule));
   return { base, surcharged: D.mul(base, D.TWO) };
 }
 
 // chain：从原单到链尾，每项 { id, checkIn, pickupDate, transferredOn, renewedOn, pauses?, pots: [{ position, diameterCm, dailyPrice }] }
 // checkOutDate：链尾的出园日。参展暂停期间（未撤销的暂停，两头都含）不计养护日、不计金额、不加价（002 编码计划 4.3）
-export function settle(chain, checkOutDate) {
+// 口径按 checkOutDate 判断（所填出园日 / 链尾出园日 / 续寄日），整条链同一版（003 编码计划 3.3、FR-010～FR-012）。
+// basis：'renewal_voided' 表示续寄单作废、原单按续寄日结算；其他情况按链长为 'chain' 或 'checkout'
+export function settle(chain, checkOutDate, { basis = 'checkout' } = {}) {
   if (!chain.length) throw new Error('续寄链为空');
+  const rule = ruleFor(checkOutDate);
   const last = chain[chain.length - 1];
-  const pots = last.pots.map((pot) => ({ ...pot, ...dailyAmounts(pot) }));
+  const pots = last.pots.map((pot) => ({ ...pot, ...dailyAmounts(pot, rule) }));
   const amounts = pots.map(() => D.fromInt(0));
   const baseDays = pots.map(() => 0);
   const surchargedDays = pots.map(() => 0);
@@ -38,7 +42,7 @@ export function settle(chain, checkOutDate) {
     const isLast = index === chain.length - 1;
     const endDate = isLast ? checkOutDate : order.renewedOn;
     const span = Math.max(0, daysBetween(order.checkIn, endDate));
-    const custodyStart = custodyFrom(order);
+    const custodyStart = custodyFrom(order, rule);
     const rows = [];
     let pausedDays = 0;
     const touched = [];
@@ -108,11 +112,15 @@ export function settle(chain, checkOutDate) {
       position: pot.position,
       diameterCm: D.format(D.parseDecimal(pot.diameterCm)),
       dailyPrice: D.format(D.parseDecimal(pot.dailyPrice)),
-      multiplier: D.format(potMultiplier(pot.diameterCm)),
+      multiplier: D.format(potMultiplier(pot.diameterCm, rule)),
       baseDays: baseDays[p],
       surchargedDays: surchargedDays[p],
       amount: D.format(amounts[p]),
     })),
     segments,
+    rules: {
+      version: rule.version,
+      basis: { kind: basis === 'renewal_voided' ? 'renewal_voided' : chain.length > 1 ? 'chain' : 'checkout', date: checkOutDate },
+    },
   };
 }

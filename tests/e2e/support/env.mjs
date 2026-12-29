@@ -91,6 +91,15 @@ export async function createLegacyOrder(code, id, over = {}, date = '2026-12-01'
   });
 }
 
+// 003：造一张“本次上线前已出园结算”的旧单（同一造数入口带 checkOut；快照按原口径、没有口径记录，与上线前保存的格式相同）
+export async function createLegacySettledOrder(code, suffix, over = {}, checkOutDate, date = '2027-03-10') {
+  return seed('front', date, async (api) => {
+    const r = await api.post('/api/test-support/legacy-orders', { ...orderBody(code, over), id: `${prefixFor(code)}${suffix}`, checkOut: { date: checkOutDate } });
+    if (r.status !== 201) throw new Error(`上线前已结算旧单造数失败 ${r.status} ${JSON.stringify(r.body)}`);
+    return r.body.id;
+  });
+}
+
 export async function addNotices(id, dates, today) {
   for (const d of dates) {
     await seed('front', today ?? d, async (api) => {

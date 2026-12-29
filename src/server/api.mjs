@@ -6,6 +6,9 @@ import { daysBetween } from '../domain/dates.mjs';
 import * as D from '../domain/decimal.mjs';
 import { activePauses, editableReason, pauseDays, pauseOn, pauseProblems, pauseState, yearIndex } from '../domain/pauses.mjs';
 import {
+  ruleByVersion, ruleFor, RULES, ruleView, SWITCH_DATE,
+} from '../domain/rulebook.mjs';
+import {
   currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, plainCustodyFrom, plainEarliestTransferDate, STATUS_LABELS, STATUSES,
 } from '../domain/status.mjs';
 import { transferCheck } from '../domain/transfer.mjs';
@@ -13,7 +16,7 @@ import {
   allowedActions, checkoutProblems, noticeProblems, renewalProblems, stateConflict, voidReasonProblems,
 } from '../domain/rules.mjs';
 import { clearSessionCookie, login, logout, SESSION_IDLE_MINUTES, sessionCookie } from './auth.mjs';
-import { withTransaction } from './db.mjs';
+import { withSnapshot, withTransaction } from './db.mjs';
 import { HttpError, invalidQuery } from './http.mjs';
 import {
   parseCheckout, parseDateField, parseLegacyOrder, parseLogin, parseMove, parseNewOrder, parseNotice, parsePause, parsePauseEnd, parseRenewal,
@@ -82,10 +85,12 @@ function activePauseOf(order, status, today) {
   return p ? { start: p.start, end: p.end } : null;
 }
 
+// 说明列与详情的说明用今天适用的口径（003 FR-050）
 function noteFacts(order, status, today, notices) {
+  const rule = ruleFor(today);
   const custodyDay = status === 'custody' ? custodyDayNumber(order, today) : null;
-  const start = custodyFrom(order);
-  const plain = plainCustodyFrom(order);
+  const start = custodyFrom(order, rule);
+  const plain = plainCustodyFrom(order, rule);
   return {
     checkIn: order.checkIn,
     pickupDate: order.pickupDate,
@@ -128,18 +133,39 @@ export function summaryView(order, potCount, notices, today, q = null) {
   };
 }
 
-function potView(pot) {
-  const { base, surcharged } = dailyAmounts(pot);
+// 盆栽一节：按 potRules 的口径（003 编码计划 4.3、FR-061）；showSwitchHint 时标出 3 月 1 日起才算大盆的盆（FR-062）
+function potView(pot, rule, showSwitchHint) {
+  const { base, surcharged } = dailyAmounts(pot, rule);
   return {
     position: pot.position,
     diameterCm: D.format(D.parseDecimal(pot.diameterCm)),
     dailyPrice: D.format(D.parseDecimal(pot.dailyPrice)),
-    large: isLargePot(pot.diameterCm),
-    multiplier: D.format(potMultiplier(pot.diameterCm)),
+    large: isLargePot(pot.diameterCm, rule),
+    largeFromSwitch: showSwitchHint && !isLargePot(pot.diameterCm, RULES.original) && isLargePot(pot.diameterCm, RULES.new),
+    multiplier: D.format(potMultiplier(pot.diameterCm, rule)),
     dailyBase: D.format(base),
     dailySurcharged: D.format(surcharged),
   };
 }
+
+// 结算的口径（003 编码计划 4.2）：新保存的快照带 rules: { version, basis }；本次上线前保存的快照没有 rules，
+// 一律视为原口径、preRelease（判断依据按出园方式推出），库里的快照不改写（BR-2、BR-3）
+function settlementRules(snapshot, order) {
+  if (snapshot.rules) return { ...ruleView(ruleByVersion(snapshot.rules.version)), basis: snapshot.rules.basis, preRelease: false };
+  const kind = order.renewedTo ? 'renewal_voided' : snapshot.merged ? 'chain' : 'checkout';
+  return { ...ruleView(RULES.original), basis: { kind, date: order.checkedOutOn }, preRelease: true };
+}
+
+export function settlementView(snapshot, order) {
+  return { ...snapshot, rules: settlementRules(snapshot, order) };
+}
+
+// 出园预览与作废预览：还没保存的结算
+function previewView(settlement) {
+  return { ...settlement, rules: { ...ruleView(ruleByVersion(settlement.rules.version)), basis: settlement.rules.basis, preRelease: false } };
+}
+
+const BEFORE_SWITCH_OPEN = new Set(['boarding', 'awaiting_pickup', 'custody']);
 
 function pauseView(order, p, today, status) {
   const locked = editableReason(order, p, today, status);
@@ -170,6 +196,19 @@ export async function buildDetail(db, order, today, account) {
   const actions = allowedActions(order, today, account.role);
   const moves = order.moves ?? [];
   const voidedNext = order.renewedTo ? after.find((c) => c.id === order.renewedTo && c.voidedOn) : null;
+  // 今天适用的口径：状态、日期、说明、转待处置（003 FR-040～FR-043）
+  const rule = ruleFor(today);
+  const beforeSwitch = today < SWITCH_DATE;
+  const settlement = order.checkedOutOn && order.settlement ? settlementView(order.settlement, order) : null;
+  // 盆栽一节：本单有自己的结算时按结算的口径，否则按今天的口径（FR-061）
+  const potRules = settlement
+    ? { ...ruleView(ruleByVersion(settlement.rules.version)), basis: 'settlement' }
+    : { ...ruleView(rule), basis: 'today' };
+  const potRule = ruleByVersion(potRules.version);
+  const potHint = beforeSwitch && potRules.basis === 'today' && (BEFORE_SWITCH_OPEN.has(status) || status === 'pending_disposal');
+  const upcomingRules = beforeSwitch && BEFORE_SWITCH_OPEN.has(status)
+    ? { ...ruleView(RULES.new), custodyFrom: custodyFrom(order, RULES.new), earliestTransferDate: earliestTransferDate(order, RULES.new) }
+    : null;
   return {
     id: order.id,
     nursery: order.nursery,
@@ -181,15 +220,18 @@ export async function buildDetail(db, order, today, account) {
     formalId: Boolean(order.formalId),
     formerIds: repo.formerIdsOf(moves),
     openedByFormerId: order.openedByFormerId ?? null,
+    rules: ruleView(rule),
+    upcomingRules,
     dates: {
       awaitingFrom: order.pickupDate,
-      custodyFrom: custodyFrom(order),
-      custodyFromPlain: plainCustodyFrom(order),
-      earliestTransferDate: earliestTransferDate(order),
-      earliestTransferDatePlain: plainEarliestTransferDate(order),
+      custodyFrom: custodyFrom(order, rule),
+      custodyFromPlain: plainCustodyFrom(order, rule),
+      earliestTransferDate: earliestTransferDate(order, rule),
+      earliestTransferDatePlain: plainEarliestTransferDate(order, rule),
     },
     custodyDay: status === 'custody' ? custodyDayNumber(order, today) : null,
-    pots: pots.map(potView),
+    potRules,
+    pots: pots.map((p) => potView(p, potRule, potHint)),
     notices: notices.map((n) => ({
       id: n.id, date: n.date, recordedBy: { name: n.recordedByName }, recordedAt: n.recordedAt, countsForTransfer: n.date >= order.pickupDate,
     })),
@@ -218,7 +260,7 @@ export async function buildDetail(db, order, today, account) {
         current: c.id === order.id,
       };
     }),
-    settlement: order.checkedOutOn ? order.settlement : null,
+    settlement,
     settledAt: order.renewedTo ? (after.find((c) => c.checkedOutOn)?.id ?? null) : null,
     noteFacts: noteFacts(order, status, today, notices),
     actions: { ...actions, moveTargets: actions.canMove ? nurseries.filter((n) => n !== order.nursery) : [] },
@@ -232,11 +274,13 @@ async function chainForSettlement(db, order) {
   return Promise.all(upto.map(async (c) => ({ ...c, pots: await repo.findPots(db, c.id) })));
 }
 
-// 登记、修改、撤销暂停后重算代管起始日并写回（I-2），返回最新的单子
+// 登记、修改、撤销暂停后重算代管起始日并写回（I-2），返回最新的单子。
+// custody_from 只按原口径（约定取回日之后第 7 个非暂停养护日的下一天）计算，仅供回退到 003 之前的代码时列表使用；
+// 本版代码不读取它判断状态或日期，2027-03-01 以后它与页面显示的代管起始日可能不同，不要读取（003 编码计划第 5 节、T-3）
 async function refreshCustody(db, order) {
   const fresh = await repo.findOrder(db, order.id);
-  const start = custodyFrom(fresh);
-  const stored = start === plainCustodyFrom(fresh) ? null : start;
+  const start = custodyFrom(fresh, RULES.original);
+  const stored = start === plainCustodyFrom(fresh, RULES.original) ? null : start;
   if (stored !== fresh.custodyFromStored) await repo.setCustodyFrom(db, fresh.seq, stored);
   return { ...fresh, custodyFromStored: stored };
 }
@@ -257,15 +301,35 @@ export async function deleteSession(ctx) {
 }
 
 export async function getMe(ctx) {
-  return { status: 200, body: { account: ctx.account, today: ctx.today, sessionIdleMinutes: SESSION_IDLE_MINUTES } };
+  // 今天适用的口径与生效前的下一版（新建页的大盆提示用，003 编码计划 4.4）
+  const nextRules = ctx.today < SWITCH_DATE ? { ...ruleView(RULES.new), switchDate: SWITCH_DATE } : null;
+  return {
+    status: 200,
+    body: {
+      account: ctx.account, today: ctx.today, sessionIdleMinutes: SESSION_IDLE_MINUTES, rules: ruleView(ruleFor(ctx.today)), nextRules,
+    },
+  };
 }
 
 /* ---------- 寄养单 ---------- */
 
+// 列表（003 编码计划第 5 节）：同一快照里先用领域函数判断进行中单子的状态，再交给 SQL 筛选、计数、分页
 export async function listOrdersHandler(ctx) {
   const { status, nursery, q, page } = ctx.query;
-  const result = await repo.listOrders(ctx.pool, { status, nursery, q, page }, ctx.today);
-  const nurseries = await repo.listNurseries(ctx.pool);
+  const { result, nurseries } = await withSnapshot(ctx.pool, async (db) => {
+    const open = await repo.findOpenOrders(db, { nursery, q });
+    const custodySeqs = [];
+    const awaitingSeqs = [];
+    for (const o of open) {
+      const s = currentStatus(o, ctx.today);
+      if (s === 'custody') custodySeqs.push(o.seq);
+      else if (s === 'awaiting_pickup') awaitingSeqs.push(o.seq);
+    }
+    return {
+      result: await repo.listOrders(db, { status, nursery, q, page }, { custodySeqs, awaitingSeqs }),
+      nurseries: await repo.listNurseries(db),
+    };
+  });
   return {
     status: 200,
     body: {
@@ -295,12 +359,18 @@ export async function createOrderHandler(ctx) {
 // 测试环境专用：造“本次上线前已有的旧单”（只在配置了测试令牌时注册路由，002 编码计划 7.3）
 export async function createLegacyOrderHandler(ctx) {
   if (ctx.req.headers['x-test-clock-token'] === undefined) throw new HttpError(403, 'TEST_SEED_FORBIDDEN', '旧单造数入口只在测试环境开放，需要测试令牌');
-  const input = parseLegacyOrder(ctx.body);
+  const input = parseLegacyOrder(ctx.body, { today: ctx.today });
   const problems = [...input.problems];
   if (!problems.length && (await repo.idTaken(ctx.pool, input.value.id))) problems.push({ field: 'id', message: `寄养单 ${input.value.id} 已存在` });
   if (problems.length) throw validation(problems);
   const detail = await withTransaction(ctx.pool, async (db) => {
     await repo.insertOrder(db, input.value, ctx.account.login, ctx.now, { formalId: false });
+    // 带 checkOut 时：造“本次上线前已出园结算”的单子，快照按原口径计算、去掉 rules，与上线前保存的格式相同（003 编码计划 4.4）
+    if (input.value.checkOut) {
+      const order = await repo.findOrder(db, input.value.id);
+      const { rules: _, ...snapshot } = settle(await chainForSettlement(db, order), input.value.checkOut.date);
+      await repo.setCheckout(db, order.id, input.value.checkOut.date, ctx.account.login, snapshot);
+    }
     return buildDetail(db, await repo.findOrder(db, input.value.id), ctx.today, ctx.account);
   });
   return { status: 201, body: detail };
@@ -344,7 +414,7 @@ export async function checkoutPreviewHandler(ctx) {
   const [problem] = checkoutProblems(ctx.query.date, order, ctx.today);
   if (problem) throw invalidQuery('date', problem.message);
   const chain = await chainForSettlement(ctx.pool, order);
-  return { status: 200, body: settle(chain, ctx.query.date) };
+  return { status: 200, body: previewView(settle(chain, ctx.query.date)) };
 }
 
 export async function postCheckoutHandler(ctx) {
@@ -450,7 +520,7 @@ async function originalSettlement(db, order, { forUpdate = false } = {}) {
   if (!order.renewedFrom) return null;
   const original = await repo.findOrder(db, order.renewedFrom, { forUpdate });
   const chain = await chainForSettlement(db, original);
-  return { original, settlement: settle(chain, original.renewedOn) };
+  return { original, settlement: settle(chain, original.renewedOn, { basis: 'renewal_voided' }) };
 }
 
 export async function voidPreviewHandler(ctx) {
@@ -463,7 +533,9 @@ export async function voidPreviewHandler(ctx) {
   const r = await originalSettlement(ctx.pool, order);
   return {
     status: 200,
-    body: r ? { original: { id: r.original.id, renewedOn: r.original.renewedOn }, settlement: r.settlement } : { original: null, settlement: null },
+    body: r
+      ? { original: { id: r.original.id, renewedOn: r.original.renewedOn }, settlement: previewView(r.settlement) }
+      : { original: null, settlement: null },
   };
 }
 

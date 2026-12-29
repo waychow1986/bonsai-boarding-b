@@ -35,9 +35,29 @@ export function parseNewOrder(body) {
 }
 
 // 测试环境专用的旧单造数入口：规则同上线前的新建（单号必填、文字，002 编码计划 7.3）
-export function parseLegacyOrder(body) {
+export function parseLegacyOrder(body, { today = null } = {}) {
   const r = parseOrderBody(body, ['id', 'nursery']);
-  return r.problems.length ? { problems: r.problems } : { problems: [], value: r.value };
+  const co = parseLegacyCheckOut(body, today);
+  const problems = [...r.problems, ...co.problems];
+  return problems.length ? { problems } : { problems: [], value: { ...r.value, checkOut: co.value } };
+}
+
+// 旧单造数的可选 checkOut: { date }：造“本次上线前已出园结算”的单子（003 编码计划 4.4）
+const LEGACY_CHECKOUT_BEFORE = '2027-03-01';
+function parseLegacyCheckOut(body, today) {
+  const v = body.checkOut;
+  if (isAbsent(v)) return { problems: [], value: null };
+  if (!isPlainObject(v)) return { problems: [{ field: 'checkOut', message: 'checkOut 必须是对象' }] };
+  const date = v.date;
+  if (isAbsent(date)) return { problems: [{ field: 'checkOut.date', message: '缺少 checkOut.date' }] };
+  if (typeof date !== 'string' || !isCalendarDate(date)) return { problems: [{ field: 'checkOut.date', message: 'checkOut.date 不是 YYYY-MM-DD 格式' }] };
+  const problems = [];
+  if (typeof body.checkIn === 'string' && isCalendarDate(body.checkIn) && date < body.checkIn) {
+    problems.push({ field: 'checkOut.date', message: '出园日不能早于进园日' });
+  }
+  if (today && date > today) problems.push({ field: 'checkOut.date', message: '出园日不能晚于今天' });
+  if (date >= LEGACY_CHECKOUT_BEFORE) problems.push({ field: 'checkOut.date', message: '上线前已结算的出园日必须早于 2027-03-01' });
+  return problems.length ? { problems } : { problems: [], value: { date } };
 }
 
 function parseOrderBody(body, textFields) {

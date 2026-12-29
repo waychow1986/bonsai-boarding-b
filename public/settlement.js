@@ -1,6 +1,7 @@
 'use strict';
 // 结算明细（FR-077、LF-009；002 LF-011）：整单合计、逐盆相加、每盆小计、按日期的明细（分段、加价、参展暂停、保底补足）。
 // st 为接口返回的 Settlement；金额都是服务端算好的十进制文字。上线前保存的结算没有暂停字段，按没有暂停显示。
+// 003：st.rules 为这份结算的口径与判断依据，顶部标出“计费口径”（出园预览、已出园详情、作废预览、原单详情都经这里）。
 
 function renderSettlement(st, title) {
   const potCount = st.pots.length;
@@ -64,10 +65,17 @@ function renderSettlement(st, title) {
     h('td', { class: 'num' }, String(p.surchargedDays)),
     h('td', { class: 'num' }, h('b', {}, p.amount))));
 
+  // 计费口径（003 FR-020～FR-022、LF-001）：大盆界线与代管时点按这份结算的口径
+  const rules = st.rules || null;
+  const largeCm = rules ? rules.largePotCm : '40';
+  const custodyText = rules ? `；约定取回日后第 ${rules.custodyNthDay} 个养护日起代管` : '';
   return h('div', {},
+    rules ? h('div', { class: 'ver-line' },
+      h('span', { class: 'small muted' }, '计费口径'), ruleTag(rules),
+      h('span', { class: 'small muted', 'aria-label': '口径判断依据' }, ruleBasisText(rules))) : null,
     h('div', { class: 'settle-head' },
       h('div', {}, title || null,
-        h('div', { class: 'muted small' }, '养护日：进园当天不计，出园当天计；整单不足 3 个养护日按 3 个计；盆径 40 厘米及以上按 1.5 倍；代管、待处置的养护日翻倍；节假日照常计',
+        h('div', { class: 'muted small' }, `养护日：进园当天不计，出园当天计；整单不足 3 个养护日按 3 个计；盆径 ${largeCm} 厘米及以上按 1.5 倍${custodyText}；代管、待处置的养护日翻倍；节假日照常计`,
           pausedDays ? '；参展暂停期间（开始当天到回园当天）不计养护日，不收养护费也不加价' : '')),
       h('div', { class: 'settle-total' },
         h('div', { class: 'muted small' }, '整单合计（四舍五入到角）'),
