@@ -1,0 +1,60 @@
+{
+  "listExportButtons": 0,
+  "headText": "寄养单\n状态按今天（2026年12月29日）自动判断，不需要手动修改；作废的单子在“全部”和“已作废”里能查到\n＋ 新建寄养单",
+  "browserOpen": {
+    "status": 403,
+    "contentType": "text/html; charset=utf-8",
+    "text": "🌱 盆栽寄养\n寄养单\n新建寄养单\n← 返回列表\n🔒\n只有主管能导出寄养单清单\n前台账号的列表上没有“导出 Excel”；直接打开导出地址也会被拒绝，不生成文件。",
+    "links": [
+      "寄养单",
+      "新建寄养单",
+      "← 返回列表"
+    ],
+    "downloads": 0,
+    "backUrl": "/orders"
+  },
+  "api frontdesk ": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "FORBIDDEN_ROLE",
+        "message": "只有主管能导出寄养单清单"
+      }
+    }
+  },
+  "api frontdesk ?nursery=QA1": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "FORBIDDEN_ROLE",
+        "message": "只有主管能导出寄养单清单"
+      }
+    }
+  },
+  "api frontdesk ?phone=123": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "FORBIDDEN_ROLE",
+        "message": "只有主管能导出寄养单清单"
+      }
+    }
+  },
+  "api frontdesk ?foo=1": {
+    "status": 403,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "FORBIDDEN_ROLE",
+        "message": "只有主管能导出寄养单清单"
+      }
+    }
+  },
+  "api 未登录": {
+    "status": 401,
+    "body": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"请先登录\",\"reason\":\"missing\"}}"
+  }
+}

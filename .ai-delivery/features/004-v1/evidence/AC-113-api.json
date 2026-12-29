@@ -1,0 +1,417 @@
+{
+  "GET /api/orders phone=123456": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：应为完整的 11 位手机号或手机号后四位",
+        "param": "phone",
+        "reason": "应为完整的 11 位手机号或手机号后四位"
+      }
+    }
+  },
+  "GET /api/orders/export phone=123456": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：应为完整的 11 位手机号或手机号后四位",
+        "param": "phone",
+        "reason": "应为完整的 11 位手机号或手机号后四位"
+      }
+    }
+  },
+  "GET /api/orders phone=(空)": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：不能为空",
+        "param": "phone",
+        "reason": "不能为空"
+      }
+    }
+  },
+  "GET /api/orders/export phone=(空)": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：不能为空",
+        "param": "phone",
+        "reason": "不能为空"
+      }
+    }
+  },
+  "GET /api/orders phone=空白与短横线": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：不能为空",
+        "param": "phone",
+        "reason": "不能为空"
+      }
+    }
+  },
+  "GET /api/orders/export phone=空白与短横线": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：不能为空",
+        "param": "phone",
+        "reason": "不能为空"
+      }
+    }
+  },
+  "GET /api/orders phone=12ab": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：应为完整的 11 位手机号或手机号后四位",
+        "param": "phone",
+        "reason": "应为完整的 11 位手机号或手机号后四位"
+      }
+    }
+  },
+  "GET /api/orders/export phone=12ab": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：应为完整的 11 位手机号或手机号后四位",
+        "param": "phone",
+        "reason": "应为完整的 11 位手机号或手机号后四位"
+      }
+    }
+  },
+  "GET /api/orders pageSize=30": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：必须是 20、50、100 之一",
+        "param": "pageSize",
+        "reason": "必须是 20、50、100 之一"
+      }
+    }
+  },
+  "GET /api/orders/export pageSize=30": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：不认识的参数",
+        "param": "pageSize",
+        "reason": "不认识的参数"
+      }
+    }
+  },
+  "GET /api/orders pageSize=20.0": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：必须是 20、50、100 之一",
+        "param": "pageSize",
+        "reason": "必须是 20、50、100 之一"
+      }
+    }
+  },
+  "GET /api/orders/export pageSize=20.0": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：不认识的参数",
+        "param": "pageSize",
+        "reason": "不认识的参数"
+      }
+    }
+  },
+  "GET /api/orders sort=foo": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 sort 不合要求：必须是 checkin_desc、checkin_asc 之一",
+        "param": "sort",
+        "reason": "必须是 checkin_desc、checkin_asc 之一"
+      }
+    }
+  },
+  "GET /api/orders/export sort=foo": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 sort 不合要求：必须是 checkin_desc、checkin_asc 之一",
+        "param": "sort",
+        "reason": "必须是 checkin_desc、checkin_asc 之一"
+      }
+    }
+  },
+  "GET /api/orders sort=(空)": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 sort 不合要求：必须是 checkin_desc、checkin_asc 之一",
+        "param": "sort",
+        "reason": "必须是 checkin_desc、checkin_asc 之一"
+      }
+    }
+  },
+  "GET /api/orders/export sort=(空)": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 sort 不合要求：必须是 checkin_desc、checkin_asc 之一",
+        "param": "sort",
+        "reason": "必须是 checkin_desc、checkin_asc 之一"
+      }
+    }
+  },
+  "GET /api/orders phone 两次": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：只能出现一次",
+        "param": "phone",
+        "reason": "只能出现一次"
+      }
+    }
+  },
+  "GET /api/orders/export phone 两次": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 phone 不合要求：只能出现一次",
+        "param": "phone",
+        "reason": "只能出现一次"
+      }
+    }
+  },
+  "GET /api/orders pageSize 两次": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：只能出现一次",
+        "param": "pageSize",
+        "reason": "只能出现一次"
+      }
+    }
+  },
+  "GET /api/orders/export pageSize 两次": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：不认识的参数",
+        "param": "pageSize",
+        "reason": "不认识的参数"
+      }
+    }
+  },
+  "GET /api/orders sort 两次": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 sort 不合要求：只能出现一次",
+        "param": "sort",
+        "reason": "只能出现一次"
+      }
+    }
+  },
+  "GET /api/orders/export sort 两次": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 sort 不合要求：只能出现一次",
+        "param": "sort",
+        "reason": "只能出现一次"
+      }
+    }
+  },
+  "GET /api/orders 不传": {
+    "status": 200,
+    "body": {
+      "total": 5115,
+      "page": 1,
+      "pageSize": 20,
+      "pageCount": 256,
+      "firstItems": [
+        [
+          "JY26QA40045",
+          "2026-12-15",
+          {
+            "name": "分页客户44",
+            "phone": "13500009044"
+          }
+        ],
+        [
+          "JY26QA30001",
+          "2026-12-15",
+          {
+            "name": "李四",
+            "phone": "13687658765"
+          }
+        ],
+        [
+          "JY26QA40044",
+          "2026-12-14",
+          {
+            "name": "分页客户43",
+            "phone": "13500009043"
+          }
+        ]
+      ]
+    }
+  },
+  "GET /api/orders/export 不传": {
+    "status": 200,
+    "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "count": "5115",
+    "body": "<180041 bytes>"
+  },
+  "GET /api/orders phone=139-1234-8765": {
+    "status": 200,
+    "body": {
+      "total": 4,
+      "page": 1,
+      "pageSize": 20,
+      "pageCount": 1,
+      "firstItems": [
+        [
+          "JY26QA10005",
+          "2026-12-12",
+          {
+            "name": "张三",
+            "phone": "13912348765"
+          }
+        ],
+        [
+          "JY26QA10003",
+          "2026-12-10",
+          {
+            "name": "张三",
+            "phone": "13912348765"
+          }
+        ],
+        [
+          "JY26QA20001",
+          "2026-12-05",
+          {
+            "name": "张三",
+            "phone": "13912348765"
+          }
+        ]
+      ]
+    }
+  },
+  "GET /api/orders/export phone=139-1234-8765": {
+    "status": 200,
+    "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "count": "4",
+    "body": "<2605 bytes>"
+  },
+  "GET /api/orders phone=8765&pageSize=50&sort=checkin_asc": {
+    "status": 200,
+    "body": {
+      "total": 6,
+      "page": 1,
+      "pageSize": 50,
+      "pageCount": 1,
+      "firstItems": [
+        [
+          "JY26QA10001",
+          "2026-11-01",
+          {
+            "name": "张三",
+            "phone": "13912348765"
+          }
+        ],
+        [
+          "JY26QA20001",
+          "2026-12-05",
+          {
+            "name": "张三",
+            "phone": "13912348765"
+          }
+        ],
+        [
+          "JY26QA10003",
+          "2026-12-10",
+          {
+            "name": "张三",
+            "phone": "13912348765"
+          }
+        ]
+      ]
+    }
+  },
+  "GET /api/orders/export phone=8765&pageSize=50&sort=checkin_asc": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：不认识的参数",
+        "param": "pageSize",
+        "reason": "不认识的参数"
+      }
+    }
+  },
+  "GET /api/orders/export ?page=1": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 page 不合要求：不认识的参数",
+        "param": "page",
+        "reason": "不认识的参数"
+      }
+    }
+  },
+  "GET /api/orders/export ?pageSize=20": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 pageSize 不合要求：不认识的参数",
+        "param": "pageSize",
+        "reason": "不认识的参数"
+      }
+    }
+  },
+  "GET /api/orders/export ?foo=1": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "INVALID_QUERY",
+        "message": "查询参数 foo 不合要求：不认识的参数",
+        "param": "foo",
+        "reason": "不认识的参数"
+      }
+    }
+  }
+}

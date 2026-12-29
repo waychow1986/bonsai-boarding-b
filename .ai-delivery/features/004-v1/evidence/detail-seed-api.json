@@ -1,0 +1,114 @@
+{
+  "A3_before": {
+    "id": "JY26QA10001",
+    "status": "awaiting_pickup",
+    "customer": {
+      "name": "张三",
+      "phone": "13912348765"
+    },
+    "customerRecords": [
+      {
+        "kind": "created",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ],
+    "renewal": null,
+    "settlement": null,
+    "moves": []
+  },
+  "renewA3": {
+    "status": 201,
+    "id": "JY26QA10007",
+    "customer": {
+      "name": "张三",
+      "phone": "13912348765"
+    },
+    "customerRecords": [
+      {
+        "kind": "renewal",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ],
+    "renewedFrom": "JY26QA10001"
+  },
+  "A3_after": {
+    "id": "JY26QA10001",
+    "status": "closed",
+    "customer": {
+      "name": "张三",
+      "phone": "13912348765"
+    },
+    "customerRecords": [
+      {
+        "kind": "created",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ],
+    "renewal": {
+      "to": "JY26QA10007",
+      "date": "2026-12-29",
+      "by": {
+        "name": "核验主管"
+      }
+    },
+    "settlement": null,
+    "moves": []
+  },
+  "renewL1": {
+    "status": 201,
+    "id": "JY26QA10008",
+    "customer": null,
+    "customerRecords": []
+  },
+  "B2_before": {
+    "id": "JY26QA30001",
+    "status": "boarding",
+    "customer": {
+      "name": "李四",
+      "phone": "13687658765"
+    },
+    "customerRecords": [
+      {
+        "kind": "created",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ],
+    "renewal": null,
+    "settlement": null,
+    "moves": []
+  },
+  "moveB2": {
+    "status": 200,
+    "id": "JY26QA20002",
+    "formerIds": [
+      "JY26QA30001"
+    ],
+    "customer": {
+      "name": "李四",
+      "phone": "13687658765"
+    },
+    "customerRecords": [
+      {
+        "kind": "created",
+        "date": "2026-12-29",
+        "by": {
+          "name": "核验主管"
+        }
+      }
+    ]
+  },
+  "L3": 201,
+  "voidL3": 200
+}

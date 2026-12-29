@@ -1,0 +1,64 @@
+{
+  "list-frontdesk": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "list-phone": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "list-invalid": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "list-empty": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "list-supervisor": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "exportProgressVisible": true,
+  "export-done": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "zero": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "new-errors": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "detail-customer": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "detail-no-customer": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "dialog": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  },
+  "dialogButtonsInView": true,
+  "detail-renewal": {
+    "docScrollW": 390,
+    "clientW": 390,
+    "overflowEls": []
+  }
+}
