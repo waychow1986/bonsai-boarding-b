@@ -9,6 +9,8 @@ test.afterAll(() => cleanup(P));
 async function createViaPage(page, nursery, orderedOn) {
   await page.goto('/orders/new');
   await expect(page.getByRole('textbox', { name: '单号' })).toHaveCount(0);
+  await page.getByLabel('客户姓名').fill('核验客户');
+  await page.getByLabel('客户电话').fill('13800000000');
   await page.getByLabel('苗圃').fill(nursery);
   await page.getByLabel('下单日期').fill(orderedOn);
   await page.getByLabel('进园日').fill(orderedOn);

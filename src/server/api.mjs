@@ -12,6 +12,7 @@ import {
   currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, plainCustodyFrom, plainEarliestTransferDate, STATUS_LABELS, STATUSES,
 } from '../domain/status.mjs';
 import { transferCheck } from '../domain/transfer.mjs';
+import { maskPhone, phoneQuery, sameCustomer } from '../domain/customer.mjs';
 import {
   allowedActions, checkoutProblems, noticeProblems, renewalProblems, stateConflict, voidReasonProblems,
 } from '../domain/rules.mjs';
@@ -19,27 +20,55 @@ import { clearSessionCookie, login, logout, SESSION_IDLE_MINUTES, sessionCookie 
 import { withSnapshot, withTransaction } from './db.mjs';
 import { HttpError, invalidQuery } from './http.mjs';
 import {
-  parseCheckout, parseDateField, parseLegacyOrder, parseLogin, parseMove, parseNewOrder, parseNotice, parsePause, parsePauseEnd, parseRenewal,
+  parseCheckout, parseCustomer, parseDateField, parseLegacyOrder, parseLogin, parseMove, parseNewOrder, parseNotice, parsePause, parsePauseEnd, parseRenewal,
   parseVoid,
 } from './input.mjs';
 import * as repo from './repo.mjs';
+import { writeXlsx } from './xlsx.mjs';
 
 const LIST_STATUS_VALUES = ['all', ...STATUSES];
 
-export const LIST_QUERY = [
-  {
-    name: 'status',
-    parse: (v) => (LIST_STATUS_VALUES.includes(v) ? { value: v } : { reason: `必须是 ${LIST_STATUS_VALUES.join('、')} 之一` }),
-    missing: () => ({ value: 'all' }),
+const SORT_VALUES = Object.keys(repo.SORTS);
+const PAGE_SIZE_VALUES = repo.PAGE_SIZES.map(String);
+
+const STATUS_PARAM = {
+  name: 'status',
+  parse: (v) => (LIST_STATUS_VALUES.includes(v) ? { value: v } : { reason: `必须是 ${LIST_STATUS_VALUES.join('、')} 之一` }),
+  missing: () => ({ value: 'all' }),
+};
+const NURSERY_PARAM = { name: 'nursery', parse: (v) => (v === '' ? { reason: '不能为空' } : { value: v }), missing: () => ({ value: null }) };
+const Q_PARAM = { name: 'q', parse: (v) => (v === '' ? { reason: '不能为空' } : { value: v }), missing: () => ({ value: null }) };
+const PAGE_PARAM = {
+  name: 'page',
+  parse: (v) => (/^[1-9][0-9]*$/.test(v) ? { value: v } : { reason: '必须是大于等于 1 的整数' }),
+  missing: () => ({ value: '1' }),
+};
+// 客户电话（004 FR-032）：规范化后 4 位或 11 位数字；空值按不合要求（与 nursery、q 一致，T-8）。值为 phoneQuery 的结果
+const PHONE_PARAM = {
+  name: 'phone',
+  parse: (v) => {
+    const r = phoneQuery(v);
+    if (r.empty) return { reason: '不能为空' };
+    if (r.invalid) return { reason: '应为完整的 11 位手机号或手机号后四位' };
+    return { value: r };
   },
-  { name: 'nursery', parse: (v) => (v === '' ? { reason: '不能为空' } : { value: v }), missing: () => ({ value: null }) },
-  { name: 'q', parse: (v) => (v === '' ? { reason: '不能为空' } : { value: v }), missing: () => ({ value: null }) },
-  {
-    name: 'page',
-    parse: (v) => (/^[1-9][0-9]*$/.test(v) ? { value: v } : { reason: '必须是大于等于 1 的整数' }),
-    missing: () => ({ value: '1' }),
-  },
-];
+  missing: () => ({ value: null }),
+};
+const PAGE_SIZE_PARAM = {
+  name: 'pageSize',
+  parse: (v) => (PAGE_SIZE_VALUES.includes(v) ? { value: v } : { reason: `必须是 ${PAGE_SIZE_VALUES.join('、')} 之一` }),
+  missing: () => ({ value: String(repo.DEFAULT_PAGE_SIZE) }),
+};
+const SORT_PARAM = {
+  name: 'sort',
+  parse: (v) => (SORT_VALUES.includes(v) ? { value: v } : { reason: `必须是 ${SORT_VALUES.join('、')} 之一` }),
+  missing: () => ({ value: repo.DEFAULT_SORT }),
+};
+
+export const LIST_QUERY = [STATUS_PARAM, NURSERY_PARAM, Q_PARAM, PAGE_PARAM, PHONE_PARAM, PAGE_SIZE_PARAM, SORT_PARAM];
+
+// 导出（004 FR-033）：与列表相同的筛选条件与排序，不分页；带 page、pageSize 按“不认识的参数”拒绝
+export const EXPORT_QUERY = [STATUS_PARAM, NURSERY_PARAM, Q_PARAM, PHONE_PARAM, SORT_PARAM];
 
 export const PREVIEW_QUERY = [
   {
@@ -77,6 +106,9 @@ async function withSerialGuard(fn) {
 /* ---------- 视图 ---------- */
 
 const named = (name) => (name ? { name } : null);
+
+// 客户信息：两项同时有或同时无（004 FR-001）
+const customerOf = (order) => (order.customerName ? { name: order.customerName, phone: order.customerPhone } : null);
 
 // 未结束、未作废、今天在暂停期间时为这次暂停（LF-005）
 function activePauseOf(order, status, today) {
@@ -118,6 +150,7 @@ export function summaryView(order, potCount, notices, today, q = null) {
   return {
     id: order.id,
     nursery: order.nursery,
+    customer: customerOf(order),
     checkIn: order.checkIn,
     pickupDate: order.pickupDate,
     potCount,
@@ -186,8 +219,9 @@ function pauseView(order, p, today, status) {
 }
 
 export async function buildDetail(db, order, today, account) {
-  const [pots, notices, chain, nurseries] = await Promise.all([
+  const [pots, notices, chain, nurseries, customerRecords] = await Promise.all([
     repo.findPots(db, order.id), repo.findNotices(db, order.id), repo.findChain(db, order), repo.listNurseries(db),
+    repo.findCustomerRecords(db, order.id),
   ]);
   const status = currentStatus(order, today);
   const index = chain.findIndex((c) => c.id === order.id);
@@ -218,6 +252,8 @@ export async function buildDetail(db, order, today, account) {
     status,
     statusLabel: STATUS_LABELS[status],
     formalId: Boolean(order.formalId),
+    customer: customerOf(order),
+    customerRecords,
     formerIds: repo.formerIdsOf(moves),
     openedByFormerId: order.openedByFormerId ?? null,
     rules: ruleView(rule),
@@ -313,20 +349,29 @@ export async function getMe(ctx) {
 
 /* ---------- 寄养单 ---------- */
 
-// 列表（003 编码计划第 5 节）：同一快照里先用领域函数判断进行中单子的状态，再交给 SQL 筛选、计数、分页
+// 筛选条件下进行中单子的状态由领域函数判断（003 编码计划第 5 节），代管、待取的 seq 交给 SQL
+async function openStatusSeqs(db, filters, today) {
+  const open = await repo.findOpenOrders(db, filters);
+  const custodySeqs = [];
+  const awaitingSeqs = [];
+  for (const o of open) {
+    const s = currentStatus(o, today);
+    if (s === 'custody') custodySeqs.push(o.seq);
+    else if (s === 'awaiting_pickup') awaitingSeqs.push(o.seq);
+  }
+  return { custodySeqs, awaitingSeqs };
+}
+
+// 列表（003 编码计划第 5 节）：同一快照里先用领域函数判断进行中单子的状态，再交给 SQL 筛选、计数、分页。
+// 电话条件与苗圃、单号一样进公共筛选条件，所以状态张数也按电话统计（004 FR-013）
 export async function listOrdersHandler(ctx) {
-  const { status, nursery, q, page } = ctx.query;
+  const { status, nursery, q, page, phone, sort } = ctx.query;
+  const pageSize = Number(ctx.query.pageSize);
+  const filters = { status, nursery, q, page, phone, pageSize, sort };
   const { result, nurseries } = await withSnapshot(ctx.pool, async (db) => {
-    const open = await repo.findOpenOrders(db, { nursery, q });
-    const custodySeqs = [];
-    const awaitingSeqs = [];
-    for (const o of open) {
-      const s = currentStatus(o, ctx.today);
-      if (s === 'custody') custodySeqs.push(o.seq);
-      else if (s === 'awaiting_pickup') awaitingSeqs.push(o.seq);
-    }
+    const seqs = await openStatusSeqs(db, filters, ctx.today);
     return {
-      result: await repo.listOrders(db, { status, nursery, q, page }, { custodySeqs, awaitingSeqs }),
+      result: await repo.listOrders(db, filters, seqs),
       nurseries: await repo.listNurseries(db),
     };
   });
@@ -336,7 +381,7 @@ export async function listOrdersHandler(ctx) {
       items: result.items.map((it) => summaryView(it.order, it.potCount, it.notices, ctx.today, q)),
       total: result.total,
       page: Number(page),
-      pageSize: repo.PAGE_SIZE,
+      pageSize,
       pageCount: result.pageCount,
       statusCounts: result.statusCounts,
       nurseries,
@@ -351,6 +396,7 @@ export async function createOrderHandler(ctx) {
   const detail = await withSerialGuard(() => withTransaction(ctx.pool, async (db) => {
     const id = await repo.allocateFormalId(db, input.value.nursery, input.value.orderedOn);
     await repo.insertOrder(db, { ...input.value, id }, ctx.account.login, ctx.now, { formalId: true });
+    await repo.insertCustomerRecord(db, id, 'created', ctx.account.login, ctx.today, ctx.now);
     return buildDetail(db, await repo.findOrder(db, id), ctx.today, ctx.account);
   }));
   return { status: 201, body: detail };
@@ -457,13 +503,63 @@ export async function postRenewalHandler(ctx) {
     const { renewDate, pickupDate } = input.value;
     const newId = await repo.allocateFormalId(db, order.nursery, renewDate);
     const pots = await repo.findPots(db, order.id);
+    // 续寄单沿用原单此刻的客户信息（004 FR-003）；原单没有时续寄单也没有、不写记录（A-1）
+    const customer = customerOf(order);
     await repo.insertOrder(db, {
-      id: newId, nursery: order.nursery, orderedOn: renewDate, checkIn: renewDate, pickupDate, pots,
+      id: newId, nursery: order.nursery, orderedOn: renewDate, checkIn: renewDate, pickupDate, pots, customer,
     }, ctx.account.login, ctx.now, { renewedFrom: order.id, formalId: true });
+    if (customer) await repo.insertCustomerRecord(db, newId, 'renewal', ctx.account.login, ctx.today, ctx.now);
     await repo.setRenewed(db, order.id, newId, renewDate, ctx.account.login);
     return buildDetail(db, await repo.findOrder(db, newId), ctx.today, ctx.account);
   }));
   return { status: 201, body: detail };
+}
+
+/* ---------- 客户信息的补填与修改（004 编码计划 5.3） ---------- */
+
+// 所有状态的单子都受理（不经过 stateConflict），只改这一张单的两列与记录（FR-005、FR-007、BR-2）
+export async function postCustomerHandler(ctx) {
+  const input = parseCustomer(ctx.body);
+  const detail = await withTransaction(ctx.pool, async (db) => {
+    const order = await repo.findOrder(db, ctx.params.id, { forUpdate: true });
+    if (!order) throw notFound();
+    if (input.problems.length) throw validation(input.problems);
+    if (sameCustomer(order, input.value)) throw validation([{ field: 'customer', message: '客户信息没有改动' }]);
+    const kind = order.customerName ? 'edited' : 'filled';
+    await repo.setCustomer(db, order.seq, input.value);
+    await repo.insertCustomerRecord(db, order.id, kind, ctx.account.login, ctx.today, ctx.now);
+    return buildDetail(db, await repo.findOrder(db, order.id), ctx.today, ctx.account);
+  });
+  return { status: 200, body: detail };
+}
+
+/* ---------- 导出（004 编码计划第 7 节） ---------- */
+
+const EXPORT_HEADER = ['单号', '客户姓名', '客户电话', '苗圃', '进园日', '约定取回日', '盆数'];
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+// 只有主管能调用：角色在路由层先于查询参数检查（app.mjs，T-5）。同一只读快照里按列表的条件与排序取出全部单子
+export async function exportOrdersHandler(ctx) {
+  const { status, nursery, q, phone, sort } = ctx.query;
+  const filters = { status, nursery, q, phone, sort };
+  const rows = await withSnapshot(ctx.pool, async (db) => repo.exportRows(db, filters, await openStatusSeqs(db, filters, ctx.today)));
+  const raw = await writeXlsx({
+    sheetName: '寄养单',
+    header: EXPORT_HEADER,
+    // 电话在写入单元格前脱敏（组织约定）；没有客户信息的两格为空（FR-026）
+    rows: rows.map((r) => [r.id, r.customerName, r.customerPhone ? maskPhone(r.customerPhone) : null, r.nursery, r.checkIn, r.pickupDate, r.potCount]),
+  });
+  const name = `寄养单清单-${ctx.today}.xlsx`;
+  return {
+    status: 200,
+    raw,
+    headers: {
+      'Content-Type': XLSX_TYPE,
+      'Content-Disposition': `attachment; filename="orders-${ctx.today}.xlsx"; filename*=UTF-8''${encodeURIComponent(name)}`,
+      'Content-Length': String(raw.length),
+      'X-Export-Count': String(rows.length),
+    },
+  };
 }
 
 /* ---------- 参展暂停（002 编码计划 5.3） ---------- */

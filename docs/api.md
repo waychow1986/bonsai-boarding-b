@@ -1,6 +1,6 @@
 # 盆栽寄养 · 接口说明
 
-与编码计划（`.ai-delivery/features/001-v1/plan.md` 第六节、`.ai-delivery/features/002-v1/plan.md` 第 5 节）一致；本文件随代码维护，供核验与后续交付查阅。
+与编码计划（`.ai-delivery/features/001-v1/plan.md` 第六节、`.ai-delivery/features/002-v1/plan.md` 第 5 节、`.ai-delivery/features/004-v1/plan.md` 第 5～7 节）一致；本文件随代码维护，供核验与后续交付查阅。
 实现位置：路由 `src/server/app.mjs`，处理 `src/server/api.mjs`，输入检查 `src/server/input.mjs`，业务规则 `src/domain/`。
 
 ## 1. 通用约定
@@ -21,7 +21,7 @@
 | 400 | `INVALID_QUERY` | 查询参数不合要求 | `param`、`reason`（不回显原值） |
 | 401 | `UNAUTHENTICATED` | 没有会话、会话无效或已过期 | `reason`: `missing` / `expired` |
 | 401 | `INVALID_CREDENTIALS` | 账号不存在、已停用或口令不对；消息固定“账号或密码不对，请重新输入” | — |
-| 403 | `FORBIDDEN_ROLE` | 前台账号转待处置（“只有主管能转待处置”）、作废或请求作废预览（“只有主管能作废”）；先于其他判断 | — |
+| 403 | `FORBIDDEN_ROLE` | 前台账号转待处置（“只有主管能转待处置”）、作废或请求作废预览（“只有主管能作废”）、导出（“只有主管能导出寄养单清单”，004）；先于其他判断 | — |
 | 403 | `TEST_SEED_FORBIDDEN` | 旧单造数入口没带测试令牌（见“测试环境专用造数入口”） | — |
 | 403 | `TEST_CLOCK_FORBIDDEN` | 带了测试时钟头但令牌不对 | — |
 | 404 | `ORDER_NOT_FOUND` / `NOT_FOUND` | 单号（当前单号与原单号都没有）不存在 / 路径不存在 | — |
@@ -40,7 +40,8 @@
 
 | 接口 | 参数 |
 | --- | --- |
-| `GET /api/orders` | `status`、`nursery`、`q`、`page` |
+| `GET /api/orders` | `status`、`nursery`、`q`、`page`、`phone`、`pageSize`、`sort`（后三个 004） |
+| `GET /api/orders/export` | `status`、`nursery`、`q`、`phone`、`sort`（004；不接受 `page`、`pageSize`，带了按“不认识的参数”拒绝） |
 | `GET /api/orders/{id}/checkout-preview` | `date` |
 | `GET /api/orders/{id}/move-preview` | `nursery` |
 | 其他全部接口 | 无 |
@@ -79,7 +80,9 @@
 
 ## 3. 新建寄养单
 
-`POST /api/orders`：`{ nursery, orderedOn, checkIn, pickupDate, pots: [{ diameterCm, dailyPrice }] }` → 201 `OrderDetail`；流水号用完时 409 `ID_SERIAL_EXHAUSTED`。
+`POST /api/orders`：`{ customerName, customerPhone, nursery, orderedOn, checkIn, pickupDate, pots: [{ diameterCm, dailyPrice }] }` → 201 `OrderDetail`；流水号用完时 409 `ID_SERIAL_EXHAUSTED`。
+
+**客户姓名、客户电话（004）必填**，按第 10 节校验，问题与其他字段的问题一并列出（客户两项在前），400 `VALIDATION_FAILED`，不保存。保存的是去掉首尾空白的姓名与去掉空白、短横线后的 11 位电话，并在同一事务里给这张单写一条 `created` 客户信息记录。
 
 **单号由系统在保存的事务里给出（002 FR-030～FR-036）**：`JY` + 下单日期年份后两位 + 苗圃代码 + 四位流水号（如 `JY26HQ0007`）；流水号按“前缀（`JY`+年份两位+苗圃代码）”分别从 0001 起，取该前缀已用的最大号加 1；作废、转走的号算已用，不回收；与现有单号或原单号相同的号跳过（跳过的号也算用掉）；同时保存的多张新单不会拿到同一个号。请求里带了 `id` 也不使用、不报错。
 
@@ -103,11 +106,16 @@
 | `nursery` | 非空文字，精确匹配 | 全部苗圃 | 不能为空 |
 | `q` | 非空文字，当前单号或任一原单号包含它（区分大小写，按字面） | 不查找 | 不能为空 |
 | `page` | `^[1-9][0-9]*$` | 1 | 必须是大于等于 1 的整数 |
+| `phone`（004） | 去掉首尾空白、中间的空白与短横线后为 4 位数字（客户电话末 4 位相同）或 11 位数字（客户电话完全相同）；没有客户信息的单子都不匹配 | 不按电话筛选 | 空值或去掉后为空：不能为空；其他：应为完整的 11 位手机号或手机号后四位 |
+| `pageSize`（004） | `20`、`50`、`100` | 20 | 必须是 20、50、100 之一 |
+| `sort`（004） | `checkin_desc` 进园日从新到旧；`checkin_asc` 进园日从旧到新；进园日相同的两种排序下都按登记先后倒序 | `checkin_desc` | 必须是 checkin_desc、checkin_asc 之一 |
 
-响应 200：`{ items: [OrderSummary], total, page, pageSize: 20, pageCount, statusCounts: { all, boarding, awaiting_pickup, custody, pending_disposal, closed, voided }, nurseries: [...] }`。按登记先后倒序；`statusCounts` 在 `nursery`、`q` 条件下统计，`all` 含已作废，其他各项不含；页码大于总页数时 `items` 为空。状态（003 起）：已作废、已结束、待处置在数据库里直接判断；进行中的单子（在养、待取、代管）在同一个只读快照事务里先读出，用与详情相同的领域函数 `currentStatus` 按今天适用的口径判断，再把判断结果交给数据库筛选、计数和分页，所以列表、标签张数与详情一致。`orders.custody_from` 只按原口径（约定取回日之后第 7 个非暂停养护日的下一天）计算，仅供回退到 003 之前的代码时列表使用；本版代码不读取它判断状态或日期，2027-03-01 以后它与页面显示的代管起始日可能不同，不要读取。响应结构不变，不含口径字段。
+响应 200：`{ items: [OrderSummary], total, page, pageSize, pageCount, statusCounts: { all, boarding, awaiting_pickup, custody, pending_disposal, closed, voided }, nurseries: [...] }`。004 起 `pageSize` 为所选条数，`pageCount = max(1, ceil(total / pageSize))`，按 `sort` 排序（004 之前按登记先后倒序）；`statusCounts` 在 `phone`、`nursery`、`q` 条件下统计，`all` 含已作废，其他各项不含；页码大于总页数时 `items` 为空。状态（003 起）：已作废、已结束、待处置在数据库里直接判断；进行中的单子（在养、待取、代管）在同一个只读快照事务里先读出，用与详情相同的领域函数 `currentStatus` 按今天适用的口径判断，再把判断结果交给数据库筛选、计数和分页，所以列表、标签张数与详情一致。`orders.custody_from` 只按原口径（约定取回日之后第 7 个非暂停养护日的下一天）计算，仅供回退到 003 之前的代码时列表使用；本版代码不读取它判断状态或日期，2027-03-01 以后它与页面显示的代管起始日可能不同，不要读取。响应结构不变，不含口径字段。
 
 `OrderSummary`：`{ id, nursery, checkIn, pickupDate, potCount, status, statusLabel, renewedFrom, noteFacts, lastNotice: { date, count } | null }`；
 `noteFacts`：`{ checkIn, pickupDate, custodyFrom, custodyFromPlain, custodyShifted, custodyDay, custodyPauseNote, transferEligible, transferredOn, transferredBy: { name } | null, checkedOutOn, renewedTo, renewedOn, voidedOn, voidedBy: { name } | null }`（`transferredBy` 为 001 补充的只读展示字段，页面“说明”栏用于“某日由某某转入”）。002 增加：`custodyFromPlain` 不暂停时的代管起始日，`custodyShifted` 代管起始日是否因暂停推后，`custodyDay` 不含暂停日（可为 0），`custodyPauseNote` 代管期间是否有暂停日不计，`voidedOn`、`voidedBy` 作废日期与操作人。
+
+`OrderSummary` 004 增加：`customer: { name, phone } | null`（`phone` 为 11 位连写数字；没有客户信息时 `null`）。
 
 `OrderSummary` 002 增加：`formerIds: string[]`（原单号，按先后）、`matchedFormerId`（给了 `q` 且只因原单号匹配时为该原单号，否则 `null`）、`moved`（转过苗圃）、`activePause: { start, end } | null`（未结束、未作废、今天在暂停期间）。
 
@@ -120,6 +128,8 @@
 | `id`、`nursery`、`orderedOn`、`checkIn`、`pickupDate`、`status`、`statusLabel` | |
 | `formalId` | `true` 为正式单号（上线后系统给的号），`false` 为旧单 |
 | `formerIds`、`openedByFormerId` | 原单号（按先后）；用原单号打开时为该原单号，否则 `null` |
+| `customer` | 004：`{ name, phone }`（`phone` 为 11 位连写数字）或 `null`（没有客户信息） |
+| `customerRecords[]` | 004：本单全部客户信息记录，从新到旧：`{ kind: "created"|"renewal"|"filled"|"edited", date, by: { name } }`（新建时登记 / 续寄时沿用原单 / 补填 / 修改）；不含修改前的姓名、电话 |
 | `rules` | 003：今天适用的口径 `RuleView`；状态、`dates`、`custodyDay`、`transferCheck`、`noteFacts` 都按它 |
 | `upcomingRules` | 003：今天早于 2027-03-01 且状态为在养、待取、代管时为新口径的 `RuleView & { custodyFrom, earliestTransferDate }`（按新口径、含参展暂停推后），否则 `null`（新口径提前提示用，不改变状态与金额） |
 | `dates` | `{ awaitingFrom, custodyFrom, custodyFromPlain, earliestTransferDate, earliestTransferDatePlain }`；`custodyFrom`：约定取回日之后不在暂停期间的日子满 N 天后的下一天，N 按今天适用的口径（原口径 7、新口径 5）；`earliestTransferDate`：从代管起始日起第 31 个不在暂停期间的日子；`*Plain` 为不暂停时的日期（原口径 +8 / +38，新口径 +6 / +36） |
@@ -162,13 +172,13 @@
 | `POST /api/orders/{id}/transfer` | `{}` | 200 `OrderDetail` | 主管（否则 403，先于其他判断）；未结束；四项条件（否则 422） |
 | `POST /api/orders/{id}/renewals` | `{ renewDate, pickupDate }` | 201 `OrderDetail`（续寄单）；流水号用完时 409 `ID_SERIAL_EXHAUSTED` | 待取、代管、待处置；续寄日不能早于原单约定取回日；续寄日不能晚于今天；续寄日不能早于转待处置日；续寄日与参展暂停（见下）；新的约定取回日不能早于续寄日。问题按续寄日、新的约定取回日的顺序列出 |
 
-续寄单：苗圃同原单，下单日期与进园日取续寄日，盆栽（盆径、日单价、序号）复制原单；原单记 `renewed_to`、续寄日与办理人，进入已结束。**续寄单号由系统给**（苗圃同原单、年份取续寄日，规则同新建）；请求里带了 `newId` 也不使用、不报错。
+续寄单：苗圃同原单，下单日期与进园日取续寄日，盆栽（盆径、日单价、序号）复制原单；客户姓名、电话复制原单此刻的值，原单有客户信息时给续寄单写一条 `renewal` 记录（办理人为续寄的账号、日期为当天），没有时续寄单也没有、不写记录（004）；原单记 `renewed_to`、续寄日与办理人，进入已结束。**续寄单号由系统给**（苗圃同原单、年份取续寄日，规则同新建）；请求里带了 `newId` 也不使用、不报错。
 
 出园日、续寄日与未撤销的参展暂停（按开始日先后检查，报第一个问题）：落在暂停期间（含开始日与回园日）时“{出园日/续寄日}落在参展暂停期间（{范围}），请先撤销这次暂停或修改回园日期”；早于某次暂停的开始日时“{开始日期}起还有一次已登记的参展暂停，{出园日/续寄日}不能早于它的开始日期；盆栽不再回园的，请先撤销这次暂停”。
 
 已作废的单子做以上任何操作 → 409“该单已作废，不能{记录通知/登记出园/转待处置/续寄}”。
 
-没有修改单子字段（含单号）、删除单子、删除或修改通知、撤销出园、撤销转待处置、撤销作废的接口。
+除第 10 节的客户信息外，没有修改单子字段（含单号）、删除单子、删除或修改通知、撤销出园、撤销转待处置、撤销作废的接口。
 
 ## 7. 参展暂停（002）
 
@@ -208,4 +218,36 @@
 | `GET /api/orders/{id}/move-preview?nursery=` | `nursery` 必填 | 200 `{ nursery, newId, idChanges }`：正式单号时为按当时计算的新单号（不占号）、`idChanges: true`；旧单 `newId` 等于当前单号、`idChanges: false` | 400 `INVALID_QUERY`，`param: "nursery"`，`reason`：`缺少 转入苗圃`、`不能为空`、`不是系统里已有的苗圃代码`、`不能是当前苗圃`（重复出现、未识别参数同统一规则）；409 状态冲突 |
 | `POST /api/orders/{id}/moves` | `{ nursery }` | 200 转后的 `OrderDetail`（`id` 可能已变）；流水号用完时 409 `ID_SERIAL_EXHAUSTED` | 409：“该单已结束，不能转苗圃”“该单已作废，不能转苗圃”；400 `VALIDATION_FAILED`，`field: "nursery"`：`缺少 转入苗圃`、`转入苗圃 必须是文字`、`转入苗圃不是系统里已有的苗圃代码`、`转入苗圃不能是当前苗圃`（不回显原值） |
 
-“系统里已有的苗圃代码”为现有寄养单（含已作废）上出现过的苗圃代码。正式单号的单子在转入苗圃按新建的规则给新号：年份仍取这张单的下单日期，接着转入苗圃该年份的流水往下编；原单号停用、不再分配，记在单上（`formerIds`）。每转一次换一个新号，转回原苗圃也给新号。本次上线前的旧单（`formalId: false`）转苗圃后单号不变，只改苗圃。转苗圃不结算：下单日期、进园日、约定取回日、盆栽、通知、暂停、转待处置、续寄关系都不变，续寄链显示各单现在的单号。
+“系统里已有的苗圃代码”为现有寄养单（含已作废）上出现过的苗圃代码。正式单号的单子在转入苗圃按新建的规则给新号：年份仍取这张单的下单日期，接着转入苗圃该年份的流水往下编；原单号停用、不再分配，记在单上（`formerIds`）。每转一次换一个新号，转回原苗圃也给新号。本次上线前的旧单（`formalId: false`）转苗圃后单号不变，只改苗圃。转苗圃不结算：下单日期、进园日、约定取回日、盆栽、通知、暂停、转待处置、续寄关系、客户姓名与电话及客户信息记录（004）都不变，续寄链显示各单现在的单号。
+
+## 10. 客户信息（004）
+
+`POST /api/orders/{id}/customer`：补填或修改客户姓名、电话。前台、主管都能办；所有状态的单子都受理（含已结束、已作废），不改状态、日期、金额、结算快照与可办操作；只改这一张单，不连带续寄链上的其他单。不接受查询参数。
+
+- 请求体 `{ customerName, customerPhone }`（文字）。处理：锁住这张单（`{id}` 可为原单号）→ 校验 → 与现有值比较 → 更新 → 写一条记录：原来没有客户信息为 `filled`，原来有为 `edited`；办理人为当前账号，日期为今天。
+- 200 更新后的 `OrderDetail`；404 `ORDER_NOT_FOUND`；400 `VALIDATION_FAILED`：姓名、电话不合规则（`problems` 中 `customerName`、`customerPhone` 各自的问题），或姓名、电话都与原来相同（去掉空白、空格和短横线后比较）时 `problems: [{ field: "customer", message: "客户信息没有改动" }]`；这两种情况都不写记录。
+
+校验（新建与补填、修改相同；每个字段只报第一条命中的问题，消息不含输入原值）：
+
+| `field` | 情况 | `message` |
+| --- | --- | --- |
+| `customerName` | 缺少、`null`、空或只有空白 | 请填写客户姓名 |
+| `customerName` | 不是文字 | 客户姓名 必须是文字 |
+| `customerName` | 去掉首尾空白后超过 50 个字（按 Unicode 码点计） | 客户姓名最多 50 个字，现在是 {n} 个字 |
+| `customerPhone` | 缺少、`null`，或去掉空白、短横线后为空 | 请填写客户电话 |
+| `customerPhone` | 不是文字 | 客户电话 必须是文字 |
+| `customerPhone` | 去掉空白、短横线后含数字以外的字符 | 客户电话只能填数字 |
+| `customerPhone` | 不是 11 位 | 客户电话应为 11 位手机号，现在是 {n} 位 |
+| `customerPhone` | 不以 1 开头 | 客户电话应为 1 开头的 11 位手机号 |
+
+本次上线前已有的单子都没有客户信息；测试环境专用造数入口（第 1 节）不接受客户信息，建出的旧单没有客户信息。
+
+## 11. 导出（004）
+
+`GET /api/orders/export`：只有主管。按与列表相同的条件（`status`、`nursery`、`q`、`phone`）与排序（`sort`）在同一个只读快照里取出全部单子，不分页、不设上限，生成 xlsx 文件。
+
+- 前台账号：403。请求头 `Accept` 含 `text/html`（浏览器地址栏直接打开）时返回说明页（标题“只有主管能导出寄养单清单”、“← 返回列表”），否则 JSON 错误体 `FORBIDDEN_ROLE`“只有主管能导出寄养单清单”；角色检查先于查询参数检查。未登录 401。
+- 查询参数不合要求：400 `INVALID_QUERY`（规则同列表；`page`、`pageSize` 为“不认识的参数”）。
+- 成功 200，正文为 xlsx。响应头：`Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`；`Content-Disposition: attachment; filename="orders-YYYY-MM-DD.xlsx"; filename*=UTF-8''<“寄养单清单-YYYY-MM-DD.xlsx”的百分号编码>`（日期为苗圃所在地的今天）；`Content-Length`；`X-Export-Count`（文件中的单子张数）；`Cache-Control: no-store`；以及通用安全响应头。
+- 文件：一个工作表“寄养单”，第 1 行表头 `单号、客户姓名、客户电话、苗圃、进园日、约定取回日、盆数`，第 2 行起每行一张单，顺序与 `sort` 相同。单号、苗圃为当前值；日期为 `YYYY-MM-DD` 文字；盆数为数字格；客户电话脱敏为前 3 位 + `****` + 后 4 位（如 `138****5678`）；没有客户信息的单子姓名、电话两格为空。文字格一律为内联文字（不写公式），以 `=`、`+`、`-`、`@` 开头的姓名按文字显示；XML 不允许的控制字符去掉。已作废的单子在结果里的照常导出。
+- 生成出错时 500 `INTERNAL`，不返回部分文件。日志只记方法、路由名、状态码与耗时。

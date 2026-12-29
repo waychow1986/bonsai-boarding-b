@@ -1,6 +1,6 @@
 // 端到端用例公用：测试时钟、登录、经公开接口造数、按本次运行专用的苗圃与单号前缀清理（编码计划 7.3、7.6；002 编码计划 7.3）。
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { request as pwRequest, expect } from '@playwright/test';
 import pg from 'pg';
 
@@ -21,6 +21,12 @@ const RUN = randomBytes(3).toString('hex').toUpperCase();
 export const nurseryFor = (code) => `T${RUN}${code}`;
 // 旧单（测试环境专用造数入口）的单号前缀：E2E{运行号6位}{用例码}
 export const prefixFor = (code) => `E2E${RUN}${code}`;
+
+// 004：本次运行内唯一的客户手机号：1 + 由运行号、用例码、序号算出的 10 位数字（避免与测试库中其他单子撞号）
+export function phoneFor(code, n = 0) {
+  const hex = createHash('sha256').update(`${RUN}:${code}:${n}`).digest('hex').slice(0, 12);
+  return `1${String(BigInt(`0x${hex}`) % 10_000_000_000n).padStart(10, '0')}`;
+}
 
 // 苗圃所在地（Asia/Shanghai）的某日上午 9 点
 export const at = (date, time = '09:00') => `${date}T${time}:00+08:00`;
@@ -67,10 +73,10 @@ export async function seed(who, date, fn) {
   }
 }
 
-// 新建请求体：单号由系统给，不带 id
+// 新建请求体：单号由系统给，不带 id；004 起客户姓名、电话必填
 export const orderBody = (code, over = {}) => ({
   nursery: nurseryFor(code), orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10',
-  pots: [{ diameterCm: 30, dailyPrice: 4 }], ...over,
+  pots: [{ diameterCm: 30, dailyPrice: 4 }], customerName: `核验客户${code}`, customerPhone: phoneFor(code), ...over,
 });
 
 // 在用例码对应的苗圃新建一张单，返回系统给的单号
@@ -98,6 +104,21 @@ export async function createLegacySettledOrder(code, suffix, over = {}, checkOut
     if (r.status !== 201) throw new Error(`上线前已结算旧单造数失败 ${r.status} ${JSON.stringify(r.body)}`);
     return r.body.id;
   });
+}
+
+// 004：经公开接口批量造单（AC10 的 5000 张）。nurseries 路并发，每路用自己的苗圃代码 nurseryFor(code) + 1..nurseries
+// （单号流水按苗圃分开计数，不排队等同一个计数行）；按单号查找 nurseryFor(code) 可把它们圈在一起。返回造出的单号
+export async function createManyOrders(code, n, { nurseries = 8, date = '2026-12-01', over = {} } = {}) {
+  const ids = [];
+  const per = Math.ceil(n / nurseries);
+  await Promise.all(Array.from({ length: nurseries }, (_, w) => seed('front', date, async (api) => {
+    for (let i = 0; i < per && w * per + i < n; i += 1) {
+      const r = await api.post('/api/orders', orderBody(code, { nursery: `${nurseryFor(code)}${w + 1}`, ...over }));
+      if (r.status !== 201) throw new Error(`批量造数失败 ${r.status} ${JSON.stringify(r.body)}`);
+      ids.push(r.body.id);
+    }
+  })));
+  return ids;
 }
 
 export async function addNotices(id, dates, today) {

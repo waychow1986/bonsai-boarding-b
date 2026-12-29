@@ -6,7 +6,7 @@ import {
 
 const body = (over = {}) => ({
   id: 'JY26QS0001', nursery: 'QS', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10',
-  pots: [{ diameterCm: 30, dailyPrice: 4.5 }], ...over,
+  pots: [{ diameterCm: 30, dailyPrice: 4.5 }], customerName: '测试客户', customerPhone: '13800000000', ...over,
 });
 const msgs = (r) => r.problems.map((p) => `${p.field}:${p.message}`);
 

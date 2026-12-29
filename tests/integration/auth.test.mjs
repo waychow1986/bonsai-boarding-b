@@ -80,7 +80,10 @@ test('TG-1 日志里不含口令、单号、姓名', async () => {
   const cookie = await login('front');
   const created = await request('POST', '/api/orders', {
     cookie,
-    body: { nursery: 'LG', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10', pots: [{ diameterCm: 30, dailyPrice: 4 }] },
+    body: {
+      nursery: 'LG', orderedOn: '2026-12-01', checkIn: '2026-12-01', pickupDate: '2026-12-10', pots: [{ diameterCm: 30, dailyPrice: 4 }],
+      customerName: '日志客户甲', customerPhone: '13955551234',
+    },
   });
   // 系统给的单号同样不进日志
   const id = created.body.id;
@@ -92,5 +95,7 @@ test('TG-1 日志里不含口令、单号、姓名', async () => {
   for (const secret of [PASSWORDS.front, PASSWORDS.sup, 'not-the-password', id, '测试前台', '测试主管', cookie.split('=')[1]]) {
     assert.equal(text.includes(secret), false, '日志中出现了不该出现的内容');
   }
+  // 004 SP-2：客户姓名、电话不进日志
+  for (const secret of ['日志客户甲', '13955551234']) assert.equal(text.includes(secret), false, '日志中出现了客户姓名或电话');
   for (const line of logs) JSON.parse(line);
 });

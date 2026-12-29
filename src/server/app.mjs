@@ -30,7 +30,13 @@ const API_ROUTES = [
   { method: 'GET', path: /^\/api\/me$/, name: '/api/me', handler: api.getMe },
   { method: 'GET', path: /^\/api\/orders$/, name: '/api/orders', query: api.LIST_QUERY, handler: api.listOrdersHandler },
   { method: 'POST', path: /^\/api\/orders$/, name: '/api/orders', body: true, handler: api.createOrderHandler },
+  // 导出排在单号详情路由之前：详情路由的路径模式也能匹配 /api/orders/export（004 编码计划 7.1）
+  {
+    method: 'GET', path: /^\/api\/orders\/export$/, name: '/api/orders/export', roles: ['supervisor'],
+    query: api.EXPORT_QUERY, handler: api.exportOrdersHandler,
+  },
   { method: 'GET', path: new RegExp(`^/api/orders/${ID}$`), name: '/api/orders/:id', handler: api.getOrderHandler },
+  { method: 'POST', path: new RegExp(`^/api/orders/${ID}/customer$`), name: '/api/orders/:id/customer', body: true, handler: api.postCustomerHandler },
   { method: 'POST', path: new RegExp(`^/api/orders/${ID}/notices$`), name: '/api/orders/:id/notices', body: true, handler: api.postNoticeHandler },
   {
     method: 'GET', path: new RegExp(`^/api/orders/${ID}/checkout-preview$`), name: '/api/orders/:id/checkout-preview',
@@ -127,10 +133,22 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
       }
       ctx.account = session.account;
     }
+    // 路由级角色检查，先于查询参数检查（004 T-5）：浏览器直接打开时给拒绝页，其他给 JSON 403（T-6）
+    if (route.roles && !route.roles.includes(ctx.account.role)) {
+      if ((req.headers.accept || '').includes('text/html')) return sendFile(res, 'export-denied.html', 403);
+      throw new HttpError(403, 'FORBIDDEN_ROLE', '只有主管能导出寄养单清单');
+    }
     ctx.query = parseQuery(url.searchParams, route.query ?? []);
     if (route.body) ctx.body = await readJsonBody(req);
     const out = await route.handler(ctx);
+    // 原样字节（导出文件）：沿用安全响应头
+    if (out.raw) {
+      res.writeHead(out.status, { ...SECURITY_HEADERS, 'Cache-Control': 'no-store', ...out.headers });
+      res.end(out.raw);
+      return undefined;
+    }
     sendJson(res, out.status, out.body, out.headers);
+    return undefined;
   }
 
   async function handlePage(req, res, url, page) {

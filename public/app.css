@@ -237,3 +237,50 @@ textarea.reason.invalid, input.invalid, select.invalid { border-color: var(--dan
 .big-hint { color: #8a5a12; font-size: 12px; }
 .big-hint.pre { color: #6b3fb5; }
 .pre-note { border: 1px solid #d9ccef; background: #faf7ff; border-radius: 6px; padding: 8px 12px; margin-top: 10px; font-size: 12px; color: #4a3a6b; }
+
+/* ---------- 004 客户信息、按电话查、分页排序、导出（沿用已批准原型 prototype/app.css 的写法） ---------- */
+.toolbar input.phone { width: 260px; }
+.toolbar input.q { width: 190px; }
+.toolbar label.inline, label.inline { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 400; }
+th button.sort { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+th button.sort:hover { color: var(--primary); }
+th button.sort .arr { color: var(--primary); }
+td.cust { min-width: 96px; max-width: 160px; overflow-wrap: anywhere; }
+table.orders td.note { min-width: 120px; }
+table.orders th, table.orders td { padding-left: 8px; padding-right: 8px; }
+.phone-txt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.none { color: #a3aba4; }
+mark.hit { background: #fff1b8; color: inherit; padding: 0 1px; border-radius: 2px; }
+.list-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.list-foot .opts { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.list-foot .pager { margin: 0; }
+.pager .pages span.gap { border: none; min-width: 16px; color: var(--muted); }
+.export-panel { border: 1px solid #c4d7ee; background: #eef4fb; color: #1f4b7d; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.export-panel.done { border-color: #b9dfc6; background: #edf7f0; color: #1e5b34; }
+.export-panel.failed { border-color: #f0c2bb; background: #fdf0ee; color: #8f2417; }
+.export-panel .grow { flex: 1 1 280px; min-width: 0; }
+.export-panel .fname { overflow-wrap: anywhere; }
+.bar { height: 6px; background: #d7e3f2; border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; background: #3a72b5; width: 0; transition: width .3s; }
+.cond-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { background: #fff; border: 1px solid #d5dde6; border-radius: 10px; padding: 0 8px; font-size: 12px; color: #3d463f; white-space: nowrap; }
+.export-note { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.cust-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+.cust-box span.k { display: block; font-size: 12px; color: var(--muted); }
+.cust-box .v { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.cust-empty { border: 1px dashed #e7b75a; background: #fffaf0; border-radius: 6px; padding: 12px 14px; color: #6d4b0d; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.req { color: var(--danger); margin-left: 2px; }
+.field input.full { width: 100%; }
+.section-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.denied-title { font-size: 16px; color: var(--text); margin: 8px 0 0; }
+table.orders { min-width: 1080px; }
+table.orders td:last-child { white-space: nowrap; }
+@media (max-width: 600px) {
+  .toolbar input.phone, .toolbar input.q { width: 100%; }
+  .toolbar select, .toolbar .btn { flex: 1 1 auto; }
+  .cust-box { grid-template-columns: 1fr; }
+  table.orders { min-width: 0; }
+  table.orders td.note { min-width: 0; }
+  .list-foot .opts { gap: 8px 12px; }
+  .head-actions { justify-content: flex-start; }
+}

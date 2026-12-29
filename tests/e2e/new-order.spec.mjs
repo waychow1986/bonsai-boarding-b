@@ -6,6 +6,8 @@ const P = 'NW';
 test.afterAll(() => cleanup(P));
 
 async function fillForm(page, { checkIn = '2026-12-28', pickupDate = '2027-01-20' } = {}) {
+  await page.getByLabel('客户姓名').fill('核验客户');
+  await page.getByLabel('客户电话').fill('13800000000');
   await page.getByLabel('苗圃').fill(nurseryFor(P));
   await page.getByLabel('下单日期').fill('2026-12-28');
   await page.getByLabel('进园日').fill(checkIn);
@@ -36,7 +38,7 @@ test('AC15 新建保存后出现在列表中，状态为“在养”；002 单�
   const row = page.getByRole('table', { name: '寄养单列表' }).locator('tbody tr');
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('在养');
-  await expect(row.getByRole('cell').nth(4)).toHaveText('2');
+  await expect(row.getByRole('cell').nth(6)).toHaveText('2');
 });
 
 // 002：单号由系统给，“单号重复”的情形不再存在（编码计划第 9 节）

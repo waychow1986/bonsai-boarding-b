@@ -22,7 +22,7 @@ test('AC9、AC-102 记录两次通知后列出这两个日期和记录人；同�
   await expect(items.nth(1)).toContainText('2026年12月15日');
   await expect(items.nth(2)).toContainText('2026年12月15日');
   for (let i = 0; i < 3; i += 1) await expect(items.nth(i)).toContainText('核验前台');
-  await expect(page.getByRole('button', { name: /删除|修改/ })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: '取回通知记录' }).getByRole('button', { name: /删除|修改/ })).toHaveCount(0);
 
   // AC-101：晚于今天不记录并说明原因
   await page.getByRole('button', { name: '记录通知' }).click();
