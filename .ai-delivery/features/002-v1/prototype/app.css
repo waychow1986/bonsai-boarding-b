@@ -161,4 +161,5 @@ tr.voided td a { color: #59625b; }
 .scn td, .scn th { font-size: 13px; }
 td.nowrap { white-space: nowrap; }
 .kv div span.tag { display: inline-block; font-size: 12px; }
-tr.pause td .small { white-space: nowrap; }
+table[aria-label="按日期的明细"] td:first-child { white-space: nowrap; }
+tr.pause td:nth-child(3) .small { white-space: nowrap; }

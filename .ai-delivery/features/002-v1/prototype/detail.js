@@ -29,7 +29,7 @@ function renderDetail(map, o, via) {
     pause: '参展暂停已登记。暂停期间不计养护日；单子状态不变。',
     pedit: '回园日期已修改。',
     pcancel: '这次参展暂停已撤销，暂停期间的日子恢复计费。',
-    void: '寄养单已作废。单号不再使用，这张单不能再办任何操作。',
+    void: o.renewOf ? `续寄单已作废。原单 ${map.get(o.renewOf).id} 已在续寄日按出园结算，请到原单查看结算明细并向客户收款。` : '寄养单已作废。单号不再使用，这张单不能再办任何操作。',
     move: o.formerIds.length ? `已转到苗圃 ${o.nursery}，新单号 ${o.id}；原单号 ${o.formerIds[o.formerIds.length - 1]} 停用。请把新单号告诉客户。` : `已转到苗圃 ${o.nursery}。这是上线前的旧单，单号不变。`,
   }[ok];
 
@@ -60,13 +60,20 @@ function renderDetail(map, o, via) {
     settleHtml = `<div class="card" id="settlement"><h2>结算明细</h2>${renderSettlement(settle(map, o, o.checkOut.d), {
       title: `<div>${fd(o.checkOut.d)}出园，由${o.checkOut.by}登记${chain.length > 1 ? `；含续寄链 ${chain.map((c) => c.id).join(' → ')}` : ''}</div>`,
     })}</div>`;
+  } else if (voidedRenewal(map, o)) {
+    const vr = voidedRenewal(map, o);
+    settleHtml = `<div class="card" id="settlement"><h2>结算明细</h2>
+      <div class="alert info small">续寄单 <a href="${href('detail.html', { id: vr.id })}">${vr.id}</a> 已于 ${fd(vr.voided.d)} 由主管${esc(vr.voided.by)}作废，本单在续寄日按出园结算，不漏收 ${tbd('R9')} ${tbd('R12')}</div>
+      ${renderSettlement(settle(map, o, o.renewOn), {
+      title: `<div>出园日记为续寄日 ${fd(o.renewOn)}，由${esc(vr.voided.by)}在作废续寄单时办理${chain.indexOf(o) > 0 ? `；含续寄链 ${chain.slice(0, chain.indexOf(o) + 1).map((c) => c.id).join(' → ')}` : ''}</div>`,
+    })}</div>`;
   } else if (o.renewedTo) {
     const last = chain[chain.length - 1];
     settleHtml = `<div class="card"><h2>结算</h2><div class="alert info">本单已于 ${fd(o.renewOn)} 续寄到
       <a href="${href('detail.html', { id: map.get(o.renewedTo).id })}">${map.get(o.renewedTo).id}</a>，不单独收费；
-      ${last.checkOut ? `已在 <a href="${href('detail.html', { id: last.id })}">${last.id}</a> 出园时合并结算。` : last.voided ? `续寄单 ${last.id} 已作废，整条链不再结算 ${tbd('R9')}` : '客户最终从续寄单出园时合并结算，本单登记的参展暂停同样扣掉。'}</div></div>`;
+      ${last.checkOut ? `已在 <a href="${href('detail.html', { id: last.id })}">${last.id}</a> 出园时合并结算。` : '客户最终从续寄单出园时合并结算，本单登记的参展暂停同样扣掉。'}</div></div>`;
   } else if (o.voided) {
-    settleHtml = `<div class="card"><h2>结算</h2><div class="muted">已作废的单子不结算。</div></div>`;
+    settleHtml = `<div class="card"><h2>结算</h2><div class="muted">已作废的单子不结算。${o.renewOf ? `原单 <a href="${href('detail.html', { id: map.get(o.renewOf).id })}">${map.get(o.renewOf).id}</a> 已在续寄日（${fd(map.get(o.renewOf).renewOn)}）按出园结算 ${tbd('R9')}` : ''}</div></div>`;
   } else {
     settleHtml = `<div class="card"><h2>结算</h2><div class="muted">还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。
       ${chain.length > 1 ? '本单是续寄单，出园时与之前各段合并结算。' : ''}</div></div>`;
@@ -160,7 +167,7 @@ function renderDetail(map, o, via) {
             <div class="small muted">约定取回日后满 7 个养护日${shifted ? `；参展暂停不计，比原来的 ${fmd(ds(csPlain))} 推后 ${cs - csPlain} 天` : ''}</div></div>
           <div id="earliest-transfer"><span>最早可转待处置</span>${o.transfer ? '—（已转）' : fd(earliest)}
             ${!o.transfer && earliest !== earliestPlain ? `<div class="small muted">暂停日不计，原为 ${fmd(earliestPlain)}</div>` : ''}</div>
-          <div><span>出园日</span>${o.checkOut ? fd(o.checkOut.d) : o.renewedTo ? '—（已续寄）' : '—'}</div>
+          <div><span>出园日</span>${o.checkOut ? fd(o.checkOut.d) : voidedRenewal(map, o) ? `${fd(o.renewOn)}<div class="small muted">续寄单作废，按续寄日出园结算</div>` : o.renewedTo ? '—（已续寄）' : '—'}</div>
           <div><span>盆数</span>${o.pots.length}</div>
           <div><span>登记人</span>${esc(o.by || '—')}</div>
           ${o.formerIds.length ? `<div><span>原单号</span><span class="mono">${o.formerIds.join('、')}</span></div>` : ''}
@@ -309,11 +316,12 @@ function bindActions(map, o, s) {
     const d = openDialog(`<h2>作废寄养单 · <span class="mono">${o.id}</span></h2>
       <div class="alert warn small">作废后<b>不能恢复</b>，这张单不能再记录通知、登记或修改暂停、登记出园、续寄、转苗圃、转待处置；单号 ${o.id} 不再使用，流水号不回收。
         单子仍能在列表“全部”“已作废”和按单号查找中找到。</div>
-      ${o.renewOf ? `<div class="alert info small">这是续寄单。作废后原单 ${map.get(o.renewOf).id} 仍是“已结束（已续寄）”，整条续寄链不再结算 ${tbd('R9')}</div>` : ''}
+      ${o.renewOf ? `<div class="alert info small">这是续寄单。作废后，原单 ${map.get(o.renewOf).id} 在续寄日（${fd(map.get(o.renewOf).renewOn)}）按出园结算，结算保存在原单上，按整单合计线下收取 ${tbd('R9')} ${tbd('R12')}</div>
+        <div class="card" style="padding:14px;margin:0 0 12px">${renderSettlement(settle(map, map.get(o.renewOf), map.get(o.renewOf).renewOn), { title: `<b>原单 ${map.get(o.renewOf).id} 的结算预览</b>` })}</div>` : ''}
       <div class="field"><label for="vr">作废原因（必填）</label>
         <textarea id="vr" rows="3" maxlength="200" style="width:100%;border:1px solid #cfd5cc;border-radius:6px;padding:6px 10px;font:inherit" placeholder="例如：客户重复下单"></textarea>
         <div class="hint">最多 200 字；作废日期记为今天（${fd(TODAY)}），操作人 ${esc(ME.name)} ${tbd('R8')}</div><div class="err" id="vr-err"></div></div>
-      <div class="actions"><button class="btn" data-close>取消</button><button class="btn danger" id="v-ok">确认作废</button></div>`);
+      <div class="actions"><button class="btn" data-close>取消</button><button class="btn danger" id="v-ok">确认作废</button></div>`, !!o.renewOf);
     d.querySelector('#v-ok').addEventListener('click', () => {
       const r = d.querySelector('#vr').value.trim();
       if (!r) { d.querySelector('#vr-err').textContent = '请填写作废原因'; d.querySelector('#vr').classList.add('invalid'); return; }
