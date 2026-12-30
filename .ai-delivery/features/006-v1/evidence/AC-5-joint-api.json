@@ -1,0 +1,82 @@
+{
+  "J1": {
+    "total": "390.0",
+    "rules": {
+      "version": "v3",
+      "label": "第 3 版口径（2027年9月1日起）",
+      "shortLabel": "第 3 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 4,
+      "basis": {
+        "date": "2027-09-05",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    },
+    "joint": {
+      "id": "HJ27VQ2248002",
+      "nursery": "VQ2248",
+      "date": "2027-09-05",
+      "recordedOn": "2027-09-05",
+      "by": {
+        "name": "核验前台"
+      },
+      "count": 2,
+      "total": "720.0",
+      "orders": [
+        {
+          "id": "JY27VQ22480021",
+          "status": "closed",
+          "statusLabel": "已结束",
+          "total": "390.0"
+        },
+        {
+          "id": "JY27VQ22480026",
+          "status": "closed",
+          "statusLabel": "已结束",
+          "total": "330.0"
+        }
+      ]
+    }
+  },
+  "J2b": {
+    "total": "330.0",
+    "rules": {
+      "version": "v3",
+      "label": "第 3 版口径（2027年9月1日起）",
+      "shortLabel": "第 3 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 4,
+      "basis": {
+        "date": "2027-09-05",
+        "kind": "chain"
+      },
+      "preRelease": false
+    },
+    "joint": {
+      "id": "HJ27VQ2248002",
+      "nursery": "VQ2248",
+      "date": "2027-09-05",
+      "recordedOn": "2027-09-05",
+      "by": {
+        "name": "核验前台"
+      },
+      "count": 2,
+      "total": "720.0",
+      "orders": [
+        {
+          "id": "JY27VQ22480021",
+          "status": "closed",
+          "statusLabel": "已结束",
+          "total": "390.0"
+        },
+        {
+          "id": "JY27VQ22480026",
+          "status": "closed",
+          "statusLabel": "已结束",
+          "total": "330.0"
+        }
+      ]
+    }
+  }
+}

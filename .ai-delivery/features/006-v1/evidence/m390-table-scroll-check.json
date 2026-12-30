@@ -1,0 +1,42 @@
+{
+  "A1": [
+    {
+      "table": "盆栽",
+      "tableWidth": 469,
+      "scrollContainer": {
+        "overflowX": "auto",
+        "scrollWidth": 469,
+        "clientWidth": 336
+      }
+    }
+  ],
+  "B2": [
+    {
+      "table": "盆栽",
+      "tableWidth": 469,
+      "scrollContainer": {
+        "overflowX": "auto",
+        "scrollWidth": 469,
+        "clientWidth": 336
+      }
+    },
+    {
+      "table": "每盆小计",
+      "tableWidth": 500,
+      "scrollContainer": {
+        "overflowX": "auto",
+        "scrollWidth": 500,
+        "clientWidth": 336
+      }
+    },
+    {
+      "table": "按日期的明细",
+      "tableWidth": 518,
+      "scrollContainer": {
+        "overflowX": "auto",
+        "scrollWidth": 518,
+        "clientWidth": 336
+      }
+    }
+  ]
+}
