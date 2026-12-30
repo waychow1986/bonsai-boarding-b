@@ -39,7 +39,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-184BF858056F"
     },
-    "lastSeconds" : 4
+    "lastSeconds" : 3
   }, {
     "id" : "SMK-006",
     "title" : "004 AC7 主管跨页导出 Excel",
@@ -47,7 +47,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-184BF858056F"
     },
-    "lastSeconds" : 5
+    "lastSeconds" : 6
   }, {
     "id" : "SMK-007",
     "title" : "005 AC3、AC4 对账单应收与拆分",
@@ -55,13 +55,29 @@
     "source" : {
       "deliveryId" : "DLV-20261229-3CAA87C72BC1"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-008",
     "title" : "005 几张单一起结账（joint.spec）",
     "command" : "npx playwright test -c tests/e2e/playwright.config.mjs joint.spec",
     "source" : {
       "deliveryId" : "DLV-20261229-3CAA87C72BC1"
+    },
+    "lastSeconds" : 6
+  }, {
+    "id" : "SMK-009",
+    "title" : "006 AC-4、AC-105",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"006 AC-4\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-2F9DCA59CB70"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-010",
+    "title" : "006 AC-1、AC-2、AC-102",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"006 AC-1\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-2F9DCA59CB70"
     },
     "lastSeconds" : null
   } ]
