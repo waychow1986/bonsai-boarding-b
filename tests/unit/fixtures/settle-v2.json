@@ -1,0 +1,1400 @@
+{
+ "养护日": {
+  "total": "13.5",
+  "unroundedTotal": "13.5",
+  "merged": false,
+  "checkOutDate": "2027-05-04",
+  "totalCareDays": 3,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4.5",
+    "multiplier": "1",
+    "baseDays": 3,
+    "surchargedDays": 0,
+    "amount": "13.5"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-05-01",
+    "endDate": "2027-05-04",
+    "endReason": "checkout",
+    "careDays": 3,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-05-02",
+      "to": "2027-05-04",
+      "status": "boarding",
+      "days": 3,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "13.5"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-05-04"
+   }
+  }
+ },
+ "大盆 35/34.9": {
+  "total": "112.5",
+  "unroundedTotal": "112.5",
+  "merged": false,
+  "checkOutDate": "2027-05-11",
+  "totalCareDays": 10,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "35",
+    "dailyPrice": "4.5",
+    "multiplier": "1.5",
+    "baseDays": 10,
+    "surchargedDays": 0,
+    "amount": "67.5"
+   },
+   {
+    "position": 2,
+    "diameterCm": "34.9",
+    "dailyPrice": "4.5",
+    "multiplier": "1",
+    "baseDays": 10,
+    "surchargedDays": 0,
+    "amount": "45"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-05-01",
+    "endDate": "2027-05-11",
+    "endReason": "checkout",
+    "careDays": 10,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-05-02",
+      "to": "2027-05-11",
+      "status": "boarding",
+      "days": 10,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "67.5",
+       "45"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-05-11"
+   }
+  }
+ },
+ "保底": {
+  "total": "27.0",
+  "unroundedTotal": "27",
+  "merged": false,
+  "checkOutDate": "2027-05-02",
+  "totalCareDays": 1,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": true,
+   "topUpDays": 2,
+   "potAmounts": [
+    "9",
+    "9"
+   ]
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4.5",
+    "multiplier": "1",
+    "baseDays": 3,
+    "surchargedDays": 0,
+    "amount": "13.5"
+   },
+   {
+    "position": 2,
+    "diameterCm": "40",
+    "dailyPrice": "3",
+    "multiplier": "1.5",
+    "baseDays": 3,
+    "surchargedDays": 0,
+    "amount": "13.5"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-05-01",
+    "endDate": "2027-05-02",
+    "endReason": "checkout",
+    "careDays": 1,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-05-02",
+      "to": "2027-05-02",
+      "status": "boarding",
+      "days": 1,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "4.5",
+       "4.5"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-05-02"
+   }
+  }
+ },
+ "保底 0 天": {
+  "total": "27.0",
+  "unroundedTotal": "27",
+  "merged": false,
+  "checkOutDate": "2027-05-01",
+  "totalCareDays": 0,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": true,
+   "topUpDays": 3,
+   "potAmounts": [
+    "13.5",
+    "13.5"
+   ]
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4.5",
+    "multiplier": "1",
+    "baseDays": 3,
+    "surchargedDays": 0,
+    "amount": "13.5"
+   },
+   {
+    "position": 2,
+    "diameterCm": "40",
+    "dailyPrice": "3",
+    "multiplier": "1.5",
+    "baseDays": 3,
+    "surchargedDays": 0,
+    "amount": "13.5"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-05-01",
+    "endDate": "2027-05-01",
+    "endReason": "checkout",
+    "careDays": 0,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": []
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-05-01"
+   }
+  }
+ },
+ "取整": {
+  "total": "12.3",
+  "unroundedTotal": "12.34",
+  "merged": false,
+  "checkOutDate": "2027-05-05",
+  "totalCareDays": 4,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "3.085",
+    "multiplier": "1",
+    "baseDays": 4,
+    "surchargedDays": 0,
+    "amount": "12.34"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "B",
+    "checkIn": "2027-05-01",
+    "endDate": "2027-05-05",
+    "endReason": "checkout",
+    "careDays": 4,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-05-02",
+      "to": "2027-05-05",
+      "status": "boarding",
+      "days": 4,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "12.34"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-05-05"
+   }
+  }
+ },
+ "代管加价": {
+  "total": "460.0",
+  "unroundedTotal": "460",
+  "merged": false,
+  "checkOutDate": "2027-08-31",
+  "totalCareDays": 30,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4",
+    "multiplier": "1",
+    "baseDays": 14,
+    "surchargedDays": 16,
+    "amount": "184"
+   },
+   {
+    "position": 2,
+    "diameterCm": "40",
+    "dailyPrice": "4",
+    "multiplier": "1.5",
+    "baseDays": 14,
+    "surchargedDays": 16,
+    "amount": "276"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-08-01",
+    "endDate": "2027-08-31",
+    "endReason": "checkout",
+    "careDays": 30,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-08-02",
+      "to": "2027-08-09",
+      "status": "boarding",
+      "days": 8,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "32",
+       "48"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-10",
+      "to": "2027-08-15",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "24",
+       "36"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-16",
+      "to": "2027-08-31",
+      "status": "custody",
+      "days": 16,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "128",
+       "192"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-08-31"
+   }
+  }
+ },
+ "待处置": {
+  "total": "336.0",
+  "unroundedTotal": "336",
+  "merged": false,
+  "checkOutDate": "2027-07-20",
+  "totalCareDays": 49,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4",
+    "multiplier": "1",
+    "baseDays": 14,
+    "surchargedDays": 35,
+    "amount": "336"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-06-01",
+    "endDate": "2027-07-20",
+    "endReason": "checkout",
+    "careDays": 49,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-06-02",
+      "to": "2027-06-09",
+      "status": "boarding",
+      "days": 8,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "32"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-10",
+      "to": "2027-06-15",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "24"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-16",
+      "to": "2027-07-15",
+      "status": "custody",
+      "days": 30,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "240"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-07-16",
+      "to": "2027-07-20",
+      "status": "pending_disposal",
+      "days": 5,
+      "statusLabel": "待处置",
+      "surcharged": true,
+      "potAmounts": [
+       "40"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-07-20"
+   }
+  }
+ },
+ "续寄两段": {
+  "total": "156.0",
+  "unroundedTotal": "156",
+  "merged": true,
+  "checkOutDate": "2027-07-05",
+  "totalCareDays": 34,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4",
+    "multiplier": "1",
+    "baseDays": 29,
+    "surchargedDays": 5,
+    "amount": "156"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "JY1",
+    "checkIn": "2027-06-01",
+    "endDate": "2027-06-20",
+    "endReason": "renewal",
+    "careDays": 19,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-06-02",
+      "to": "2027-06-09",
+      "status": "boarding",
+      "days": 8,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "32"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-10",
+      "to": "2027-06-15",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "24"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-16",
+      "to": "2027-06-20",
+      "status": "custody",
+      "days": 5,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "40"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   },
+   {
+    "orderId": "JY2",
+    "checkIn": "2027-06-20",
+    "endDate": "2027-07-05",
+    "endReason": "checkout",
+    "careDays": 15,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-06-21",
+      "to": "2027-07-05",
+      "status": "boarding",
+      "days": 15,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "60"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "chain",
+    "date": "2027-07-05"
+   }
+  }
+ },
+ "续寄三段": {
+  "total": "156.0",
+  "unroundedTotal": "156",
+  "merged": true,
+  "checkOutDate": "2027-07-05",
+  "totalCareDays": 34,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4",
+    "multiplier": "1",
+    "baseDays": 29,
+    "surchargedDays": 5,
+    "amount": "156"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "JY1",
+    "checkIn": "2027-06-01",
+    "endDate": "2027-06-20",
+    "endReason": "renewal",
+    "careDays": 19,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-06-02",
+      "to": "2027-06-09",
+      "status": "boarding",
+      "days": 8,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "32"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-10",
+      "to": "2027-06-15",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "24"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-16",
+      "to": "2027-06-20",
+      "status": "custody",
+      "days": 5,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "40"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   },
+   {
+    "orderId": "JY2",
+    "checkIn": "2027-06-20",
+    "endDate": "2027-06-27",
+    "endReason": "renewal",
+    "careDays": 7,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-06-21",
+      "to": "2027-06-24",
+      "status": "boarding",
+      "days": 4,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "16"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-25",
+      "to": "2027-06-27",
+      "status": "awaiting_pickup",
+      "days": 3,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "12"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   },
+   {
+    "orderId": "JY3",
+    "checkIn": "2027-06-27",
+    "endDate": "2027-07-05",
+    "endReason": "checkout",
+    "careDays": 8,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-06-28",
+      "to": "2027-07-05",
+      "status": "boarding",
+      "days": 8,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "32"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "chain",
+    "date": "2027-07-05"
+   }
+  }
+ },
+ "暂停行": {
+  "total": "60.0",
+  "unroundedTotal": "60",
+  "merged": false,
+  "checkOutDate": "2027-07-20",
+  "totalCareDays": 15,
+  "pausedDays": 4,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4",
+    "multiplier": "1",
+    "baseDays": 15,
+    "surchargedDays": 0,
+    "amount": "60"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-07-01",
+    "endDate": "2027-07-20",
+    "endReason": "checkout",
+    "careDays": 15,
+    "pausedDays": 4,
+    "pauses": [
+     {
+      "start": "2027-07-10",
+      "end": "2027-07-13"
+     }
+    ],
+    "rows": [
+     {
+      "from": "2027-07-02",
+      "to": "2027-07-09",
+      "status": "boarding",
+      "days": 8,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "32"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-07-10",
+      "to": "2027-07-13",
+      "status": "boarding",
+      "days": 4,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "0"
+      ],
+      "paused": true,
+      "pause": {
+       "start": "2027-07-10",
+       "end": "2027-07-13"
+      }
+     },
+     {
+      "from": "2027-07-14",
+      "to": "2027-07-20",
+      "status": "boarding",
+      "days": 7,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "28"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-07-20"
+   }
+  }
+ },
+ "暂停与代管、待处置重叠": {
+  "total": "1040.0",
+  "unroundedTotal": "1040",
+  "merged": false,
+  "checkOutDate": "2027-08-10",
+  "totalCareDays": 64,
+  "pausedDays": 6,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "30",
+    "dailyPrice": "4",
+    "multiplier": "1",
+    "baseDays": 24,
+    "surchargedDays": 40,
+    "amount": "416"
+   },
+   {
+    "position": 2,
+    "diameterCm": "38",
+    "dailyPrice": "4",
+    "multiplier": "1.5",
+    "baseDays": 24,
+    "surchargedDays": 40,
+    "amount": "624"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-06-01",
+    "endDate": "2027-08-10",
+    "endReason": "checkout",
+    "careDays": 64,
+    "pausedDays": 6,
+    "pauses": [
+     {
+      "start": "2027-06-25",
+      "end": "2027-06-28"
+     },
+     {
+      "start": "2027-08-05",
+      "end": "2027-08-06"
+     }
+    ],
+    "rows": [
+     {
+      "from": "2027-06-02",
+      "to": "2027-06-19",
+      "status": "boarding",
+      "days": 18,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "72",
+       "108"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-20",
+      "to": "2027-06-24",
+      "status": "awaiting_pickup",
+      "days": 5,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "20",
+       "30"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-25",
+      "to": "2027-06-28",
+      "status": "awaiting_pickup",
+      "days": 4,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "paused": true,
+      "pause": {
+       "start": "2027-06-25",
+       "end": "2027-06-28"
+      }
+     },
+     {
+      "from": "2027-06-29",
+      "to": "2027-06-29",
+      "status": "awaiting_pickup",
+      "days": 1,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "4",
+       "6"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-06-30",
+      "to": "2027-07-27",
+      "status": "custody",
+      "days": 28,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "224",
+       "336"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-07-28",
+      "to": "2027-08-04",
+      "status": "pending_disposal",
+      "days": 8,
+      "statusLabel": "待处置",
+      "surcharged": true,
+      "potAmounts": [
+       "64",
+       "96"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-05",
+      "to": "2027-08-06",
+      "status": "pending_disposal",
+      "days": 2,
+      "statusLabel": "待处置",
+      "surcharged": false,
+      "potAmounts": [
+       "0",
+       "0"
+      ],
+      "paused": true,
+      "pause": {
+       "start": "2027-08-05",
+       "end": "2027-08-06"
+      }
+     },
+     {
+      "from": "2027-08-07",
+      "to": "2027-08-10",
+      "status": "pending_disposal",
+      "days": 4,
+      "statusLabel": "待处置",
+      "surcharged": true,
+      "potAmounts": [
+       "32",
+       "48"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-08-10"
+   }
+  }
+ },
+ "续寄链两段各有暂停": {
+  "total": "444.0",
+  "unroundedTotal": "444",
+  "merged": true,
+  "checkOutDate": "2027-08-27",
+  "totalCareDays": 52,
+  "pausedDays": 5,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "36",
+    "dailyPrice": "4",
+    "multiplier": "1.5",
+    "baseDays": 30,
+    "surchargedDays": 22,
+    "amount": "444"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-07-01",
+    "endDate": "2027-07-25",
+    "endReason": "renewal",
+    "careDays": 21,
+    "pausedDays": 3,
+    "pauses": [
+     {
+      "start": "2027-07-05",
+      "end": "2027-07-07"
+     }
+    ],
+    "rows": [
+     {
+      "from": "2027-07-02",
+      "to": "2027-07-04",
+      "status": "boarding",
+      "days": 3,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "18"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-07-05",
+      "to": "2027-07-07",
+      "status": "boarding",
+      "days": 3,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "0"
+      ],
+      "paused": true,
+      "pause": {
+       "start": "2027-07-05",
+       "end": "2027-07-07"
+      }
+     },
+     {
+      "from": "2027-07-08",
+      "to": "2027-07-09",
+      "status": "boarding",
+      "days": 2,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "12"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-07-10",
+      "to": "2027-07-15",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "36"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-07-16",
+      "to": "2027-07-25",
+      "status": "custody",
+      "days": 10,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "120"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   },
+   {
+    "orderId": "B",
+    "checkIn": "2027-07-25",
+    "endDate": "2027-08-27",
+    "endReason": "checkout",
+    "careDays": 31,
+    "pausedDays": 2,
+    "pauses": [
+     {
+      "start": "2027-08-01",
+      "end": "2027-08-02"
+     }
+    ],
+    "rows": [
+     {
+      "from": "2027-07-26",
+      "to": "2027-07-31",
+      "status": "boarding",
+      "days": 6,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "36"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-01",
+      "to": "2027-08-02",
+      "status": "boarding",
+      "days": 2,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "0"
+      ],
+      "paused": true,
+      "pause": {
+       "start": "2027-08-01",
+       "end": "2027-08-02"
+      }
+     },
+     {
+      "from": "2027-08-03",
+      "to": "2027-08-09",
+      "status": "boarding",
+      "days": 7,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "42"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-10",
+      "to": "2027-08-15",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "36"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-16",
+      "to": "2027-08-27",
+      "status": "custody",
+      "days": 12,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "144"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "chain",
+    "date": "2027-08-27"
+   }
+  }
+ },
+ "约定取回日在 3 月 1 日以前、出园日在 3 月以后": {
+  "total": "310.0",
+  "unroundedTotal": "310",
+  "merged": false,
+  "checkOutDate": "2027-03-05",
+  "totalCareDays": 23,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "37",
+    "dailyPrice": "4",
+    "multiplier": "1.5",
+    "baseDays": 15,
+    "surchargedDays": 8,
+    "amount": "186"
+   },
+   {
+    "position": 2,
+    "diameterCm": "34",
+    "dailyPrice": "4",
+    "multiplier": "1",
+    "baseDays": 15,
+    "surchargedDays": 8,
+    "amount": "124"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-02-10",
+    "endDate": "2027-03-05",
+    "endReason": "checkout",
+    "careDays": 23,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-02-11",
+      "to": "2027-02-19",
+      "status": "boarding",
+      "days": 9,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "54",
+       "36"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-02-20",
+      "to": "2027-02-25",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "36",
+       "24"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-02-26",
+      "to": "2027-03-05",
+      "status": "custody",
+      "days": 8,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "96",
+       "64"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-03-05"
+   }
+  }
+ },
+ "代管跨 8 月 31 日出园": {
+  "total": "59.9",
+  "unroundedTotal": "59.925",
+  "merged": false,
+  "checkOutDate": "2027-08-31",
+  "totalCareDays": 16,
+  "pausedDays": 0,
+  "minimum": {
+   "applied": false,
+   "topUpDays": 0,
+   "potAmounts": []
+  },
+  "pots": [
+   {
+    "position": 1,
+    "diameterCm": "35",
+    "dailyPrice": "2.35",
+    "multiplier": "1.5",
+    "baseDays": 15,
+    "surchargedDays": 1,
+    "amount": "59.925"
+   }
+  ],
+  "segments": [
+   {
+    "orderId": "A",
+    "checkIn": "2027-08-15",
+    "endDate": "2027-08-31",
+    "endReason": "checkout",
+    "careDays": 16,
+    "pausedDays": 0,
+    "pauses": [],
+    "rows": [
+     {
+      "from": "2027-08-16",
+      "to": "2027-08-24",
+      "status": "boarding",
+      "days": 9,
+      "statusLabel": "在养",
+      "surcharged": false,
+      "potAmounts": [
+       "31.725"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-25",
+      "to": "2027-08-30",
+      "status": "awaiting_pickup",
+      "days": 6,
+      "statusLabel": "待取",
+      "surcharged": false,
+      "potAmounts": [
+       "21.15"
+      ],
+      "paused": false,
+      "pause": null
+     },
+     {
+      "from": "2027-08-31",
+      "to": "2027-08-31",
+      "status": "custody",
+      "days": 1,
+      "statusLabel": "代管",
+      "surcharged": true,
+      "potAmounts": [
+       "7.05"
+      ],
+      "paused": false,
+      "pause": null
+     }
+    ]
+   }
+  ],
+  "rules": {
+   "version": "new",
+   "basis": {
+    "kind": "checkout",
+    "date": "2027-08-31"
+   }
+  }
+ }
+}

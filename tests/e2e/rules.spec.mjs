@@ -9,7 +9,7 @@ const CODES = [];
 const code = (c) => { CODES.push(`${P}${c}`); return `${P}${c}`; };
 test.afterAll(async () => { for (const c of CODES) await cleanup(c); });
 
-const NEW = '新口径（2027年3月1日起）';
+const NEW = '第 2 版口径（2027年3月1日起）';
 const ORIGINAL = '原口径（2027年3月1日前）';
 const potTable = (scope) => scope.getByRole('table', { name: '每盆小计' });
 const detailTable = (scope) => scope.getByRole('table', { name: '按日期的明细' });
@@ -49,22 +49,22 @@ test('003 AC1 今天 3 月 2 日、出园日 3 月 1 日：35 厘米按“大盆
   await expect(settled.getByLabel('整单合计')).toHaveText('90.0 元');
 });
 
-test('003 AC2 新口径：约定取回 12 月 10 日、12 月 20 日出园，12月16日至12月20日 5 天“加价 ×2”；有暂停时代管起始日推后', async ({ page, context }) => {
+test('003 AC2 新口径：约定取回 6 月 10 日、6 月 20 日出园，6月16日至6月20日 5 天“加价 ×2”；有暂停时代管起始日推后', async ({ page, context }) => {
   const c = code('2');
-  const plain = await createOrder(c, { orderedOn: '2027-12-01', checkIn: '2027-12-01', pickupDate: '2027-12-10' }, '2027-12-01');
-  const paused = await createOrder(c, { orderedOn: '2027-12-01', checkIn: '2027-12-01', pickupDate: '2027-12-10' }, '2027-12-01');
-  await seed('front', '2027-12-05', (api) => api.post(`/api/orders/${paused}/pauses`, { start: '2027-12-12', end: '2027-12-13' }));
-  await checkoutVia('front', '2027-12-20', plain);
-  await checkoutVia('front', '2027-12-20', paused);
-  await setNow(context, page, at('2027-12-20'), 'front');
+  const plain = await createOrder(c, { orderedOn: '2027-06-01', checkIn: '2027-06-01', pickupDate: '2027-06-10' }, '2027-06-01');
+  const paused = await createOrder(c, { orderedOn: '2027-06-01', checkIn: '2027-06-01', pickupDate: '2027-06-10' }, '2027-06-01');
+  await seed('front', '2027-06-05', (api) => api.post(`/api/orders/${paused}/pauses`, { start: '2027-06-12', end: '2027-06-13' }));
+  await checkoutVia('front', '2027-06-20', plain);
+  await checkoutVia('front', '2027-06-20', paused);
+  await setNow(context, page, at('2027-06-20'), 'front');
   await page.goto(`/orders/${plain}`);
   const sur = detailTable(page).getByRole('row', { name: /加价 ×2/ });
   await expect(sur).toHaveCount(1);
-  await expect(sur).toContainText('2027年12月16日至12月20日');
+  await expect(sur).toContainText('2027年6月16日至6月20日');
   await expect(sur.getByRole('cell').nth(2)).toHaveText('5');
-  await expect(detailTable(page).getByRole('row', { name: /2027年12月10日至12月15日/ })).toContainText('原价');
+  await expect(detailTable(page).getByRole('row', { name: /2027年6月10日至6月15日/ })).toContainText('原价');
   await page.goto(`/orders/${paused}`);
-  await expect(detailTable(page).getByRole('row', { name: /加价 ×2/ })).toContainText('2027年12月18日至12月20日');
+  await expect(detailTable(page).getByRole('row', { name: /加价 ×2/ })).toContainText('2027年6月18日至6月20日');
 });
 
 test('003 AC3 今天 3 月 16 日、约定取回 3 月 10 日：列表与详情为“代管”，代管第 1 天，代管 3 月 16 日起，最早可转待处置 4 月 15 日', async ({ page, context }) => {
@@ -236,9 +236,9 @@ test('003 AC9 今天 3 月 2 日：补登 2 月 27 日出园时提醒、可确�
   await page.goto(`/orders/${early}`);
   await page.getByRole('button', { name: '登记出园', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '登记出园' });
-  await expect(dialog).toContainText('计费口径按所填的出园日判断：2027年3月1日（含）以后按新口径，之前按原口径。');
+  await expect(dialog).toContainText('计费口径按所填的出园日判断：出园日在 2027年9月1日（含）以后按第 3 版口径，2027年3月1日（含）～8月31日按第 2 版口径，更早的按原口径。');
   await dialog.getByLabel('出园日').fill('2027-02-27');
-  await expect(dialog.getByRole('status')).toHaveText('所选出园日早于 2027 年 3 月 1 日，整单按原口径计算');
+  await expect(dialog.getByRole('status')).toHaveText('所选出园日早于 2027年3月1日，整单按原口径计算');
   await expect(dialog.getByLabel('计费口径')).toHaveText(ORIGINAL);
   await expect(dialog.getByRole('button', { name: '确认出园' })).toBeEnabled();
   await dialog.getByRole('button', { name: '确认出园' }).click();
@@ -280,11 +280,11 @@ test('003 AC-101 今天 2 月 26 日的提前提示日期与 3 月 1 日后显�
   await setNow(context, page, at('2027-02-26'), 'front');
   await page.goto(`/orders/${id}`);
   await expect(page.getByLabel('状态')).toHaveText('待取');
-  await expect(page.getByRole('note', { name: '新口径提前提示' })).toHaveText(
-    '2027年3月1日（含）以后出园时按新口径：代管从 2027年3月2日 起，最早 2027年4月1日 可转待处置；现在的状态与金额仍按原口径。');
+  await expect(page.getByRole('note', { name: '第 2 版口径提前提示' })).toHaveText(
+    '2027年3月1日（含）以后出园时按第 2 版口径：代管从 2027年3月2日 起，最早 2027年4月1日 可转待处置；现在的状态与金额仍按原口径。');
   await setNow(context, page, at('2027-03-01'), 'front');
   await page.goto(`/orders/${id}`);
-  await expect(page.getByRole('note', { name: '新口径提前提示' })).toHaveCount(0);
+  await expect(page.getByRole('note', { name: '第 2 版口径提前提示' })).toHaveCount(0);
   const basic = page.getByRole('region', { name: '基本信息' });
   await expect(basic).toContainText('2027年3月2日 起');
   await expect(basic).toContainText('原为 2027年2月28日，因参展暂停推后 2 天');
@@ -387,7 +387,7 @@ test('003 LF-008 还没出园的单子结算一节有“登记出园并预览结
   await setNow(context, page, at('2027-03-02'), 'front');
   await page.goto(`/orders/${open}`);
   const section = page.getByRole('region', { name: '结算', exact: true });
-  await expect(section).toContainText('出园日在 2027年3月1日（含）以后按新口径，之前按原口径。');
+  await expect(section).toContainText('登记出园时按出园日适用的口径结算：出园日在 2027年9月1日（含）以后按第 3 版口径，2027年3月1日（含）～8月31日按第 2 版口径，更早的按原口径。');
   await section.getByRole('button', { name: '登记出园并预览结算' }).click();
   const dialog = page.getByRole('dialog', { name: '登记出园' });
   await expect(dialog.getByLabel('计费口径')).toHaveText(NEW);

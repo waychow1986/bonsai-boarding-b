@@ -6,7 +6,7 @@ import { daysBetween } from '../domain/dates.mjs';
 import * as D from '../domain/decimal.mjs';
 import { activePauses, editableReason, pauseDays, pauseOn, pauseProblems, pauseState, yearIndex } from '../domain/pauses.mjs';
 import {
-  ruleByVersion, ruleFor, RULES, ruleView, SWITCH_DATE,
+  ruleByVersion, ruleFor, RULES, ruleView, SWITCH_DATE, SWITCH_DATE_V3,
 } from '../domain/rulebook.mjs';
 import {
   currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, plainCustodyFrom, plainEarliestTransferDate, STATUS_LABELS, STATUSES,
@@ -235,6 +235,22 @@ export async function jointCheckoutView(db, jointId) {
   };
 }
 
+function upcomingV3(order) {
+  const rule = RULES.v3;
+  const from = custodyFrom(order, rule);
+  const earliest = earliestTransferDate(order, rule);
+  return {
+    ...ruleView(rule),
+    switchDate: SWITCH_DATE_V3,
+    custodyFrom: from,
+    custodyShiftDays: daysBetween(plainCustodyFrom(order, rule), from),
+    earliestTransferDate: earliest,
+    transferShiftDays: daysBetween(plainEarliestTransferDate(order, rule), earliest),
+    // 今天改为 2027-09-01 后详情页会显示的“代管第几个养护日”（不含暂停日，可为 0）
+    custodyDayOnSwitch: from < SWITCH_DATE_V3 ? custodyDayNumber(order, SWITCH_DATE_V3) : null,
+  };
+}
+
 export async function buildDetail(db, order, today, account) {
   const [pots, notices, chain, nurseries, customerRecords, jointCheckout] = await Promise.all([
     repo.findPots(db, order.id), repo.findNotices(db, order.id), repo.findChain(db, order), repo.listNurseries(db),
@@ -260,6 +276,8 @@ export async function buildDetail(db, order, today, account) {
   const upcomingRules = beforeSwitch && BEFORE_SWITCH_OPEN.has(status)
     ? { ...ruleView(RULES.new), custodyFrom: custodyFrom(order, RULES.new), earliestTransferDate: earliestTransferDate(order, RULES.new) }
     : null;
+  // 9 月 1 日提前提示（006 FR-022、FR-023）：今天早于 2027-09-01 且在养、待取、代管时，按第 3 版与同一份暂停数据算好日期，页面只拼文字
+  const upcomingRulesV3 = today < SWITCH_DATE_V3 && BEFORE_SWITCH_OPEN.has(status) ? upcomingV3(order) : null;
   return {
     id: order.id,
     nursery: order.nursery,
@@ -275,6 +293,7 @@ export async function buildDetail(db, order, today, account) {
     openedByFormerId: order.openedByFormerId ?? null,
     rules: ruleView(rule),
     upcomingRules,
+    upcomingRulesV3,
     dates: {
       awaitingFrom: order.pickupDate,
       custodyFrom: custodyFrom(order, rule),

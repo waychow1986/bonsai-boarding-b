@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按编码计划完成第 3 版口径（2027-09-01 起，第 4 个非暂停养护日起代管），包括口径表、详情 upcomingRulesV3、页面文字与两条提前提示、三色口径标签和接口文档，已逐步提交。本次运行并通过：静态检查（约 5 秒）、构建、单元测试 191/191（约 1 秒，其中新增第 2 版金额对照 14 个场景与不退回穷举）、集成测试 156/156（真实 PostgreSQL，约 69 秒，新增 9 个），以及本地 localhost 上新写的端到端 11 个与改动过的 rules.spec 15 个，共 26/26（约 14 秒）。另在本地跑了一次全量端到端 98/98（约 42 秒），只作回归参考。没有在测试环境验证，冒烟集也没有单独运行，这些由平台在准备测试环境时执行。",
+  "asks": [],
+  "outputs": [
+    "src/domain/rulebook.mjs",
+    "src/server/api.mjs",
+    "public/app.js",
+    "public/order.js",
+    "public/together.js",
+    "public/app.css",
+    "docs/api.md",
+    "README.md",
+    "tests/unit/fixtures/settle-scenarios-v2.mjs",
+    "tests/unit/fixtures/settle-v2.json",
+    "tests/unit/rules-v3.test.mjs",
+    "tests/unit/rulebook.test.mjs",
+    "tests/unit/rules-switch.test.mjs",
+    "tests/integration/rules-v3.test.mjs",
+    "tests/integration/rules.test.mjs",
+    "tests/e2e/rules-v3.spec.mjs",
+    "tests/e2e/rules.spec.mjs",
+    ".ai-delivery/features/006-v1/reports/implementation.md",
+    ".ai-delivery/features/006-v1/reports/screenshots/LF-001.png",
+    ".ai-delivery/features/006-v1/reports/screenshots/LF-002.png",
+    ".ai-delivery/features/006-v1/reports/screenshots/LF-003.png",
+    ".ai-delivery/features/006-v1/reports/screenshots/LF-004.png",
+    ".ai-delivery/features/006-v1/reports/screenshots/LF-005.png"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "第 3 版口径提前提示的首句和两个日期加粗，提示框用原型的蓝色，与第 2 版提示（紫色）区分",
+        "note": "按已批准原型 detail.html 的 .upcoming 样式；文字与编码计划 5.2 逐字相同，在 public/order.js、public/app.css"
+      },
+      {
+        "title": "一起结账页的分界说明放在出园日输入框说明的下一行",
+        "note": "按原型 together.html 的位置；文字与登记出园对话框相同（R3）"
+      },
+      {
+        "title": "偏离原型：一起结账预览不加“所选出园日早于…，各单按…计算”的提醒",
+        "note": "按规格 FR-020/LF-002 与产品负责人决定 DC-HT-DLV-20261229-2F9DCA59CB70-0003（不退回规格）；顶部一行和各单明细里仍写明口径与判断依据"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}

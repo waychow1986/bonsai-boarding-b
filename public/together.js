@@ -121,7 +121,9 @@
           h('div', {}, h('span', { class: 'k' }, '客户电话'), h('span', { class: 'phone-txt' }, from.customer ? showPhone(from.customer.phone) : '—')),
           h('div', {}, h('span', { class: 'k' }, '苗圃'), from.nursery)),
         h('div', { class: 'field mt12' }, h('label', { for: 'jc-date' }, '出园日'), dateInput, ' ',
-          h('span', { class: 'small muted' }, '几张单都用这一天；不能晚于今天，可以补登过去的日子。')),
+          h('span', { class: 'small muted' }, '几张单都用这一天；不能晚于今天，可以补登过去的日子。'),
+          // 006 FR-021、R3：与登记出园对话框同一句分界说明
+          h('div', { class: 'small muted', 'aria-label': '结算口径说明' }, `计费口径按所填的出园日判断：${RULE_SWITCH_TEXT}`)),
         h('h3', {}, `这位客户在 ${from.nursery} 苗圃还没结束的单子`),
         h('ul', { class: 'cand', 'aria-label': '候选单' }, items),
         from.customer ? h('div', { class: 'toolbar mt8' }, h('label', { class: 'inline', for: 'jc-add' }, '按单号添加'), addInput, addBtn,
@@ -157,7 +159,7 @@
     const dlg = openDialog('预览一起结账', [
       h('h2', {}, `预览一起结账 · ${p.count} 张单 · 出园日 ${fd(p.date)}`),
       h('div', { class: 'ver-line' }, h('span', { class: 'small muted' }, '计费口径'), ruleTag(p.rules),
-        h('span', { class: 'small muted' }, `${ruleBasisText(p.rules)}，与登记出园的预览相同`)),
+        h('span', { class: 'small muted' }, `${ruleBasisText(p.rules)}，这次各单相同`)),
       h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '各单结算' },
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '单号'), h('th', { scope: 'col', class: 'num' }, '养护日（原价 / 加价）'), h('th', { scope: 'col', class: 'num' }, '整单合计（元）'))),
         h('tbody', {}, p.orders.map((o) => h('tr', {},

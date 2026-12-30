@@ -7,8 +7,8 @@ import { orderBody, useServer } from './helpers.mjs';
 
 const { env, as, request, login } = useServer();
 
-const NEW = { version: 'new', label: '新口径（2027年3月1日起）', largePotCm: '35', custodyNthDay: 6 };
-const ORIGINAL = { version: 'original', label: '原口径（2027年3月1日前）', largePotCm: '40', custodyNthDay: 8 };
+const NEW = { version: 'new', label: '第 2 版口径（2027年3月1日起）', shortLabel: '第 2 版口径', largePotCm: '35', custodyNthDay: 6 };
+const ORIGINAL = { version: 'original', label: '原口径（2027年3月1日前）', shortLabel: '原口径', largePotCm: '40', custodyNthDay: 8 };
 
 const create = async (over = {}, today = over.checkIn ?? '2026-12-01') => {
   const r = await as('front', today, 'POST', '/api/orders', orderBody(over));
