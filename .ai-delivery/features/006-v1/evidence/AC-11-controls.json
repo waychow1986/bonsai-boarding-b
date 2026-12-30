@@ -1,0 +1,198 @@
+{
+  "front": {
+    "list": {
+      "controls": [
+        "button[button]:退出",
+        "a:全部 30",
+        "a:在养 1",
+        "a:待取 4",
+        "a:代管 6",
+        "a:待处置 1",
+        "a:已结束 15",
+        "a:已作废 3",
+        "input[search]:按客户电话查找",
+        "input[search]:按单号查找",
+        "select[select-one]:苗圃 {全部苗圃/VQ2248}",
+        "button[submit]:查找",
+        "button[button]:进园日 ↓",
+        "select[select-one]:排序 {进园日从新到旧/进园日从旧到新}",
+        "select[select-one]:每页条数 {20/50/100}"
+      ],
+      "ruleControls": []
+    },
+    "detail": {
+      "controls": [
+        "button[button]:退出",
+        "button[button]:转苗圃",
+        "button[button]:作废",
+        "button[button]:续寄",
+        "button[button]:登记出园",
+        "button[button]:修改",
+        "button[button]:＋ 登记参展暂停",
+        "button[button]:登记出园并预览结算",
+        "button[button]:＋ 记录通知",
+        "button[button]:转为待处置"
+      ],
+      "ruleControls": []
+    },
+    "new": {
+      "controls": [
+        "button[button]:退出",
+        "input[text]:客户姓名*",
+        "input[text]:客户电话*",
+        "input[text]:苗圃",
+        "input[date]:下单日期",
+        "input[date]:进园日",
+        "input[date]:约定取回日",
+        "input[number]:第 1 盆盆径（厘米）",
+        "input[number]:第 1 盆日单价（元）",
+        "button[button]:删除第 1 盆",
+        "button[button]:＋ 再加一盆",
+        "button[submit]:保存"
+      ],
+      "ruleControls": []
+    },
+    "together": {
+      "controls": [
+        "button[button]:退出",
+        "input[date]:出园日",
+        "input[checkbox]:选 JY27VQ22480001",
+        "input[search]:按单号添加",
+        "button[button]:添加",
+        "button[button]:预览结算（1 张）"
+      ],
+      "ruleControls": []
+    },
+    "statements": {
+      "controls": [
+        "button[button]:退出"
+      ],
+      "ruleControls": []
+    }
+  },
+  "sup": {
+    "list": {
+      "controls": [
+        "button[button]:退出",
+        "button[button]:导出 Excel",
+        "a:全部 30",
+        "a:在养 1",
+        "a:待取 4",
+        "a:代管 6",
+        "a:待处置 1",
+        "a:已结束 15",
+        "a:已作废 3",
+        "input[search]:按客户电话查找",
+        "input[search]:按单号查找",
+        "select[select-one]:苗圃 {全部苗圃/VQ2248}",
+        "button[submit]:查找",
+        "button[button]:进园日 ↓",
+        "select[select-one]:排序 {进园日从新到旧/进园日从旧到新}",
+        "select[select-one]:每页条数 {20/50/100}"
+      ],
+      "ruleControls": []
+    },
+    "detail": {
+      "controls": [
+        "button[button]:退出",
+        "button[button]:转苗圃",
+        "button[button]:作废",
+        "button[button]:续寄",
+        "button[button]:登记出园",
+        "button[button]:修改",
+        "button[button]:＋ 登记参展暂停",
+        "button[button]:登记出园并预览结算",
+        "button[button]:＋ 记录通知",
+        "button[button]:转为待处置"
+      ],
+      "ruleControls": []
+    },
+    "new": {
+      "controls": [
+        "button[button]:退出",
+        "input[text]:客户姓名*",
+        "input[text]:客户电话*",
+        "input[text]:苗圃",
+        "input[date]:下单日期",
+        "input[date]:进园日",
+        "input[date]:约定取回日",
+        "input[number]:第 1 盆盆径（厘米）",
+        "input[number]:第 1 盆日单价（元）",
+        "button[button]:删除第 1 盆",
+        "button[button]:＋ 再加一盆",
+        "button[submit]:保存"
+      ],
+      "ruleControls": []
+    },
+    "together": {
+      "controls": [
+        "button[button]:退出",
+        "input[date]:出园日",
+        "input[checkbox]:选 JY27VQ22480001",
+        "input[search]:按单号添加",
+        "button[button]:添加",
+        "button[button]:预览结算（1 张）"
+      ],
+      "ruleControls": []
+    },
+    "statements": {
+      "controls": [
+        "button[button]:退出"
+      ],
+      "ruleControls": []
+    }
+  },
+  "fin": {
+    "list": {
+      "controls": [
+        "button[button]:退出",
+        "a:全部 30",
+        "a:在养 1",
+        "a:待取 4",
+        "a:代管 6",
+        "a:待处置 1",
+        "a:已结束 15",
+        "a:已作废 3",
+        "input[search]:按客户电话查找",
+        "input[search]:按单号查找",
+        "select[select-one]:苗圃 {全部苗圃/VQ2248}",
+        "button[submit]:查找",
+        "button[button]:进园日 ↓",
+        "select[select-one]:排序 {进园日从新到旧/进园日从旧到新}",
+        "select[select-one]:每页条数 {20/50/100}"
+      ],
+      "ruleControls": []
+    },
+    "detail": {
+      "controls": [
+        "button[button]:退出"
+      ],
+      "ruleControls": []
+    },
+    "new": {
+      "controls": [
+        "button[button]:退出"
+      ],
+      "ruleControls": []
+    },
+    "together": {
+      "controls": [
+        "button[button]:退出"
+      ],
+      "ruleControls": []
+    },
+    "statements": {
+      "controls": [
+        "button[button]:退出",
+        "select[select-one]:苗圃 {VQ2248}",
+        "select[select-one]:月份 {2027年9月（本月）/2027年8月/2027年7月/2027年6月/2027年5月/2027年4月/2027年3月/2027年2月}",
+        "button[button]:一起结账 HJ27VQ2248001",
+        "button[button]:一起结账 HJ27VQ2248001"
+      ],
+      "ruleControls": []
+    }
+  },
+  "configNames": [
+    "AIDH_CONFIG_NURSERY_TIME_ZONE"
+  ]
+}

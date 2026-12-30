@@ -9,6 +9,7 @@ import {
 } from '../../src/domain/status.mjs';
 import { transferCheck } from '../../src/domain/transfer.mjs';
 import { SCENARIOS } from './fixtures/settle-scenarios.mjs';
+import { SCENARIOS_V2 } from './fixtures/settle-scenarios-v2.mjs';
 
 const pots = (...list) => list.map(([diameterCm, dailyPrice], i) => ({ position: i + 1, diameterCm: String(diameterCm), dailyPrice: String(dailyPrice) }));
 const order = (id, checkIn, pickupDate, potList, over = {}) => ({
@@ -34,26 +35,26 @@ test('003 AC1 出园日 2027-03-01 起 35 厘米按 1.5 倍、34.9 按原价；2
   assert.deepEqual(before.pots.map((p) => p.multiplier), ['1', '1']);
 });
 
-test('003 AC2 新口径：约定取回日 12 月 10 日、12 月 20 日出园，16～20 日 5 天代管加价', () => {
-  const o = order('A', '2027-12-01', '2027-12-10', pots([30, 4]));
-  const s = settle([o], '2027-12-20');
+test('003 AC2 新口径：约定取回日 6 月 10 日、6 月 20 日出园，16～20 日 5 天代管加价', () => {
+  const o = order('A', '2027-06-01', '2027-06-10', pots([30, 4]));
+  const s = settle([o], '2027-06-20');
   assert.deepEqual(rows(s.segments[0]), [
-    ['2027-12-02', '2027-12-09', 'boarding', 8, false, '32'],
-    ['2027-12-10', '2027-12-15', 'awaiting_pickup', 6, false, '24'],
-    ['2027-12-16', '2027-12-20', 'custody', 5, true, '40'],
+    ['2027-06-02', '2027-06-09', 'boarding', 8, false, '32'],
+    ['2027-06-10', '2027-06-15', 'awaiting_pickup', 6, false, '24'],
+    ['2027-06-16', '2027-06-20', 'custody', 5, true, '40'],
   ]);
   assert.equal(s.total, '96.0');
-  // 同样日期按原口径：第 8 个养护日（12 月 18 日）起才加价
-  assert.equal(custodyFrom(o, RULES.original), '2027-12-18');
-  assert.equal(custodyFrom(o, RULES.new), '2027-12-16');
+  // 同样日期按原口径：第 8 个养护日（6 月 18 日）起才加价
+  assert.equal(custodyFrom(o, RULES.original), '2027-06-18');
+  assert.equal(custodyFrom(o, RULES.new), '2027-06-16');
 });
 
 test('003 AC2 有暂停时暂停日不计入代管前的 5 个养护日，代管起始日推后', () => {
-  const o = order('A', '2027-12-01', '2027-12-10', pots([30, 4]), { pauses: [pz(1, '2027-12-12', '2027-12-13')] });
-  assert.equal(custodyFrom(o, RULES.new), '2027-12-18');
-  assert.equal(plainCustodyFrom(o, RULES.new), '2027-12-16');
-  const s = settle([o], '2027-12-20');
-  assert.deepEqual(s.segments[0].rows.filter((r) => r.surcharged).map((r) => [r.from, r.to, r.days]), [['2027-12-18', '2027-12-20', 3]]);
+  const o = order('A', '2027-06-01', '2027-06-10', pots([30, 4]), { pauses: [pz(1, '2027-06-12', '2027-06-13')] });
+  assert.equal(custodyFrom(o, RULES.new), '2027-06-18');
+  assert.equal(plainCustodyFrom(o, RULES.new), '2027-06-16');
+  const s = settle([o], '2027-06-20');
+  assert.deepEqual(s.segments[0].rows.filter((r) => r.surcharged).map((r) => [r.from, r.to, r.days]), [['2027-06-18', '2027-06-20', 3]]);
 });
 
 test('003 AC2 细化 / AC-103 续寄链按链尾出园日的口径，各段都按新口径的代管时点与大盆界线', () => {
@@ -172,5 +173,16 @@ test('003 IM-1 / IM-2 原口径下结算结果除新增的 rules 外与改动前
     const { rules, ...rest } = settle(sc.chain, sc.checkOut);
     assert.equal(rules.version, 'original', sc.name);
     assert.deepEqual(JSON.parse(JSON.stringify(rest)), expected[sc.name], sc.name);
+  }
+});
+
+// 006 编码计划 8.1：第 2 版窗口（出园日 2027-03-01～08-31）的结算与 006 改动前逐字段相同
+test('006 AC-5 / AF-1 出园日在 2027-03-01～08-31 的结算仍按第 2 版，与本次改动前逐字段相同', () => {
+  const expected = JSON.parse(readFileSync(new URL('./fixtures/settle-v2.json', import.meta.url), 'utf8'));
+  assert.equal(Object.keys(expected).length, SCENARIOS_V2.length);
+  for (const sc of SCENARIOS_V2) {
+    const s = settle(sc.chain, sc.checkOut);
+    assert.equal(s.rules.version, 'new', sc.name);
+    assert.deepEqual(JSON.parse(JSON.stringify(s)), expected[sc.name], sc.name);
   }
 });

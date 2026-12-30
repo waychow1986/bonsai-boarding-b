@@ -75,13 +75,13 @@
 - `GET /healthz` → 200 `{"ok":true}`；数据库不可用 503 `{"ok":false}`。
 - `POST /api/session` `{ login, password }` → 200 `{ account }` 并设置 Cookie；缺失或空串 400（“请填写账号”/“请填写密码”）；401 `INVALID_CREDENTIALS`。不锁定账号。
 - `DELETE /api/session` → 204，清除 Cookie。
-- `GET /api/me` → 200 `{ account, today, sessionIdleMinutes: 480, rules, nextRules }`。003 增加：`rules` 为今天适用的口径 `RuleView`；`nextRules` 在今天早于 2027-03-01 时为新口径的 `RuleView & { switchDate: "2027-03-01" }`，否则 `null`（新建页的大盆提示用）。
+- `GET /api/me` → 200 `{ account, today, sessionIdleMinutes: 480, rules, nextRules }`。003 增加：`rules` 为今天适用的口径 `RuleView`；`nextRules` 在今天早于 2027-03-01 时为第 2 版口径的 `RuleView & { switchDate: "2027-03-01" }`，否则 `null`（新建页的大盆提示用）。006：今天 ≥ 2027-09-01 时 `rules` 为第 3 版；不为第 3 版增加 `nextRules`。
 
 ### 计费口径（003）
 
-两版口径只有大盆界线与转代管时点不同，分界日 2027-03-01（苗圃所在地日历日，含当天起为新口径）写在代码里，不提供切换。
+三版口径（006 起）只有大盆界线与转代管时点不同，分界日 2027-03-01（含当天起为第 2 版）与 2027-09-01（含当天起为第 3 版）都是苗圃所在地日历日，写在代码里，不提供切换。第 2 版的版本标识仍为 `new`（已保存的结算快照里存的就是它），只是名称由“新口径（2027年3月1日起）”改为“第 2 版口径（2027年3月1日起）”；已保存的快照一律不改写，读出时按版本补名称。
 
-`RuleView` = `{ version: "original"|"new", label: "原口径（2027年3月1日前）"|"新口径（2027年3月1日起）", largePotCm: "40"|"35", custodyNthDay: 8|6 }`：`largePotCm` 为大盆界线（含），`custodyNthDay` 为约定取回日后第几个养护日（不含参展暂停日）起代管。
+`RuleView` = `{ version: "original"|"new"|"v3", label: "原口径（2027年3月1日前）"|"第 2 版口径（2027年3月1日起）"|"第 3 版口径（2027年9月1日起）", shortLabel: "原口径"|"第 2 版口径"|"第 3 版口径", largePotCm: "40"|"35"|"35", custodyNthDay: 8|6|4 }`（006 加 `v3` 与 `shortLabel`；`shortLabel` 为不带日期的名称）：`largePotCm` 为大盆界线（含），`custodyNthDay` 为约定取回日后第几个养护日（不含参展暂停日）起代管。
 
 判断日：状态、日期、说明、转待处置条件与没有自己结算的单子的盆栽一节按“今天”；结算（出园预览、登记出园、续寄链合并、续寄单作废给原单结算）按结算的出园日（所填出园日 / 链尾出园日 / 续寄日），整条续寄链同一口径。
 
@@ -139,9 +139,10 @@
 | `formerIds`、`openedByFormerId` | 原单号（按先后）；用原单号打开时为该原单号，否则 `null` |
 | `customer` | 004：`{ name, phone }`（`phone` 为 11 位连写数字）或 `null`（没有客户信息） |
 | `customerRecords[]` | 004：本单全部客户信息记录，从新到旧：`{ kind: "created"|"renewal"|"filled"|"edited", date, by: { name } }`（新建时登记 / 续寄时沿用原单 / 补填 / 修改）；不含修改前的姓名、电话 |
-| `rules` | 003：今天适用的口径 `RuleView`；状态、`dates`、`custodyDay`、`transferCheck`、`noteFacts` 都按它 |
-| `upcomingRules` | 003：今天早于 2027-03-01 且状态为在养、待取、代管时为新口径的 `RuleView & { custodyFrom, earliestTransferDate }`（按新口径、含参展暂停推后），否则 `null`（新口径提前提示用，不改变状态与金额） |
-| `dates` | `{ awaitingFrom, custodyFrom, custodyFromPlain, earliestTransferDate, earliestTransferDatePlain }`；`custodyFrom`：约定取回日之后不在暂停期间的日子满 N 天后的下一天，N 按今天适用的口径（原口径 7、新口径 5）；`earliestTransferDate`：从代管起始日起第 31 个不在暂停期间的日子；`*Plain` 为不暂停时的日期（原口径 +8 / +38，新口径 +6 / +36） |
+| `rules` | 003：今天适用的口径 `RuleView`（006：今天 ≥ 2027-09-01 时为第 3 版）；状态、`dates`、`custodyDay`、`transferCheck`、`noteFacts` 都按它 |
+| `upcomingRules` | 003：今天早于 2027-03-01 且状态为在养、待取、代管时为第 2 版口径的 `RuleView & { custodyFrom, earliestTransferDate }`（按第 2 版、含参展暂停推后），否则 `null`（第 2 版口径提前提示用，不改变状态与金额） |
+| `upcomingRulesV3` | 006：今天早于 2027-09-01 且 `status` 为 `boarding`、`awaiting_pickup`、`custody` 时为第 3 版 `RuleView` 加 `{ switchDate: "2027-09-01", custodyFrom, custodyShiftDays, earliestTransferDate, transferShiftDays, custodyDayOnSwitch }`，否则 `null`（含待处置、已结束、已作废）。`custodyFrom`、`earliestTransferDate` 按第 3 版、扣除未撤销的参展暂停日；`*ShiftDays` 为比不暂停时推后的天数（≥ 0）；`custodyDayOnSwitch`：`custodyFrom` 早于 2027-09-01 时为 2027-09-01 当天的代管第几个养护日（不含暂停日，可为 0），否则 `null`。只是显示用，不改变当天的状态、日期与金额（第 3 版口径提前提示用） |
+| `dates` | `{ awaitingFrom, custodyFrom, custodyFromPlain, earliestTransferDate, earliestTransferDatePlain }`；`custodyFrom`：约定取回日之后不在暂停期间的日子满 N 天后的下一天，N 按今天适用的口径（原口径 7、第 2 版 5、第 3 版 3）；`earliestTransferDate`：从代管起始日起第 31 个不在暂停期间的日子；`*Plain` 为不暂停时的日期（原口径 +8 / +38，第 2 版 +6 / +36，第 3 版 +4 / +34） |
 | `potRules` | 003：盆栽一节用的口径 `RuleView & { basis: "settlement"|"today" }`：本单有自己的结算时为这份结算的口径（上线前的结算即原口径），否则为今天适用的口径 |
 | `custodyDay` | 代管中为今天是第几个代管养护日（不含暂停日，可为 0），否则 `null` |
 | `pauses[]` | 全部参展暂停（含已撤销），按开始日期：`{ id, start, end, days, state: "upcoming"|"active"|"returned"|"cancelled", yearIndex, createdOn, createdBy: { name }, edits: [{ fromEnd, toEnd, date, by: { name } }], cancelled: { date, by: { name } } | null, editable, lockedReason }` |
@@ -166,7 +167,7 @@
 
 `Settlement`：`{ total, unroundedTotal, merged, checkOutDate, totalCareDays, pausedDays, minimum: { applied, topUpDays, potAmounts }, pots: [{ position, diameterCm, dailyPrice, multiplier, baseDays, surchargedDays, amount }], segments: [{ orderId, checkIn, endDate, endReason, careDays, pausedDays, pauses: [{ start, end }], rows: [{ from, to, status, statusLabel, days, surcharged, paused, pause: { start, end } | null, potAmounts }] }], rules }`。
 
-`Settlement.rules`（003）= `RuleView & { basis: { kind: "checkout"|"chain"|"renewal_voided", date }, preRelease }`：这份结算用的口径，按 `basis.date`（所填出园日 / 链尾出园日 / 续寄日）判断；`kind` 为普通出园、续寄链合并结算、续寄单作废后原单按续寄日结算。新保存的快照只存 `rules: { version, basis }`，接口读出时补全名称等并置 `preRelease: false`；本次调整上线前保存的快照没有 `rules`，读出时一律为原口径、`preRelease: true`，`basis.kind` 按出园方式推出、`basis.date` 为出园日，库里的快照不改写。出园预览与作废预览的 `preRelease` 恒为 `false`。整条链每一段的代管起始日与大盆判定都按这一版口径。
+`Settlement.rules`（003）= `RuleView & { basis: { kind: "checkout"|"chain"|"renewal_voided", date }, preRelease }`：这份结算用的口径，按 `basis.date`（所填出园日 / 链尾出园日 / 续寄日）判断；`kind` 为普通出园、续寄链合并结算、续寄单作废后原单按续寄日结算。新保存的快照只存 `rules: { version, basis }`（006：判断日 ≥ 2027-09-01 时 `version` 为 `v3`），接口读出时补全名称等并置 `preRelease: false`；本次调整上线前保存的快照没有 `rules`，读出时一律为原口径、`preRelease: true`，`basis.kind` 按出园方式推出、`basis.date` 为出园日，库里的快照不改写。出园预览与作废预览的 `preRelease` 恒为 `false`。整条链每一段的代管起始日与大盆判定都按这一版口径。
 
 参展暂停（002）：未撤销的暂停从开始日到回园日（两头都含）不计养护日、不计金额、不加价；连续日子按“状态 + 所属暂停”分行，暂停行 `paused: true`、`days` 为日历天数、各盆金额 `"0"`；`careDays`、`totalCareDays` 为扣掉暂停日后的养护日，3 天保底按 `totalCareDays` 判断。没有暂停时输出与上线前相同，只多出值为 0 或空的新字段；上线前保存的结算快照不改写。
 

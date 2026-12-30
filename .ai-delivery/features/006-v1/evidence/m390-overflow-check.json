@@ -1,0 +1,51 @@
+{
+  "page-login-1440.png": {
+    "sw": 1440,
+    "cw": 1440
+  },
+  "page-login-390.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-list-0831.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-detail-0831-A12-hint.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-detail-0905-A1.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-checkout-dialog-0831.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "dialogConfirmVisible": true,
+  "m390-detail-0905-B2-settled.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-together-0905.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-new-0905.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-list-0905.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "m390-statements-fin-0905.png": {
+    "sw": 390,
+    "cw": 390
+  },
+  "page-statements-fin-0905-1440.png": {
+    "sw": 1440,
+    "cw": 1440
+  }
+}

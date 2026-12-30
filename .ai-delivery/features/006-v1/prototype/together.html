@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一起结账 · 盆栽寄养</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page" id="app"></main>
+<script src="app.js"></script>
+<script>
+(function () {
+  shell('list');
+  const app = document.getElementById('app');
+  const from = order(Q.get('id') || 'JY27QS0302');
+  if (ME.role === 'finance') { app.innerHTML = '<div class="card">财务账号只能查看，不能办理寄养单的操作。</div>'; return; }
+  if (!from) { app.innerHTML = '<div class="card empty">找不到这张寄养单</div>'; return; }
+  const open = (o) => ACTIVE.includes(statusOf(o)) || statusOf(o) === 'pending_disposal';
+  const cands = [...ORDERS.values()].filter((o) => o.phone === from.phone && o.nursery === from.nursery && open(o)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  let date = TODAY;
+  const picked = new Set(cands.map((o) => o.id));
+  const why = (o, d) => {
+    if (d < o.checkIn) return `出园日早于进园日 ${fmd(o.checkIn)}`;
+    if (pauseOn(o, d)) return `出园日落在参展暂停期间（${frange(pauseOn(o, d)[0], pauseOn(o, d)[1])}）`;
+    if (o.pauses.some((p) => d < p[0])) return '出园日早于参展暂停开始日期';
+    if (o.transferredOn && d < o.transferredOn) return '出园日早于转待处置日';
+    return '';
+  };
+  function draw() {
+    const list = cands.map((o) => { const w = why(o, date); return `<li class="${w ? 'nocount' : ''}" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)">
+        <input type="checkbox" data-id="${o.id}" ${w ? 'disabled' : ''} ${!w && picked.has(o.id) ? 'checked' : ''}>
+        <span class="mono">${o.id}</span>${badge(statusOf(o))}<span class="small muted">进园 ${fmd(o.checkIn)} · 约定取回 ${fmd(o.pickup)} · ${o.pots.length} 盆</span>${w ? `<span class="small" style="color:var(--danger)">${w}</span>` : ''}</li>`; }).join('');
+    const sel = cands.filter((o) => picked.has(o.id) && !why(o, date));
+    app.innerHTML = `<p><a href="${url('detail.html', { id: from.id })}">← 返回 ${from.id}</a></p>
+      <div class="page-head"><div><h1>一起结账</h1><p class="small muted">同一位客户、同一苗圃的几张单，按同一个出园日一起结。每张单仍按现有规则各自结算、各自取整。</p></div></div>
+      <div class="card"><div class="kv"><div><span class="k">客户</span>${esc(from.name)}</div><div><span class="k">客户电话</span>${phone344(from.phone)}</div><div><span class="k">苗圃</span>${from.nursery}</div>
+        <div><span class="k">出园日</span><input class="date-in" type="date" id="d" value="${date}" max="${TODAY}"></div></div>
+        <p class="small muted changed">计费口径按所填的出园日判断：${SWITCH_TEXT}。${tbd('R3')}</p>
+        <h3>这位客户在 ${from.nursery} 苗圃还没结束的单子</h3><ul style="list-style:none;padding:0;margin:0">${list}</ul>
+        <div class="toolbar mt12"><button class="btn primary" id="pv" ${sel.length >= 2 ? '' : 'disabled'}>预览结算（${sel.length} 张）</button>${sel.length < 2 ? '<span class="small muted">至少选 2 张</span>' : ''}</div></div>`;
+    app.querySelector('#d').addEventListener('change', (e) => { date = e.target.value || TODAY; draw(); });
+    app.querySelectorAll('input[type=checkbox]').forEach((c) => c.addEventListener('change', () => { if (c.checked) picked.add(c.dataset.id); else picked.delete(c.dataset.id); draw(); }));
+    app.querySelector('#pv').addEventListener('click', () => preview(sel));
+  }
+  function preview(sel) {
+    const sts = sel.map((o) => ({ o, st: settle(o, date) }));
+    const sum = sts.reduce((a, x) => a + Math.round(Number(x.st.total) * 10), 0);
+    const r = ruleFor(date);
+    const dlg = openDialog('一起结账预览', `<h2>一起结账预览 · 出园日 ${fd(date)}</h2>
+      <div class="ver-line changed"><span class="small muted">计费口径</span>${verTag(r)}<span class="small muted">按出园日 ${fd(date)} 判断，这次各单相同</span>${tbd('R6')}</div>
+      ${r !== TODAY_RULE ? `<div class="alert warn small changed">所选出园日早于 ${r === RULEBOOK.original ? '2027年3月1日，各单按原口径计算' : '2027年9月1日，各单按第 2 版口径计算'}。${tbd('R3')}</div>` : ''}
+      <div class="table-wrap"><table><thead><tr><th>单号</th><th class="num">养护日（原价 / 加价）</th><th class="num">整单合计（元）</th></tr></thead><tbody>
+      ${sts.map(({ o, st }) => `<tr><td class="mono">${o.id}${st.merged ? '<div class="small muted">续寄链合并结算</div>' : ''}</td><td class="num">${st.pots[0].base + st.topUp} / ${st.pots[0].sur}</td><td class="num"><b>${st.total}</b></td></tr>
+        <tr><td colspan="3"><details class="sx"><summary>${o.id} 的结算明细</summary>${renderSettlement(st)}</details></td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="sum-box"><span>这次合计（${sts.length} 张）</span><b style="font-size:20px">${(sum / 10).toFixed(1)} 元</b></div>
+      <p class="small muted">各单各自结算、各自取整，合计为各单整单合计之和；确认后不能撤销。</p>
+      <div class="actions"><button class="btn" data-close>返回修改</button><button class="btn primary" id="ok">确认一起结账</button></div>`, true);
+    dlg.querySelector('#ok').addEventListener('click', () => { location.href = url('detail.html', { id: sel[0].id, tj: `${date}:${sel.map((x) => x.id).join(',')}` }); });
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -116,7 +116,7 @@ function statusNote(status, f, today) {
 }
 
 /* ---------- 计费口径（003 LF-001）：口径与判断都由接口给出，页面不自己推算 ---------- */
-// rules：接口的 RuleView（version、label、largePotCm、custodyNthDay）
+// rules：接口的 RuleView（version、label、shortLabel、largePotCm、custodyNthDay）；version 为 original / new（第 2 版）/ v3（第 3 版）
 function ruleTag(rules) {
   return h('span', { class: `ver ${rules.version}`, 'aria-label': '计费口径' }, rules.label);
 }
@@ -129,7 +129,14 @@ function ruleBasisText(rules) {
   else text = `按出园日 ${fd(b.date)} 判断`;
   return rules.preRelease ? `${text}；本次调整上线前已结算，金额不变` : text;
 }
-const RULE_SWITCH_TEXT = '2027年3月1日（含）以后按新口径，之前按原口径。';
+// 三版口径的分界说明（006 FR-019、FR-021、R3）：登记出园对话框、结算一节、一起结账页共用，各处在前面拼自己的引导语
+const RULE_SWITCH_TEXT = '出园日在 2027年9月1日（含）以后按第 3 版口径，2027年3月1日（含）～8月31日按第 2 版口径，更早的按原口径。';
+// 所选出园日的口径与今天不同时的提醒（006 FR-020、R3）。出园日不会晚于今天，所以只有“早于”的写法
+function ruleDiffNotice(rules) {
+  if (rules.version === 'original') return '所选出园日早于 2027年3月1日，整单按原口径计算';
+  if (rules.version === 'new') return '所选出园日早于 2027年9月1日，整单按第 2 版口径计算';
+  return '';
+}
 
 // 参展暂停中的标记（LF-005）：未结束、未作废、今天在暂停期间
 function pauseTag(activePause) {

@@ -1,0 +1,2651 @@
+{
+  "2027-08-31": {
+    "orders": {
+      "A8": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "360",
+              "baseDays": 24,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "360.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 18,
+                  "from": "2027-08-02",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "180"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "120"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-01",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480008",
+              "careDays": 30,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 30,
+          "unroundedTotal": "360"
+        }
+      },
+      "E1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "250",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 5
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-30",
+              "kind": "renewal_voided"
+            },
+            "preRelease": false
+          },
+          "total": "250.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-30",
+                  "days": 5,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "100"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-30",
+              "orderId": "JY27VQ22480020",
+              "careDays": 20,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-30",
+          "totalCareDays": 20,
+          "unroundedTotal": "250"
+        }
+      },
+      "K1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "270",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "270.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "120"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480023",
+              "careDays": 21,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 21,
+          "unroundedTotal": "270"
+        }
+      },
+      "K2": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "405",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "36",
+              "multiplier": "1.5",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "405.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "135"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "180"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480024",
+              "careDays": 21,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 21,
+          "unroundedTotal": "405"
+        }
+      },
+      "L1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "320",
+              "baseDays": 16,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "38",
+              "multiplier": "1",
+              "surchargedDays": 8
+            }
+          ],
+          "total": "320.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-02-09",
+                  "days": 8,
+                  "from": "2027-02-02",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "80"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-02-17",
+                  "days": 8,
+                  "from": "2027-02-10",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "80"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-02-25",
+                  "days": 8,
+                  "from": "2027-02-18",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "160"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-02-01",
+              "endDate": "2027-02-25",
+              "orderId": "E2EVQ55201",
+              "careDays": 24,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-02-25",
+          "totalCareDays": 24,
+          "unroundedTotal": "320",
+          "rules": {
+            "version": "original",
+            "label": "原口径（2027年3月1日前）",
+            "shortLabel": "原口径",
+            "largePotCm": "40",
+            "custodyNthDay": 8,
+            "basis": {
+              "kind": "checkout",
+              "date": "2027-02-25"
+            },
+            "preRelease": true
+          }
+        }
+      }
+    },
+    "stAug": {
+      "nursery": "VQ2248",
+      "month": "2027-08",
+      "currentMonth": true,
+      "generatedAt": "2027-08-31T09:00:00+08:00",
+      "generatedOn": "2027-08-31",
+      "choices": {
+        "nurseries": [
+          "VQ2248"
+        ],
+        "nurseryFixed": false,
+        "months": {
+          "from": "2027-02",
+          "to": "2027-08"
+        }
+      },
+      "summary": {
+        "count": 5,
+        "legacyCount": 0,
+        "gapCount": 12,
+        "voidGapCount": 1,
+        "jointCount": 1,
+        "jointOrderCount": 2,
+        "total": "1555.0"
+      },
+      "groups": [
+        {
+          "kind": "formal",
+          "prefix": "JY27VQ2248",
+          "first": "JY27VQ22480008",
+          "last": "JY27VQ22480024",
+          "count": 5,
+          "gapCount": 12,
+          "voidGapCount": 1,
+          "items": [
+            {
+              "type": "row",
+              "id": "JY27VQ22480008",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": null,
+              "care": "300",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "360.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": null
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480009",
+              "orderId": "JY27VQ22480009",
+              "voided": {
+                "date": "2027-08-20",
+                "by": {
+                  "name": "核验主管"
+                },
+                "renewalOf": null
+              },
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "voided"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480010",
+              "orderId": "JY27VQ22480010",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "awaiting_pickup",
+                "statusLabel": "待取",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480011",
+              "orderId": "JY27VQ22480011",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480012",
+              "orderId": "JY27VQ22480012",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "awaiting_pickup",
+                "statusLabel": "待取",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480013",
+              "orderId": "JY27VQ22480013",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-20"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480014",
+              "orderId": "JY27VQ22480014",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-05"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480015",
+              "orderId": "JY27VQ22480015",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-02",
+                "checkOutDate": "2027-02-27"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480016",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": null,
+              "care": "210",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "270.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": {
+                "recordedOn": "2027-09-03"
+              }
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480017",
+              "orderId": "JY27VQ22480017",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480018",
+              "orderId": "JY27VQ22480018",
+              "voided": null,
+              "otherMonth": null,
+              "merged": {
+                "into": "JY27VQ22480025",
+                "month": "2027-09"
+              },
+              "unsettled": null,
+              "moved": null,
+              "kind": "merged"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480019",
+              "orderId": "JY27VQ22480019",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-02"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480020",
+              "formalId": true,
+              "checkOutDate": "2027-08-30",
+              "jointId": null,
+              "care": "200",
+              "large": "0",
+              "surcharge": "50",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "250.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": {
+                "id": "JY27VQ22480027",
+                "date": "2027-08-30"
+              },
+              "joint": null,
+              "backfill": null
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480021",
+              "orderId": "JY27VQ22480021",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-05"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480022",
+              "orderId": "JY27VQ22480022",
+              "voided": null,
+              "otherMonth": null,
+              "merged": {
+                "into": "JY27VQ22480026",
+                "month": "2027-09"
+              },
+              "unsettled": null,
+              "moved": null,
+              "kind": "merged"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480023",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": "HJ27VQ2248001",
+              "care": "210",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "270.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": {
+                "id": "HJ27VQ2248001",
+                "others": [
+                  "JY27VQ22480024"
+                ],
+                "count": 2,
+                "total": "675.0"
+              },
+              "backfill": null
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480024",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": "HJ27VQ2248001",
+              "care": "210",
+              "large": "105",
+              "surcharge": "90",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "405.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": {
+                "id": "HJ27VQ2248001",
+                "others": [
+                  "JY27VQ22480023"
+                ],
+                "count": 2,
+                "total": "675.0"
+              },
+              "backfill": null
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "care": "1130",
+        "large": "105",
+        "surcharge": "320",
+        "minimum": "0",
+        "rounding": "0",
+        "total": "1555.0",
+        "pausedDays": 0
+      }
+    },
+    "stFeb": {
+      "nursery": "VQ2248",
+      "month": "2027-02",
+      "currentMonth": false,
+      "generatedAt": "2027-08-31T09:00:00+08:00",
+      "generatedOn": "2027-08-31",
+      "choices": {
+        "nurseries": [
+          "VQ2248"
+        ],
+        "nurseryFixed": false,
+        "months": {
+          "from": "2027-02",
+          "to": "2027-08"
+        }
+      },
+      "summary": {
+        "count": 2,
+        "legacyCount": 1,
+        "gapCount": 0,
+        "voidGapCount": 0,
+        "jointCount": 0,
+        "jointOrderCount": 0,
+        "total": "680.0"
+      },
+      "groups": [
+        {
+          "kind": "formal",
+          "prefix": "JY27VQ2248",
+          "first": "JY27VQ22480015",
+          "last": "JY27VQ22480015",
+          "count": 1,
+          "gapCount": 0,
+          "voidGapCount": 0,
+          "items": [
+            {
+              "type": "row",
+              "id": "JY27VQ22480015",
+              "formalId": true,
+              "checkOutDate": "2027-02-27",
+              "jointId": null,
+              "care": "260",
+              "large": "0",
+              "surcharge": "100",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "360.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": {
+                "recordedOn": "2027-09-03"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "legacy",
+          "count": 1,
+          "items": [
+            {
+              "type": "row",
+              "id": "E2EVQ55201",
+              "formalId": false,
+              "checkOutDate": "2027-02-25",
+              "jointId": null,
+              "care": "240",
+              "large": "0",
+              "surcharge": "80",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "320.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": null
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "care": "500",
+        "large": "0",
+        "surcharge": "180",
+        "minimum": "0",
+        "rounding": "0",
+        "total": "680.0",
+        "pausedDays": 0
+      }
+    }
+  },
+  "2027-09-05": {
+    "orders": {
+      "A8": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "360",
+              "baseDays": 24,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "360.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 18,
+                  "from": "2027-08-02",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "180"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "120"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-01",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480008",
+              "careDays": 30,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 30,
+          "unroundedTotal": "360"
+        }
+      },
+      "E1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "250",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 5
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-30",
+              "kind": "renewal_voided"
+            },
+            "preRelease": false
+          },
+          "total": "250.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-30",
+                  "days": 5,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "100"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-30",
+              "orderId": "JY27VQ22480020",
+              "careDays": 20,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-30",
+          "totalCareDays": 20,
+          "unroundedTotal": "250"
+        }
+      },
+      "K1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "270",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "270.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "120"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480023",
+              "careDays": 21,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 21,
+          "unroundedTotal": "270"
+        }
+      },
+      "K2": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "405",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "36",
+              "multiplier": "1.5",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "405.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "135"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "180"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480024",
+              "careDays": 21,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 21,
+          "unroundedTotal": "405"
+        }
+      },
+      "L1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "320",
+              "baseDays": 16,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "38",
+              "multiplier": "1",
+              "surchargedDays": 8
+            }
+          ],
+          "total": "320.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-02-09",
+                  "days": 8,
+                  "from": "2027-02-02",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "80"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-02-17",
+                  "days": 8,
+                  "from": "2027-02-10",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "80"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-02-25",
+                  "days": 8,
+                  "from": "2027-02-18",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "160"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-02-01",
+              "endDate": "2027-02-25",
+              "orderId": "E2EVQ55201",
+              "careDays": 24,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-02-25",
+          "totalCareDays": 24,
+          "unroundedTotal": "320",
+          "rules": {
+            "version": "original",
+            "label": "原口径（2027年3月1日前）",
+            "shortLabel": "原口径",
+            "largePotCm": "40",
+            "custodyNthDay": 8,
+            "basis": {
+              "kind": "checkout",
+              "date": "2027-02-25"
+            },
+            "preRelease": true
+          }
+        }
+      }
+    },
+    "stAug": {
+      "nursery": "VQ2248",
+      "month": "2027-08",
+      "currentMonth": false,
+      "generatedAt": "2027-09-05T09:00:00+08:00",
+      "generatedOn": "2027-09-05",
+      "choices": {
+        "nurseries": [
+          "VQ2248"
+        ],
+        "nurseryFixed": false,
+        "months": {
+          "from": "2027-02",
+          "to": "2027-09"
+        }
+      },
+      "summary": {
+        "count": 5,
+        "legacyCount": 0,
+        "gapCount": 12,
+        "voidGapCount": 1,
+        "jointCount": 1,
+        "jointOrderCount": 2,
+        "total": "1555.0"
+      },
+      "groups": [
+        {
+          "kind": "formal",
+          "prefix": "JY27VQ2248",
+          "first": "JY27VQ22480008",
+          "last": "JY27VQ22480024",
+          "count": 5,
+          "gapCount": 12,
+          "voidGapCount": 1,
+          "items": [
+            {
+              "type": "row",
+              "id": "JY27VQ22480008",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": null,
+              "care": "300",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "360.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": null
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480009",
+              "orderId": "JY27VQ22480009",
+              "voided": {
+                "date": "2027-08-20",
+                "by": {
+                  "name": "核验主管"
+                },
+                "renewalOf": null
+              },
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "voided"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480010",
+              "orderId": "JY27VQ22480010",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480011",
+              "orderId": "JY27VQ22480011",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480012",
+              "orderId": "JY27VQ22480012",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480013",
+              "orderId": "JY27VQ22480013",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-20"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480014",
+              "orderId": "JY27VQ22480014",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-05"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480015",
+              "orderId": "JY27VQ22480015",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-02",
+                "checkOutDate": "2027-02-27"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480016",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": null,
+              "care": "210",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "270.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": {
+                "recordedOn": "2027-09-03"
+              }
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480017",
+              "orderId": "JY27VQ22480017",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480018",
+              "orderId": "JY27VQ22480018",
+              "voided": null,
+              "otherMonth": null,
+              "merged": {
+                "into": "JY27VQ22480025",
+                "month": "2027-09"
+              },
+              "unsettled": null,
+              "moved": null,
+              "kind": "merged"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480019",
+              "orderId": "JY27VQ22480019",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-02"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480020",
+              "formalId": true,
+              "checkOutDate": "2027-08-30",
+              "jointId": null,
+              "care": "200",
+              "large": "0",
+              "surcharge": "50",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "250.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": {
+                "id": "JY27VQ22480027",
+                "date": "2027-08-30"
+              },
+              "joint": null,
+              "backfill": null
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480021",
+              "orderId": "JY27VQ22480021",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-05"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480022",
+              "orderId": "JY27VQ22480022",
+              "voided": null,
+              "otherMonth": null,
+              "merged": {
+                "into": "JY27VQ22480026",
+                "month": "2027-09"
+              },
+              "unsettled": null,
+              "moved": null,
+              "kind": "merged"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480023",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": "HJ27VQ2248001",
+              "care": "210",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "270.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": {
+                "id": "HJ27VQ2248001",
+                "others": [
+                  "JY27VQ22480024"
+                ],
+                "count": 2,
+                "total": "675.0"
+              },
+              "backfill": null
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480024",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": "HJ27VQ2248001",
+              "care": "210",
+              "large": "105",
+              "surcharge": "90",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "405.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": {
+                "id": "HJ27VQ2248001",
+                "others": [
+                  "JY27VQ22480023"
+                ],
+                "count": 2,
+                "total": "675.0"
+              },
+              "backfill": null
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "care": "1130",
+        "large": "105",
+        "surcharge": "320",
+        "minimum": "0",
+        "rounding": "0",
+        "total": "1555.0",
+        "pausedDays": 0
+      }
+    },
+    "stFeb": {
+      "nursery": "VQ2248",
+      "month": "2027-02",
+      "currentMonth": false,
+      "generatedAt": "2027-09-05T09:00:00+08:00",
+      "generatedOn": "2027-09-05",
+      "choices": {
+        "nurseries": [
+          "VQ2248"
+        ],
+        "nurseryFixed": false,
+        "months": {
+          "from": "2027-02",
+          "to": "2027-09"
+        }
+      },
+      "summary": {
+        "count": 2,
+        "legacyCount": 1,
+        "gapCount": 0,
+        "voidGapCount": 0,
+        "jointCount": 0,
+        "jointOrderCount": 0,
+        "total": "680.0"
+      },
+      "groups": [
+        {
+          "kind": "formal",
+          "prefix": "JY27VQ2248",
+          "first": "JY27VQ22480015",
+          "last": "JY27VQ22480015",
+          "count": 1,
+          "gapCount": 0,
+          "voidGapCount": 0,
+          "items": [
+            {
+              "type": "row",
+              "id": "JY27VQ22480015",
+              "formalId": true,
+              "checkOutDate": "2027-02-27",
+              "jointId": null,
+              "care": "260",
+              "large": "0",
+              "surcharge": "100",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "360.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": {
+                "recordedOn": "2027-09-03"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "legacy",
+          "count": 1,
+          "items": [
+            {
+              "type": "row",
+              "id": "E2EVQ55201",
+              "formalId": false,
+              "checkOutDate": "2027-02-25",
+              "jointId": null,
+              "care": "240",
+              "large": "0",
+              "surcharge": "80",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "320.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": null
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "care": "500",
+        "large": "0",
+        "surcharge": "180",
+        "minimum": "0",
+        "rounding": "0",
+        "total": "680.0",
+        "pausedDays": 0
+      }
+    }
+  },
+  "2028-01-10": {
+    "orders": {
+      "A8": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "360",
+              "baseDays": 24,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "360.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 18,
+                  "from": "2027-08-02",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "180"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "120"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-01",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480008",
+              "careDays": 30,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 30,
+          "unroundedTotal": "360"
+        }
+      },
+      "E1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "250",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 5
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-30",
+              "kind": "renewal_voided"
+            },
+            "preRelease": false
+          },
+          "total": "250.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-30",
+                  "days": 5,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "100"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-30",
+              "orderId": "JY27VQ22480020",
+              "careDays": 20,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-30",
+          "totalCareDays": 20,
+          "unroundedTotal": "250"
+        }
+      },
+      "K1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "270",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "30",
+              "multiplier": "1",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "270.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "60"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "120"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480023",
+              "careDays": 21,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 21,
+          "unroundedTotal": "270"
+        }
+      },
+      "K2": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "405",
+              "baseDays": 15,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "36",
+              "multiplier": "1.5",
+              "surchargedDays": 6
+            }
+          ],
+          "rules": {
+            "version": "new",
+            "label": "第 2 版口径（2027年3月1日起）",
+            "shortLabel": "第 2 版口径",
+            "largePotCm": "35",
+            "custodyNthDay": 6,
+            "basis": {
+              "date": "2027-08-31",
+              "kind": "checkout"
+            },
+            "preRelease": false
+          },
+          "total": "405.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-08-19",
+                  "days": 9,
+                  "from": "2027-08-11",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "135"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-08-25",
+                  "days": 6,
+                  "from": "2027-08-20",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "90"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-08-31",
+                  "days": 6,
+                  "from": "2027-08-26",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "180"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-08-10",
+              "endDate": "2027-08-31",
+              "orderId": "JY27VQ22480024",
+              "careDays": 21,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-08-31",
+          "totalCareDays": 21,
+          "unroundedTotal": "405"
+        }
+      },
+      "L1": {
+        "status": "closed",
+        "settlement": {
+          "pots": [
+            {
+              "amount": "320",
+              "baseDays": 16,
+              "position": 1,
+              "dailyPrice": "10",
+              "diameterCm": "38",
+              "multiplier": "1",
+              "surchargedDays": 8
+            }
+          ],
+          "total": "320.0",
+          "merged": false,
+          "minimum": {
+            "applied": false,
+            "topUpDays": 0,
+            "potAmounts": []
+          },
+          "segments": [
+            {
+              "rows": [
+                {
+                  "to": "2027-02-09",
+                  "days": 8,
+                  "from": "2027-02-02",
+                  "pause": null,
+                  "paused": false,
+                  "status": "boarding",
+                  "potAmounts": [
+                    "80"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "在养"
+                },
+                {
+                  "to": "2027-02-17",
+                  "days": 8,
+                  "from": "2027-02-10",
+                  "pause": null,
+                  "paused": false,
+                  "status": "awaiting_pickup",
+                  "potAmounts": [
+                    "80"
+                  ],
+                  "surcharged": false,
+                  "statusLabel": "待取"
+                },
+                {
+                  "to": "2027-02-25",
+                  "days": 8,
+                  "from": "2027-02-18",
+                  "pause": null,
+                  "paused": false,
+                  "status": "custody",
+                  "potAmounts": [
+                    "160"
+                  ],
+                  "surcharged": true,
+                  "statusLabel": "代管"
+                }
+              ],
+              "pauses": [],
+              "checkIn": "2027-02-01",
+              "endDate": "2027-02-25",
+              "orderId": "E2EVQ55201",
+              "careDays": 24,
+              "endReason": "checkout",
+              "pausedDays": 0
+            }
+          ],
+          "pausedDays": 0,
+          "checkOutDate": "2027-02-25",
+          "totalCareDays": 24,
+          "unroundedTotal": "320",
+          "rules": {
+            "version": "original",
+            "label": "原口径（2027年3月1日前）",
+            "shortLabel": "原口径",
+            "largePotCm": "40",
+            "custodyNthDay": 8,
+            "basis": {
+              "kind": "checkout",
+              "date": "2027-02-25"
+            },
+            "preRelease": true
+          }
+        }
+      }
+    },
+    "stAug": {
+      "nursery": "VQ2248",
+      "month": "2027-08",
+      "currentMonth": false,
+      "generatedAt": "2028-01-10T09:00:00+08:00",
+      "generatedOn": "2028-01-10",
+      "choices": {
+        "nurseries": [
+          "VQ2248"
+        ],
+        "nurseryFixed": false,
+        "months": {
+          "from": "2027-02",
+          "to": "2028-01"
+        }
+      },
+      "summary": {
+        "count": 5,
+        "legacyCount": 0,
+        "gapCount": 12,
+        "voidGapCount": 1,
+        "jointCount": 1,
+        "jointOrderCount": 2,
+        "total": "1555.0"
+      },
+      "groups": [
+        {
+          "kind": "formal",
+          "prefix": "JY27VQ2248",
+          "first": "JY27VQ22480008",
+          "last": "JY27VQ22480024",
+          "count": 5,
+          "gapCount": 12,
+          "voidGapCount": 1,
+          "items": [
+            {
+              "type": "row",
+              "id": "JY27VQ22480008",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": null,
+              "care": "300",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "360.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": null
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480009",
+              "orderId": "JY27VQ22480009",
+              "voided": {
+                "date": "2027-08-20",
+                "by": {
+                  "name": "核验主管"
+                },
+                "renewalOf": null
+              },
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "voided"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480010",
+              "orderId": "JY27VQ22480010",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480011",
+              "orderId": "JY27VQ22480011",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480012",
+              "orderId": "JY27VQ22480012",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480013",
+              "orderId": "JY27VQ22480013",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-20"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480014",
+              "orderId": "JY27VQ22480014",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-05"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480015",
+              "orderId": "JY27VQ22480015",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-02",
+                "checkOutDate": "2027-02-27"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480016",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": null,
+              "care": "210",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "270.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": {
+                "recordedOn": "2027-09-03"
+              }
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480017",
+              "orderId": "JY27VQ22480017",
+              "voided": null,
+              "otherMonth": null,
+              "merged": null,
+              "unsettled": {
+                "status": "custody",
+                "statusLabel": "代管",
+                "renewedTo": null
+              },
+              "moved": null,
+              "kind": "unsettled"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480018",
+              "orderId": "JY27VQ22480018",
+              "voided": null,
+              "otherMonth": null,
+              "merged": {
+                "into": "JY27VQ22480025",
+                "month": "2027-09"
+              },
+              "unsettled": null,
+              "moved": null,
+              "kind": "merged"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480019",
+              "orderId": "JY27VQ22480019",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-02"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480020",
+              "formalId": true,
+              "checkOutDate": "2027-08-30",
+              "jointId": null,
+              "care": "200",
+              "large": "0",
+              "surcharge": "50",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "250.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": {
+                "id": "JY27VQ22480027",
+                "date": "2027-08-30"
+              },
+              "joint": null,
+              "backfill": null
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480021",
+              "orderId": "JY27VQ22480021",
+              "voided": null,
+              "otherMonth": {
+                "month": "2027-09",
+                "checkOutDate": "2027-09-05"
+              },
+              "merged": null,
+              "unsettled": null,
+              "moved": null,
+              "kind": "other_month"
+            },
+            {
+              "type": "gap",
+              "id": "JY27VQ22480022",
+              "orderId": "JY27VQ22480022",
+              "voided": null,
+              "otherMonth": null,
+              "merged": {
+                "into": "JY27VQ22480026",
+                "month": "2027-09"
+              },
+              "unsettled": null,
+              "moved": null,
+              "kind": "merged"
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480023",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": "HJ27VQ2248001",
+              "care": "210",
+              "large": "0",
+              "surcharge": "60",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "270.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": {
+                "id": "HJ27VQ2248001",
+                "others": [
+                  "JY27VQ22480024"
+                ],
+                "count": 2,
+                "total": "675.0"
+              },
+              "backfill": null
+            },
+            {
+              "type": "row",
+              "id": "JY27VQ22480024",
+              "formalId": true,
+              "checkOutDate": "2027-08-31",
+              "jointId": "HJ27VQ2248001",
+              "care": "210",
+              "large": "105",
+              "surcharge": "90",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "405.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": {
+                "id": "HJ27VQ2248001",
+                "others": [
+                  "JY27VQ22480023"
+                ],
+                "count": 2,
+                "total": "675.0"
+              },
+              "backfill": null
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "care": "1130",
+        "large": "105",
+        "surcharge": "320",
+        "minimum": "0",
+        "rounding": "0",
+        "total": "1555.0",
+        "pausedDays": 0
+      }
+    },
+    "stFeb": {
+      "nursery": "VQ2248",
+      "month": "2027-02",
+      "currentMonth": false,
+      "generatedAt": "2028-01-10T09:00:00+08:00",
+      "generatedOn": "2028-01-10",
+      "choices": {
+        "nurseries": [
+          "VQ2248"
+        ],
+        "nurseryFixed": false,
+        "months": {
+          "from": "2027-02",
+          "to": "2028-01"
+        }
+      },
+      "summary": {
+        "count": 2,
+        "legacyCount": 1,
+        "gapCount": 0,
+        "voidGapCount": 0,
+        "jointCount": 0,
+        "jointOrderCount": 0,
+        "total": "680.0"
+      },
+      "groups": [
+        {
+          "kind": "formal",
+          "prefix": "JY27VQ2248",
+          "first": "JY27VQ22480015",
+          "last": "JY27VQ22480015",
+          "count": 1,
+          "gapCount": 0,
+          "voidGapCount": 0,
+          "items": [
+            {
+              "type": "row",
+              "id": "JY27VQ22480015",
+              "formalId": true,
+              "checkOutDate": "2027-02-27",
+              "jointId": null,
+              "care": "260",
+              "large": "0",
+              "surcharge": "100",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "360.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": {
+                "recordedOn": "2027-09-03"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "legacy",
+          "count": 1,
+          "items": [
+            {
+              "type": "row",
+              "id": "E2EVQ55201",
+              "formalId": false,
+              "checkOutDate": "2027-02-25",
+              "jointId": null,
+              "care": "240",
+              "large": "0",
+              "surcharge": "80",
+              "minimum": "0",
+              "rounding": "0",
+              "total": "320.0",
+              "pausedDays": 0,
+              "chain": null,
+              "renewalVoided": null,
+              "joint": null,
+              "backfill": null
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "care": "500",
+        "large": "0",
+        "surcharge": "180",
+        "minimum": "0",
+        "rounding": "0",
+        "total": "680.0",
+        "pausedDays": 0
+      }
+    }
+  }
+}

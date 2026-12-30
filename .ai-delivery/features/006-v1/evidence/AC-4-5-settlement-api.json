@@ -1,0 +1,496 @@
+{
+  "B1": {
+    "id": "JY27VQ22480013",
+    "status": "closed",
+    "checkOut": {
+      "date": "2027-09-20",
+      "by": {
+        "name": "核验前台"
+      },
+      "reason": "checkout"
+    },
+    "total": "650.0",
+    "rules": {
+      "version": "v3",
+      "label": "第 3 版口径（2027年9月1日起）",
+      "shortLabel": "第 3 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 4,
+      "basis": {
+        "date": "2027-09-20",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    },
+    "pots": [
+      {
+        "amount": "260",
+        "baseDays": 12,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "30",
+        "multiplier": "1",
+        "surchargedDays": 7
+      },
+      {
+        "amount": "390",
+        "baseDays": 12,
+        "position": 2,
+        "dailyPrice": "10",
+        "diameterCm": "35",
+        "multiplier": "1.5",
+        "surchargedDays": 7
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27VQ22480013",
+        "rows": [
+          [
+            "2027-09-02",
+            "2027-09-09",
+            "在养",
+            8,
+            false,
+            [
+              "80",
+              "120"
+            ]
+          ],
+          [
+            "2027-09-10",
+            "2027-09-13",
+            "待取",
+            4,
+            false,
+            [
+              "40",
+              "60"
+            ]
+          ],
+          [
+            "2027-09-14",
+            "2027-09-20",
+            "代管",
+            7,
+            true,
+            [
+              "140",
+              "210"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "B2": {
+    "id": "JY27VQ22480014",
+    "status": "closed",
+    "checkOut": {
+      "date": "2027-09-05",
+      "by": {
+        "name": "核验前台"
+      },
+      "reason": "checkout"
+    },
+    "total": "390.0",
+    "rules": {
+      "version": "v3",
+      "label": "第 3 版口径（2027年9月1日起）",
+      "shortLabel": "第 3 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 4,
+      "basis": {
+        "date": "2027-09-05",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    },
+    "pots": [
+      {
+        "amount": "390",
+        "baseDays": 13,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "30",
+        "multiplier": "1",
+        "surchargedDays": 13
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27VQ22480014",
+        "rows": [
+          [
+            "2027-08-11",
+            "2027-08-19",
+            "在养",
+            9,
+            false,
+            [
+              "90"
+            ]
+          ],
+          [
+            "2027-08-20",
+            "2027-08-23",
+            "待取",
+            4,
+            false,
+            [
+              "40"
+            ]
+          ],
+          [
+            "2027-08-24",
+            "2027-09-05",
+            "代管",
+            13,
+            true,
+            [
+              "260"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "B3": {
+    "id": "JY27VQ22480015",
+    "status": "closed",
+    "checkOut": {
+      "date": "2027-02-27",
+      "by": {
+        "name": "核验前台"
+      },
+      "reason": "checkout"
+    },
+    "total": "360.0",
+    "rules": {
+      "version": "original",
+      "label": "原口径（2027年3月1日前）",
+      "shortLabel": "原口径",
+      "largePotCm": "40",
+      "custodyNthDay": 8,
+      "basis": {
+        "date": "2027-02-27",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    },
+    "pots": [
+      {
+        "amount": "360",
+        "baseDays": 16,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "38",
+        "multiplier": "1",
+        "surchargedDays": 10
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27VQ22480015",
+        "rows": [
+          [
+            "2027-02-02",
+            "2027-02-09",
+            "在养",
+            8,
+            false,
+            [
+              "80"
+            ]
+          ],
+          [
+            "2027-02-10",
+            "2027-02-17",
+            "待取",
+            8,
+            false,
+            [
+              "80"
+            ]
+          ],
+          [
+            "2027-02-18",
+            "2027-02-27",
+            "代管",
+            10,
+            true,
+            [
+              "200"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "B4": {
+    "id": "JY27VQ22480016",
+    "status": "closed",
+    "checkOut": {
+      "date": "2027-08-31",
+      "by": {
+        "name": "核验前台"
+      },
+      "reason": "checkout"
+    },
+    "total": "270.0",
+    "rules": {
+      "version": "new",
+      "label": "第 2 版口径（2027年3月1日起）",
+      "shortLabel": "第 2 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 6,
+      "basis": {
+        "date": "2027-08-31",
+        "kind": "checkout"
+      },
+      "preRelease": false
+    },
+    "pots": [
+      {
+        "amount": "270",
+        "baseDays": 15,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "30",
+        "multiplier": "1",
+        "surchargedDays": 6
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27VQ22480016",
+        "rows": [
+          [
+            "2027-08-11",
+            "2027-08-19",
+            "在养",
+            9,
+            false,
+            [
+              "90"
+            ]
+          ],
+          [
+            "2027-08-20",
+            "2027-08-25",
+            "待取",
+            6,
+            false,
+            [
+              "60"
+            ]
+          ],
+          [
+            "2027-08-26",
+            "2027-08-31",
+            "代管",
+            6,
+            true,
+            [
+              "120"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "C2": {
+    "id": "JY27VQ22480025",
+    "status": "closed",
+    "checkOut": {
+      "date": "2027-09-03",
+      "by": {
+        "name": "核验前台"
+      },
+      "reason": "checkout"
+    },
+    "total": "290.0",
+    "rules": {
+      "version": "v3",
+      "label": "第 3 版口径（2027年9月1日起）",
+      "shortLabel": "第 3 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 4,
+      "basis": {
+        "date": "2027-09-03",
+        "kind": "chain"
+      },
+      "preRelease": false
+    },
+    "pots": [
+      {
+        "amount": "290",
+        "baseDays": 19,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "30",
+        "multiplier": "1",
+        "surchargedDays": 5
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27VQ22480018",
+        "rows": [
+          [
+            "2027-08-11",
+            "2027-08-19",
+            "在养",
+            9,
+            false,
+            [
+              "90"
+            ]
+          ],
+          [
+            "2027-08-20",
+            "2027-08-23",
+            "待取",
+            4,
+            false,
+            [
+              "40"
+            ]
+          ],
+          [
+            "2027-08-24",
+            "2027-08-25",
+            "代管",
+            2,
+            true,
+            [
+              "40"
+            ]
+          ]
+        ]
+      },
+      {
+        "orderId": "JY27VQ22480025",
+        "rows": [
+          [
+            "2027-08-26",
+            "2027-08-27",
+            "在养",
+            2,
+            false,
+            [
+              "20"
+            ]
+          ],
+          [
+            "2027-08-28",
+            "2027-08-31",
+            "待取",
+            4,
+            false,
+            [
+              "40"
+            ]
+          ],
+          [
+            "2027-09-01",
+            "2027-09-03",
+            "代管",
+            3,
+            true,
+            [
+              "60"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "D1": {
+    "id": "JY27VQ22480019",
+    "status": "closed",
+    "checkOut": {
+      "date": "2027-09-02",
+      "by": {
+        "name": "核验主管"
+      },
+      "reason": "renewal_voided"
+    },
+    "total": "330.0",
+    "rules": {
+      "version": "v3",
+      "label": "第 3 版口径（2027年9月1日起）",
+      "shortLabel": "第 3 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 4,
+      "basis": {
+        "date": "2027-09-02",
+        "kind": "renewal_voided"
+      },
+      "preRelease": false
+    },
+    "pots": [
+      {
+        "amount": "330",
+        "baseDays": 13,
+        "position": 1,
+        "dailyPrice": "10",
+        "diameterCm": "30",
+        "multiplier": "1",
+        "surchargedDays": 10
+      }
+    ],
+    "segments": [
+      {
+        "orderId": "JY27VQ22480019",
+        "rows": [
+          [
+            "2027-08-11",
+            "2027-08-19",
+            "在养",
+            9,
+            false,
+            [
+              "90"
+            ]
+          ],
+          [
+            "2027-08-20",
+            "2027-08-23",
+            "待取",
+            4,
+            false,
+            [
+              "40"
+            ]
+          ],
+          [
+            "2027-08-24",
+            "2027-09-02",
+            "代管",
+            10,
+            true,
+            [
+              "200"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "B5_preview_0903": {
+    "total": "350.0",
+    "rules": {
+      "version": "v3",
+      "label": "第 3 版口径（2027年9月1日起）",
+      "shortLabel": "第 3 版口径",
+      "largePotCm": "35",
+      "custodyNthDay": 4,
+      "basis": {
+        "kind": "checkout",
+        "date": "2027-09-03"
+      },
+      "preRelease": false
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出 spec.md：增加 2027-09-01 起的第 3 版口径（第 4 个非暂停养护日起代管），状态、关键日期、结算按今天或出园结算日分界，三版口径名称、分界说明与 9 月 1 日提前提示按原型批准时的 R1～R6 写定；覆盖意图 AC-1～AC-11，另有细化与 AC-101～AC-105、观感检查点 LF-001～LF-005，没有待决定事项。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/006-v1/spec.md"
+  ]
+}

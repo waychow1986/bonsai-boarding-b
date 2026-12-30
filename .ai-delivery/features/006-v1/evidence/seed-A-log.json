@@ -1,0 +1,320 @@
+{
+  "nursery": "VQ2248",
+  "ids": {
+    "nursery": "VQ2248",
+    "A1": "JY27VQ22480001",
+    "A2": "JY27VQ22480002",
+    "A3": "JY27VQ22480003",
+    "A4": "JY27VQ22480004",
+    "A5": "JY27VQ22480005",
+    "A6": "JY27VQ22480006",
+    "A7": "JY27VQ22480007",
+    "A8": "JY27VQ22480008",
+    "A9": "JY27VQ22480009",
+    "A10": "JY27VQ22480010",
+    "A11": "JY27VQ22480011",
+    "A12": "JY27VQ22480012"
+  },
+  "log": [
+    {
+      "step": "今天 2027-07-01 新建 A1",
+      "request": {
+        "customerName": "核验客户A1",
+        "customerPhone": "13914388001",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-25",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480001",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A2",
+      "request": {
+        "customerName": "核验客户A2",
+        "customerPhone": "13914404002",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-28",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480002",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A3",
+      "request": {
+        "customerName": "核验客户A3",
+        "customerPhone": "13914417003",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-29",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480003",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A4",
+      "request": {
+        "customerName": "核验客户A4",
+        "customerPhone": "13914427004",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-30",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480004",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A5",
+      "request": {
+        "customerName": "核验客户A5",
+        "customerPhone": "13914437005",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-09-01",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480005",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A6",
+      "request": {
+        "customerName": "核验客户A6",
+        "customerPhone": "13914446006",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-09-05",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480006",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A7",
+      "request": {
+        "customerName": "核验客户A7",
+        "customerPhone": "13914456007",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-06-01",
+        "checkIn": "2027-06-01",
+        "pickupDate": "2027-07-01",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480007",
+      "status": "awaiting_pickup"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A8",
+      "request": {
+        "customerName": "核验客户A8",
+        "customerPhone": "13914467008",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-20",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480008",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A9",
+      "request": {
+        "customerName": "核验客户A9",
+        "customerPhone": "13914479009",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-25",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480009",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A10",
+      "request": {
+        "customerName": "核验客户A10",
+        "customerPhone": "13914490010",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-27",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480010",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A11",
+      "request": {
+        "customerName": "核验客户A11",
+        "customerPhone": "13914501011",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-07-01",
+        "checkIn": "2027-07-01",
+        "pickupDate": "2027-07-29",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480011",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-01 新建 A12",
+      "request": {
+        "customerName": "核验客户A12",
+        "customerPhone": "13914512012",
+        "nursery": "VQ2248",
+        "orderedOn": "2027-08-01",
+        "checkIn": "2027-08-01",
+        "pickupDate": "2027-08-24",
+        "pots": [
+          {
+            "diameterCm": "30",
+            "dailyPrice": "10"
+          }
+        ]
+      },
+      "id": "JY27VQ22480012",
+      "status": "boarding"
+    },
+    {
+      "step": "今天 2027-07-02 A7 POST /notices",
+      "request": {
+        "date": "2027-07-02"
+      },
+      "status": 201,
+      "result": "awaiting_pickup"
+    },
+    {
+      "step": "今天 2027-07-10 A7 POST /notices",
+      "request": {
+        "date": "2027-07-10"
+      },
+      "status": 201,
+      "result": "custody"
+    },
+    {
+      "step": "今天 2027-08-05 A11 POST /notices",
+      "request": {
+        "date": "2027-07-29"
+      },
+      "status": 201,
+      "result": "custody"
+    },
+    {
+      "step": "今天 2027-08-05 A11 POST /notices",
+      "request": {
+        "date": "2027-08-05"
+      },
+      "status": 201,
+      "result": "custody"
+    },
+    {
+      "step": "今天 2027-08-20 A10 POST /pauses",
+      "request": {
+        "start": "2027-08-28",
+        "end": "2027-08-29"
+      },
+      "status": 201,
+      "result": "boarding"
+    },
+    {
+      "step": "今天 2027-08-20 A12 POST /pauses",
+      "request": {
+        "start": "2027-08-26",
+        "end": "2027-08-27"
+      },
+      "status": 201,
+      "result": "boarding"
+    },
+    {
+      "step": "今天 2027-08-20 A7 POST /transfer",
+      "request": {},
+      "status": 200,
+      "result": "pending_disposal"
+    },
+    {
+      "step": "今天 2027-08-20 A9 POST /void",
+      "request": {
+        "reason": "核验作废"
+      },
+      "status": 200,
+      "result": "voided"
+    },
+    {
+      "step": "今天 2027-08-31 A8 POST /checkout",
+      "request": {
+        "date": "2027-08-31"
+      },
+      "status": 200,
+      "result": "closed"
+    }
+  ]
+}

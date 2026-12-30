@@ -231,12 +231,18 @@ textarea.reason.invalid, input.invalid, select.invalid { border-color: var(--dan
 
 /* ---------- 003 计费口径（沿用已批准原型 prototype/app.css 的写法） ---------- */
 .ver { display: inline-block; margin: 0 3px; padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle; }
-.ver.new { background: #e0f0e6; color: #1e5b34; border: 1px solid #9fd0b0; }
+/* 006 T-8：三版三色（原口径灰、第 2 版蓝、第 3 版绿，按已批准原型） */
+.ver.new { background: #eef4fb; color: #1f4b7d; border: 1px solid #c4d7ee; }
+.ver.v3 { background: #e0f0e6; color: #1e5b34; border: 1px solid #9fd0b0; }
 .ver.original { background: #eceeeb; color: #4b544d; border: 1px solid #c9cfca; }
 .ver-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .big-hint { color: #8a5a12; font-size: 12px; }
 .big-hint.pre { color: #6b3fb5; }
 .pre-note { border: 1px solid #d9ccef; background: #faf7ff; border-radius: 6px; padding: 8px 12px; margin-top: 10px; font-size: 12px; color: #4a3a6b; }
+.pre-note .mt4 { margin-top: 4px; }
+/* 006：第 3 版口径提前提示（已批准原型 .upcoming 的配色） */
+.pre-note.v3 { border-color: #c4d7ee; background: #eef4fb; color: #1f4b7d; font-size: 13px; }
+.pre-note.v3 b { color: #123a66; }
 
 /* ---------- 004 客户信息、按电话查、分页排序、导出（沿用已批准原型 prototype/app.css 的写法） ---------- */
 .toolbar input.phone { width: 260px; }

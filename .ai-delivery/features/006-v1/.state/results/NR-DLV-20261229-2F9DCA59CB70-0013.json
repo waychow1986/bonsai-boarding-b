@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见与产品负责人的回答修订编码计划：第 2 版对照数据的生成脚本改放仓库内不提交的临时位置并用后删除，详情函数名改为 buildDetail，T-4（9 月 1 日在暂停中时的提示写法）注明已由产品负责人决定，S-1（ER-2 只保证口径调整不退回）与 S-2（一起结账不加口径不同的提醒）写明按“不退回规格”的处理。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/006-v1/plan.md",
+    ".ai-delivery/features/006-v1/runtime/deployment.json"
+  ],
+  "narrowings": [
+    "ER-2（数据异常时也以“不退回”为准）窄为：只保证口径切换（含 2027-08-31→09-01 与 02-28→03-01）不使状态退回，待处置保持、任何状态可直接出园；补登覆盖过去日子的参展暂停等既有操作引起的显示退回保持现状，不另存“显示过的最高状态”。原因是状态按现状不入库、每次按今天计算，全面保证需加列与迁移并改变现状规则 10，超出本次口径调整的范围；产品负责人已决定不退回规格（DC-HT-DLV-20261229-2F9DCA59CB70-0002），交技术负责人在批准时确认（计划第 11 节 S-1）。"
+  ],
+  "testChanges": [
+    "tests/unit/rulebook.test.mjs",
+    "tests/unit/rules-switch.test.mjs",
+    "tests/integration/rules.test.mjs",
+    "tests/e2e/rules.spec.mjs"
+  ]
+}

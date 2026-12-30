@@ -30,6 +30,22 @@
     if (again.ok) render(again.data, flash);
   }
 
+  // 第 3 版口径提前提示（006 编码计划 5.2）：u 为接口的 upcomingRulesV3，today 为今天适用口径的 RuleView
+  function upcomingV3Note(u, today) {
+    const shift = (n) => (n > 0 ? `（因参展暂停推后 ${n} 天）` : '');
+    let second = null;
+    if (u.custodyDayOnSwitch !== null && u.custodyDayOnSwitch !== undefined) {
+      second = u.custodyDayOnSwitch > 0
+        ? `9月1日起这张单即显示为代管（到 9 月 1 日为代管第 ${u.custodyDayOnSwitch} 个养护日）。`
+        : '9月1日起这张单即显示为代管（9 月 1 日在参展暂停中，暂不计代管养护日）。';
+    }
+    return h('div', { class: 'pre-note v3', role: 'note', 'aria-label': '第 3 版口径提前提示' },
+      // 文字逐字按编码计划 5.2；首句与两个日期加粗（已批准原型 detail.html）
+      h('div', {}, h('b', {}, '2027年9月1日（含）以后出园时按第 3 版口径：'), '代管从 ', h('b', {}, fd(u.custodyFrom)), `${shift(u.custodyShiftDays)} 起，最早 `,
+        h('b', {}, fd(u.earliestTransferDate)), `${shift(u.transferShiftDays)} 可转待处置；现在的状态与金额仍按${today.shortLabel}。`),
+      second ? h('div', { class: 'mt4' }, second) : null);
+  }
+
   function card(label, ...children) {
     return h('section', { class: 'card', 'aria-label': label }, children);
   }
@@ -126,9 +142,11 @@
       kv('盆数', String(o.pots.length)),
       o.formerIds.length ? kv('原单号', h('span', { class: 'mono' }, o.formerIds.join('、')))
         : null),
-      // 新口径生效前的提前提示（003 FR-062、LF-005）：日期由接口按新口径（含暂停推后）算好
-      o.upcomingRules ? h('div', { class: 'pre-note', role: 'note', 'aria-label': '新口径提前提示' },
-        `2027年3月1日（含）以后出园时按新口径：代管从 ${fd(o.upcomingRules.custodyFrom)} 起，最早 ${fd(o.upcomingRules.earliestTransferDate)} 可转待处置；现在的状态与金额仍按原口径。`) : null);
+      // 第 2 版生效前的提前提示（003 FR-062、LF-005；006 FR-024 改名）：日期由接口按第 2 版（含暂停推后）算好
+      o.upcomingRules ? h('div', { class: 'pre-note', role: 'note', 'aria-label': '第 2 版口径提前提示' },
+        `2027年3月1日（含）以后出园时按第 2 版口径：代管从 ${fd(o.upcomingRules.custodyFrom)} 起，最早 ${fd(o.upcomingRules.earliestTransferDate)} 可转待处置；现在的状态与金额仍按原口径。`) : null,
+      // 第 3 版生效前的提前提示（006 FR-022、FR-023、R2、T-4）：日期与天数由接口按第 3 版（含暂停推后）算好
+      o.upcomingRulesV3 ? upcomingV3Note(o.upcomingRulesV3, o.rules) : null);
 
     // 盆栽一节按 potRules 的口径显示（003 FR-061、LF-004）
     const pr = o.potRules;
@@ -172,7 +190,7 @@
       settlement = card('结算', h('h2', {}, '结算'), h('div', { class: 'muted' },
         '还没出园。客户来取时点“登记出园”，系统按出园日算出每盆的养护日数和金额，参展暂停的日子自动扣掉。',
         o.renewedFrom ? '本单是续寄单，出园时与之前各段合并结算。' : ''),
-      h('div', { class: 'small muted mt8', 'aria-label': '结算口径说明' }, `登记出园时按出园日适用的口径结算：出园日在 ${RULE_SWITCH_TEXT}`),
+      h('div', { class: 'small muted mt8', 'aria-label': '结算口径说明' }, `登记出园时按出园日适用的口径结算：${RULE_SWITCH_TEXT}`),
       // 003 LF-008（已批准原型）：与头部“登记出园”打开同一个对话框
       a.canCheckOut ? h('div', { class: 'mt8 btn-row' }, h('button', { class: 'btn small', type: 'button', onclick: () => checkoutDialog(o) }, '登记出园并预览结算'),
         fin ? null : h('a', { class: 'btn small', href: `/orders/${encodeURIComponent(o.id)}/together` }, '一起结账'),
@@ -389,9 +407,9 @@
       clear(preview);
       if (res.ok) {
         ok.disabled = false;
-        // 所选出园日适用的口径与今天不同（补登 3 月 1 日以前的出园日）时提醒，照常可以确认（003 FR-030、LF-002）
+        // 所选出园日适用的口径与今天不同（补登分界日以前的出园日）时提醒，照常可以确认（003 FR-030、LF-002；006 FR-020）
         if (res.data.rules && res.data.rules.version !== o.rules.version) {
-          preview.appendChild(h('div', { class: 'alert warn', role: 'status' }, '所选出园日早于 2027 年 3 月 1 日，整单按原口径计算'));
+          preview.appendChild(h('div', { class: 'alert warn', role: 'status' }, ruleDiffNotice(res.data.rules)));
         }
         preview.appendChild(h('div', { class: 'card' }, renderSettlement(res.data, h('b', {}, '结算预览'))));
       } else if (res.status === 400) {

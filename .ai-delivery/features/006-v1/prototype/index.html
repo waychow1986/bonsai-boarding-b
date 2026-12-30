@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型导览 · 2027年9月1日起的第 3 版口径</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page wide" id="app"></div>
+<script src="app.js"></script>
+<script>
+(function () {
+  const L = (page, extra, text, t, as) => {
+    const p = new URLSearchParams({ as: as || 'front', t: t || '0901', ...(extra || {}) });
+    return `<a href="${page}?${p.toString()}">${text}</a>`;
+  };
+  const scenes = [
+    ['AC-1', '9 月 1 日起在养、待取、代管按第 3 版判断（约定取回日到其后第 3 个非暂停养护日为待取，第 4 个起代管）；列表与详情相同',
+      `${L('list.html', {}, '8月31日的列表', '0831')} → ${L('list.html', {}, '9月1日的列表', '0901')}：JY27QS0301 待取 → 代管、JY27QS0309 待取 → 代管、JY27HQ0101 待取 → 代管 · ${L('detail.html', { id: 'JY27QS0301' }, 'JY27QS0301 详情（9月1日）')}`],
+    ['AC-2', '“代管”“待处置”标签筛出的单子与张数正好对上',
+      `${L('list.html', { status: 'custody' }, '9月1日 · 代管')} · ${L('list.html', { status: 'pending_disposal' }, '9月1日 · 待处置')} · ${L('list.html', { status: 'custody' }, '8月31日 · 代管（对比）', '0831')} · ${L('list.html', { status: 'pending_disposal', nursery: 'HQ' }, 'HQ · 待处置')} · ${L('list.html', { status: 'voided', nursery: 'HQ' }, '空的结果（HQ · 已作废）')}`],
+    ['AC-3', '代管起始日、代管第几天、最早可转待处置日、转待处置条件、列表“可转待处置”都按第 3 版；有暂停时推后',
+      `${L('detail.html', { id: 'JY27QS0302' }, 'JY27QS0302 没有暂停（代管 9月2日 = 取回日 + 4，最早可转 10月2日 = + 34）')} · ${L('detail.html', { id: 'JY27QS0303' }, 'JY27QS0303 有参展暂停（推后 5 天）')} · ${L('detail.html', { id: 'JY27QS0305' }, 'JY27QS0305：9月1日起天数够了，列表出现“可转待处置”', '0901', 'sup')}（${L('detail.html', { id: 'JY27QS0305' }, '8月31日还差 2 天', '0831', 'sup')}）`],
+    ['AC-4', '约定取回日 9月10日、没有暂停、出园日 9月20日：9月10～13日待取，9月14～20日 7 天代管翻倍',
+      `${L('detail.html', { id: 'JY27QS0307' }, 'JY27QS0307（今天 9月20日）→ 点“登记出园”看预览，确认后看保存的结算明细', '0920')}`],
+    ['AC-5', '出园日 9月1日起整单（含 9 月以前的日子）按第 3 版；续寄链按链尾出园日；续寄单作废按续寄日；更早出园日照旧',
+      `${L('detail.html', { id: 'JY27QS0309' }, 'JY27QS0309 续寄链：出园日填 9月20日（原单 7月24日起按代管）或改成 8月30日（按第 2 版，7月26日起代管）', '0920')} · ${L('detail.html', { id: 'JY27QS0311' }, 'JY27QS0311 续寄单作废 → 原单按续寄日 8月24日、第 2 版', '0920', 'sup')} · ${L('together.html', { id: 'JY27QS0302' }, '一起结账 JY27QS0302 + JY27QS0313', '0920')}`],
+    ['AC-6', '上线前已结算的单子金额与口径不变',
+      `${L('detail.html', { id: 'JY27QS0280' }, 'JY27QS0280（8月20日出园，第 2 版）')} · ${L('detail.html', { id: 'JY27HQ0104' }, 'JY27HQ0104（8月29日出园，第 2 版）')} · ${L('detail.html', { id: 'JY27QS0120' }, 'JY27QS0120（2月26日出园，原口径）')} · ${L('detail.html', { id: 'JY26QS0399' }, 'JY26QS0399（口径记录出现之前的结算）')}`],
+    ['AC-7', '各处结算明细顶部写口径名称与判断依据，三版名称互不相同、带起始日期',
+      `出园预览（见 AC-4）· 已出园（见 AC-6）· 续寄单作废预览（见 AC-5）· 一起结账预览（见 AC-5）`],
+    ['AC-8', '8月31日是代管 / 待处置的单子，9 月 1 日起不会退回更早的状态',
+      `${L('detail.html', { id: 'JY27QS0304' }, 'JY27QS0304 代管', '0831')} → ${L('detail.html', { id: 'JY27QS0304' }, '9月1日仍是代管（代管天数多出 2 天）')} · ${L('detail.html', { id: 'JY27QS0306' }, 'JY27QS0306 待处置（8月25日转入）')}`],
+    ['AC-9', '登记出园对话框、预览上方提醒、结算一节写明 3月1日 与 9月1日两个分界',
+      `${L('detail.html', { id: 'JY27QS0304' }, 'JY27QS0304 结算一节与“登记出园”对话框（把出园日改成 8月31日看提醒）', '0920')}`],
+    ['AC-10', '今天早于 9 月 1 日：在养、待取、代管的详情有第 3 版提前提示；9 月 1 日起不显示；待处置、已结束、已作废不显示',
+      `${L('detail.html', { id: 'JY27QS0307' }, 'JY27QS0307 在养', '0831')} · ${L('detail.html', { id: 'JY27QS0303' }, 'JY27QS0303 有暂停', '0831')} · ${L('detail.html', { id: 'JY27QS0301' }, 'JY27QS0301 第 3 版代管日已过', '0831')} · ${L('detail.html', { id: 'JY27QS0306' }, 'JY27QS0306 待处置（不显示）', '0831')} · ${L('detail.html', { id: 'JY27QS0307' }, '同一张单 9月1日（不显示，日期与提示一致）', '0901')}`],
+    ['AC-11', '前台、主管、财务的页面上都没有选择或切换口径的地方',
+      `${L('list.html', {}, '前台')} · ${L('detail.html', { id: 'JY27QS0301' }, '主管', '0901', 'sup')} · ${L('detail.html', { id: 'JY27QS0280' }, '财务（只读）', '0901', 'fin')} · ${L('new.html', {}, '新建页')}`],
+    ['数据多', '列表翻页（35 张，每页 20 张）', `${L('list.html', { page: 2 }, '全部 · 第 2 页')}`],
+  ];
+  const ruleIds = Object.keys(RULES);
+  document.getElementById('app').innerHTML = `
+    <h1>原型导览 · 2027年9月1日起的第 3 版口径（代管时点提前）</h1>
+    <p class="muted">盆栽寄养系统第 006 次交付的界面原型（第 1 轮）。本次不加新页面，改的是现有寄养单列表、详情、登记出园、续寄单作废、一起结账上显示的状态、日期、口径名称和说明文字。</p>
+    <div class="card"><h2>怎么看</h2><ul>
+      <li>数据写死在页面里，不连系统。页面顶部深色条可以切换<b>今天</b>（2027年8月31日 / 9月1日 / 9月20日）和<b>账号</b>（林晓·前台、周敏·主管、王静·财务）。状态、日期和金额按三版口径现场算出，换“今天”就能看到 9 月 1 日前后的变化。</li>
+      <li>登记出园、一起结账、作废续寄单可以在原型里点“确认”，结果只放在网址里；顶部“撤回原型里办理过的…”即还原。</li>
+      <li>浅黄底色是本次会变化的地方。紫色虚线框“待定 R…”是原型里出现、意图没有写的规则，等你决定；鼠标停在上面能看到内容，完整清单在本页最下面。</li>
+      <li>三版口径：<span class="ver original">原口径（2027年3月1日前）</span> 第 8 个养护日起代管 · <span class="ver v2">第 2 版口径（2027年3月1日起）</span> 第 6 个 · <span class="ver v3">第 3 版口径（2027年9月1日起）</span> 第 4 个（大盆界线、加价、保底等第 2、3 版相同）。</li>
+    </ul><p>直接进入：${L('list.html', {}, '9月1日的列表')} · ${L('list.html', {}, '8月31日的列表', '0831')} · ${L('list.html', {}, '9月20日的列表', '0920')}</p></div>
+    <div class="card"><h2>按验收标准看</h2><div class="table-wrap"><table><thead><tr><th>编号</th><th>要看的结果</th><th>在原型里哪里看</th></tr></thead><tbody>
+      ${scenes.map(([k, t, l]) => `<tr><td class="nowrap"><b>${k}</b></td><td>${t}</td><td>${l}</td></tr>`).join('')}
+    </tbody></table></div></div>
+    <div class="card"><h2>待定规则（第 1 轮）</h2><div class="table-wrap"><table><thead><tr><th>编号</th><th>原型里的做法（推荐）</th><th>状态</th></tr></thead><tbody>
+      ${ruleIds.map((k) => `<tr><td class="nowrap"><b>${k}</b></td><td>${esc(RULES[k])}</td><td class="nowrap"><span class="tbd" style="margin:0">待定</span></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+})();
+</script>
+</body>
+</html>
