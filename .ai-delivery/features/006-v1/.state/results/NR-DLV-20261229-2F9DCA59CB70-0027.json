@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码把系统现状更新为三版计费口径（原口径、第 2 版、2027-09-01 起的第 3 版）：口径表与 RuleView、upcomingRulesV3、日期与状态规则、分界说明与补登提醒、9 月 1 日提前提示、一起结账页口径文字与测试夹具，并校正因代码行移动而变化的出处行号。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
