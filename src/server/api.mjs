@@ -12,6 +12,7 @@ import {
   currentStatus, custodyDayNumber, custodyFrom, earliestTransferDate, plainCustodyFrom, plainEarliestTransferDate, STATUS_LABELS, STATUSES,
 } from '../domain/status.mjs';
 import { transferCheck } from '../domain/transfer.mjs';
+import { receiptEntry } from '../domain/receipt.mjs';
 import { maskPhone, phoneQuery, sameCustomer } from '../domain/customer.mjs';
 import {
   allowedActions, checkoutProblems, noticeProblems, renewalProblems, stateConflict, voidReasonProblems,
@@ -337,6 +338,8 @@ export async function buildDetail(db, order, today, account) {
     settledAt: order.renewedTo ? (after.find((c) => c.checkedOutOn)?.id ?? null) : null,
     noteFacts: noteFacts(order, status, today, notices),
     actions: { ...actions, moveTargets: actions.canMove ? nurseries.filter((n) => n !== order.nursery) : [] },
+    // 007 编码计划 4.1：这张单此刻的状态能否生成交接凭条（只看状态，与角色无关，D4）
+    receipt: receiptEntry(status),
   };
 }
 

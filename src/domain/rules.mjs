@@ -14,6 +14,7 @@ const ACTION_NAMES = {
   pauseCancel: '撤销参展暂停',
   void: '作废',
   move: '转苗圃',
+  receipt: '生成交接凭条',
 };
 
 const OPEN = ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal'];
@@ -28,9 +29,16 @@ const ALLOWED = {
   pauseCancel: OPEN,
   void: OPEN,
   move: OPEN,
+  // 007：生成交接凭条（编码计划第 2 节第 0 步、D10）
+  receipt: OPEN,
 };
 
 export const VOID_REASON_MAX = 200;
+
+// 某操作在这个状态下是否可办（007 编码计划 D10：凭条可否生成也由这张表推出）
+export function isAllowed(action, status) {
+  return ALLOWED[action].includes(status);
+}
 
 // 前提状态不满足时返回说明，否则 null
 export function stateConflict(action, status) {

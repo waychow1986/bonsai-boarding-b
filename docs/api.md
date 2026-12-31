@@ -47,6 +47,7 @@
 | `GET /api/orders/{id}/checkout-preview` | `date` |
 | `GET /api/orders/{id}/move-preview` | `nursery` |
 | `GET /api/statements`、`GET /api/statements/export` | `nursery`、`month`（005，第 13 节） |
+| `GET /api/orders/{id}/receipt`、`GET /api/orders/{id}/receipt/file` | 无（007，第 15 节；查询参数在单号与角色之后、状态之前检查） |
 | 其他全部接口 | 无 |
 
 ### 测试时钟（只在测试环境）
@@ -162,6 +163,7 @@
 | `settledAt` | 本单已续寄时为链上本单之后第一张有出园的单的单号，否则 `null` |
 | `noteFacts` | 同 `OrderSummary`（本次补充，详情页头部状态说明用） |
 | `actions` | `{ canCheckOut, canNotice, canRenew, canTransfer, transferDisabledReason, canPause, pauseDisabledReason, canVoid, voidDisabledReason, canMove, moveDisabledReason, moveTargets }`；`*DisabledReason` 在对应 `can*` 为 `true` 时为 `null`；非主管的 `voidDisabledReason` 一律为“只有主管能作废”；`moveTargets` 为已有苗圃去掉当前苗圃（不能转时为 `[]`）。005：财务账号全部 `can*` 为 `false`，`*DisabledReason` 为“财务账号只能查看，不能办理寄养单的操作”，`moveTargets: []` |
+| `receipt` | 007：`{ canGenerate, disabledReason }`，这张单此刻的状态能否生成交接凭条（第 15 节）。在养、待取、代管、待处置为 `{ true, null }`；已结束 `{ false, "已结束的寄养单不能生成交接凭条" }`；已作废 `{ false, "已作废的寄养单不能生成交接凭条" }`。**与当前账号的角色无关**（财务拿到的值与主管相同；财务能否拿到凭条由第 15 节两个接口的 403 决定） |
 
 转待处置条件 `conditions[].key`：`status`（当前为代管）、`custodyDays`（第 31 个代管养护日起）、`noticeCount`（约定取回日当天及之后的通知至少 2 次）、`noticeSpan`（最早与最晚有效通知相差不少于 5 天）。
 
@@ -346,3 +348,38 @@ StatementGap = { type: "gap", id, kind: "voided"|"other_month"|"merged"|"unsettl
 - `POST /api/joint-checkouts`（确认）：请求体与 400、409 同预览。一个事务里按不变的内部序号从小到大锁住全部单子、重新检查，任一张不满足整次不办；否则取编号（`HJ` + 出园日年份两位 + 苗圃代码 + 至少三位流水，按前缀单独计数，不占寄养单单号流水），每张单按现有登记出园结算、各自保存结算与办理日，并记上编号。201 `{ jointCheckout: JointCheckoutView }`。同一请求再提交一次时这些单已结束，409；没有撤销接口。
 
 `JointCheckoutView = { id, nursery, date, recordedOn, by: { name }, count, total, orders: [{ id, status, statusLabel, total }] }`（`orders` 按单号码点序；`total` 一位小数）。
+
+## 15. 交接凭条（007）
+
+凭条不存库：每次请求在一个只读快照里取这张单与盆栽现算。两个接口的 `{id}` 为当前单号或原单号；要求登录；不接受任何查询参数。判断顺序：登录（401）→ 单号是否存在（404 `ORDER_NOT_FOUND`）→ 角色（财务 403 `FORBIDDEN_ROLE`“只有前台和主管能生成交接凭条”，附 `id` 为现在的单号）→ 查询参数（400 `INVALID_QUERY`）→ 此刻的状态（409 `ORDER_STATE_CONFLICT`，附 `status`（`closed`/`voided`）与 `id`）。409 的 `message`：有出园日的已结束单（含续寄单作废后按续寄日出园结算的原单）“这张寄养单已结束（已出园），不能生成交接凭条”；没有出园日的已结束单“这张寄养单已结束（已续寄），不能生成交接凭条”；已作废“这张寄养单已作废，不能生成交接凭条”。
+
+### 15.1 `GET /api/orders/{id}/receipt`
+
+200，响应头 `X-Receipt-Ver: 1`：
+
+```json
+{
+  "id": "JY26HQ0011", "openedByFormerId": "JY26QS0010", "status": "boarding", "statusLabel": "在养",
+  "fileName": "JY26HQ0011_hx.html", "downloadUrl": "/api/orders/JY26HQ0011/receipt/file",
+  "receipt": {
+    "id": "JY26HQ0011", "pickupDate": "2027-01-20", "checkIn": "2026-12-10", "nursery": "HQ",
+    "customer": { "name": "吴佳怡", "phone": "136****2468" },
+    "potCount": 2, "pots": [{ "position": 1, "diameterCm": "32" }, { "position": 2, "diameterCm": "18" }],
+    "issuedOn": "2026-12-31", "issuedBy": { "name": "林晓" }
+  }
+}
+```
+
+- `id`、`receipt.id`、`fileName`、`downloadUrl` 一律用现在的单号；`openedByFormerId` 用原单号打开时为该原单号，否则 `null`。
+- `receipt.customer`：没有客户信息时 `null`；电话为前 3 位 + `****` + 后 4 位，**响应中没有完整号码**。
+- `receipt.pots` 按 `position` 升序，`diameterCm` 为十进制文字；`issuedOn` 为苗圃所在地的今天（测试时钟生效），`issuedBy.name` 为当前账号姓名。
+
+### 15.2 `GET /api/orders/{id}/receipt/file`
+
+判断与 15.1 相同。200：正文为完整的 HTML 文件（内嵌样式、没有脚本与外部引用，文件内 `Content-Security-Policy` 为 `default-src 'none'; style-src 'unsafe-inline'`），客户电话脱敏同上；响应头 `Content-Type: text/html; charset=utf-8`、`Content-Disposition: attachment; filename="{单号}_hx.html"; filename*=UTF-8''{百分号编码的“{单号}_hx.html”}`（`filename` 中 `[A-Za-z0-9._-]` 以外的字符换成 `_`）、`Content-Length`、`X-Receipt-Ver: 1`、`Cache-Control: no-store`。
+
+请求头 `Accept` 含 `text/html`（浏览器点链接或直接打开地址）且不能给文件时：404、403、409 → `303`，`Location: /orders/{路径中的单号}/receipt`（凭条页显示原因）；未登录或会话过期 → `302` 到 `/login?next=%2Forders%2F{单号}%2Freceipt`（过期时加 `&reason=expired` 并清除会话 Cookie）；400、500 与路径中单号无法解码时照常返回 JSON。`Accept` 不含 `text/html` 时错误一律为 JSON。只有本接口有这个转向。
+
+### 15.3 页面
+
+`/orders/{单号或原单号}/receipt`：凭条页（要求登录，未登录转 `/login?next=…`）。详情页页头“生成交接凭条”按 `OrderDetail.receipt` 可点或灰掉；财务不显示。

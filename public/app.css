@@ -349,3 +349,10 @@ details.more summary { cursor: pointer; color: var(--primary); font-size: 12px; 
 tr.self td { background: #fff8e0; }
 .btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .kv.three { grid-template-columns: repeat(3, 1fr); }
+
+/* ---------- 007 交接凭条页（按已批准原型 app.css） ---------- */
+.receipt-stage { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.receipt-side { flex: 1 1 280px; min-width: 0; }
+.receipt-side .card h2 { margin-top: 0; }
+.paper-frame { background: #e9ece8; border-radius: 8px; padding: 20px; display: inline-block; max-width: 100%; overflow-x: auto; }
+.paper-frame .ruler { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 6px; }
