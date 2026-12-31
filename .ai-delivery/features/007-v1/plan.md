@@ -24,7 +24,7 @@
 | 0 | `src/domain/rules.mjs` | `ACTION_NAMES` 加 `receipt: '生成交接凭条'`，`ALLOWED` 加 `receipt: OPEN`；新增导出 `isAllowed(action, status)`（`ALLOWED[action].includes(status)`）。`allowedActions`、`stateConflict` 与已有各项不变（`ALLOWED` 未导出，`allowedActions` 只按名取已有各项，新增一项不改变 `actions` 的字段与取值） | BR-1；现状“代码约定” |
 | 1 | `src/domain/receipt.mjs`（新）、`tests/unit/receipt.test.mjs`（新） | 能否生成的判断 `receiptBlock`、详情页按钮的说明 `receiptEntry`、凭条视图 `receiptView`、文件名 `receiptFileName`（第 3 节）；单元测试（第 8.1 节） | FR-003、FR-015～FR-018、FR-022、FR-026、BR-1、BR-2 |
 | 2 | `src/server/receipt-api.mjs`（新） | 两个接口的处理函数，下载文件的 HTML 生成 `receiptFileHtml`（第 4.2、4.3、5.4 节） | FR-007、FR-022～FR-028、S-4 |
-| 3 | `src/server/app.mjs` | 注册两个接口路由与凭条页路由；下载接口被浏览器直接打开且不能给文件时转回凭条页或登录页（第 4.4 节） | FR-026、FR-028～FR-031 |
+| 3 | `src/server/app.mjs` | 注册两个接口路由与凭条页路由；路由新选项 `queryInHandler: true`：路由层不调用 `parseQuery`，改为把 `url.searchParams` 放进 `ctx.searchParams`，由处理函数在角色检查之后调用现有 `parseQuery(ctx.searchParams, [])`（判断顺序见 4.2、D1；其他路由不设此选项，行为不变）；下载接口被浏览器直接打开且不能给文件时转回凭条页或登录页（第 4.4 节） | FR-026、FR-028～FR-031 |
 | 4 | `src/server/api.mjs` | `buildDetail` 返回对象加 `receipt` 字段（第 4.1 节）；其他函数不改 | FR-001～FR-004 |
 | 5 | `public/receipt.css`（新）、`public/receipt.html`（新）、`public/receipt.js`（新）、`public/order.js`、`public/app.css` | 凭条页、凭条样式与打印样式、详情页入口（第 5 节） | FR-001～FR-006、FR-008、FR-010～FR-021、LF-001～LF-011 |
 | 6 | `tests/integration/receipt.test.mjs`（新）、`tests/e2e/receipt.spec.mjs`（新） | 第 8.2、8.3 节 | — |
@@ -78,8 +78,8 @@ export function receiptView(order, pots, account, today)
 ### 4.2 `GET /api/orders/{id}/receipt`（取凭条内容）
 
 - `{id}` 为当前单号或原单号（现状规则 51）；要求已登录；不接受任何查询参数。
-- 判断顺序：登录（401）→ 查询参数（400）→ 单号是否存在（404）→ 角色（403）→ 此刻的状态（409）→ 200。单号不存在先于角色与状态（A-3），见 D1。
-- 在一个只读快照（现有 `withSnapshot`）里取单与盆栽；不写任何数据（FR-009）。
+- 判断顺序：登录（401）→ 单号是否存在（404）→ 角色（403）→ 查询参数（400）→ 此刻的状态（409）→ 200。单号不存在先于角色与状态（A-3）；角色先于查询参数，与现有接口“角色检查与守卫先于查询参数检查”一致（财务带了查询参数仍为 403），见 D1。路径中的单号无法解码时沿用现有路由层的 404（先于登录，与现有接口相同）。
+- 在一个只读快照（现有 `withSnapshot`）里取单与盆栽；不写任何数据（FR-009）。处理函数的写法：取单（不存在 → 404）→ `receiptBlock` 结果为 `kind: 'role'` 时 403 → `parseQuery(ctx.searchParams, [])`（不合要求 → 400）→ `receiptBlock` 结果为 `closed`/`voided` 时 409 → 生成凭条视图。
 - 200 响应同样带响应头 `X-Receipt-Ver: 1`（与下载接口相同，见 D9）；错误响应不带。
 
 200 响应：
@@ -125,10 +125,10 @@ export function receiptView(order, pots, account, today)
 
 | HTTP | `code` | 何时 | `message` | 附加字段 |
 | --- | --- | --- | --- | --- |
-| 400 | `INVALID_QUERY` | 带了任何查询参数（`reason`“不认识的参数”；同名出现多次时同样按不认识的参数） | `查询参数 {param} 不合要求：{reason}` | `param`、`reason`（不回显原值） |
 | 401 | `UNAUTHENTICATED` | 没有会话或已过期 | 沿用 | `reason` |
 | 404 | `ORDER_NOT_FOUND` | 当前单号与原单号都没有这个号，或路径中的单号无法解码 | `找不到该寄养单` | — |
-| 403 | `FORBIDDEN_ROLE` | 财务 | `只有前台和主管能生成交接凭条` | `id`（现在的单号，供“← 返回 {单号}”） |
+| 403 | `FORBIDDEN_ROLE` | 财务（不论是否带了查询参数） | `只有前台和主管能生成交接凭条` | `id`（现在的单号，供“← 返回 {单号}”） |
+| 400 | `INVALID_QUERY` | 前台、主管带了任何查询参数（`reason`“不认识的参数”；同名出现多次时同样按不认识的参数）；先于状态判断 | `查询参数 {param} 不合要求：{reason}` | `param`、`reason`（不回显原值） |
 | 409 | `ORDER_STATE_CONFLICT` | 已结束、已作废 | 第 3 节 `receiptBlock` 的文字 | `status`（`closed`/`voided`）、`id`（现在的单号） |
 | 500 | `INTERNAL` | 未预期的错误 | 沿用 | — |
 
@@ -151,7 +151,7 @@ export function receiptView(order, pots, account, today)
 | --- | --- |
 | 404、403、409（见 4.2） | `303 See Other`，`Location: /orders/{encodeURIComponent(路径中的单号)}/receipt`；浏览器打开凭条页，凭条页再按 4.2 显示“没有找到寄养单 {单号}”或不能生成的原因与返回链接；不下载任何文件（FR-026、FR-029、AC6、AC8、AC-103、AC-104） |
 | 401 | `302`，`Location: /login?next={encodeURIComponent('/orders/{路径中的单号}/receipt')}`，会话过期时再加 `&reason=expired` 并清除会话 Cookie（与现有页面未登录时的转向相同）；登录后回到凭条页（FR-030、E-4） |
-| 400、500 | 照常返回 JSON |
+| 400（只会是前台、主管带了查询参数；财务带了查询参数按 403 转回凭条页）、500 | 照常返回 JSON |
 | 路径中的单号无法解码 | 照常返回 JSON 404（没有可以转去的凭条页） |
 
 转向的响应同样带通用安全响应头，正文为空。
@@ -357,8 +357,9 @@ body { margin: 0; background: #fff; }
 | 取内容 200 | 响应头 `X-Receipt-Ver: 1`；错误响应没有这个头 | D9 |
 | 下载 200 | `Content-Type`、`Content-Disposition`（`filename` 与 `filename*` 都是 `{单号}_hx.html`）、`X-Receipt-Ver: 1`、`Cache-Control: no-store`、`Content-Length` 与正文长度一致；正文含脱敏电话、不含完整号码 | AC5、AC7、AC-106、FR-024 |
 | 用原单号请求 | 200，`id` 为现在的单号，`openedByFormerId` 为原单号；下载文件名用现在的单号 | AC-102、AC5（细化） |
-| 查询参数 | `?a=1`、`?a=1&a=2` 两个接口都 400 `INVALID_QUERY`，`param: "a"`，错误体中没有参数原值 | AC-105、FR-031 |
-| 下载接口带 `Accept: text/html` | 财务、已结束、已作废、不存在 → 303，`Location` 为 `/orders/{路径中的单号}/receipt`，正文为空、没有 `Content-Disposition`；未登录 → 302 到 `/login?next=%2Forders%2F{单号}%2Freceipt`；会话过期 → 同上加 `&reason=expired` 并清除 Cookie；`?a=1` 仍为 400 JSON | FR-026、FR-028～FR-031 |
+| 查询参数 | 前台、主管对在养单 `?a=1`、`?a=1&a=2` 两个接口都 400 `INVALID_QUERY`，`param: "a"`，错误体中没有参数原值 | AC-105、FR-031 |
+| 判断顺序（D1） | 财务对在养单与已结束单带 `?a=1` → 403 `FORBIDDEN_ROLE`（角色先于查询参数，与现有 `finance.test.mjs`“005 AC10”同一约定）；任何账号对不存在的单号带 `?a=1` → 404（单号先于角色与查询参数）；前台对已结束、已作废的单子带 `?a=1` → 400（查询参数先于状态） | A-3、现状“角色检查先于查询参数检查” |
+| 下载接口带 `Accept: text/html` | 财务（含带 `?a=1`）、已结束、已作废、不存在 → 303，`Location` 为 `/orders/{路径中的单号}/receipt`，正文为空、没有 `Content-Disposition`；未登录 → 302 到 `/login?next=%2Forders%2F{单号}%2Freceipt`；会话过期 → 同上加 `&reason=expired` 并清除 Cookie；前台对在养单 `?a=1` 仍为 400 JSON | FR-026、FR-028～FR-031 |
 | 取内容接口带 `Accept: text/html` | 仍为 JSON 错误（转向只对下载接口） | 4.4 |
 | 打开后才结束 | 先 200，再登记出园，再下载 → 409（JSON）/ 303（HTML） | AC-104、FR-028 |
 | 生成、下载不改数据 | 生成、下载各 3 次前后，`GET /api/orders/{id}` 的完整响应 `deepEqual`（含 `customerRecords`、`notices`、`pauses`、`settlement`、`status`）；`orders`、`customer_records`、`notices` 表的行数不变 | AC9、AC-108、FR-009 |
@@ -407,7 +408,7 @@ body { margin: 0; background: #fff; }
 
 | 编号 | 做法 | 理由 |
 | --- | --- | --- |
-| D1 | 角色与状态在处理函数里判断（先查单号是否存在，再角色，再状态），不用路由级 `roles` | 规格 A-3 要求“单号不存在先于以上判断”，而路由级角色检查在读单子之前；财务本来就能查看全部寄养单，先查单号不泄露任何内容。查询参数检查因此先于角色，财务带了查询参数时得到 400 而不是 403，两者都拿不到凭条 |
+| D1 | 判断顺序为登录 → 单号是否存在 → 角色 → 查询参数 → 状态。角色、查询参数与状态都在处理函数里判断，不用路由级 `roles`；路由设 `queryInHandler: true`，路由层不解析查询参数，处理函数在角色检查之后调用现有 `parseQuery` | 规格 A-3 要求“单号不存在先于以上判断”，而路由级角色检查在读单子之前，所以角色只能放进处理函数；财务本来就能查看全部寄养单，先查单号不泄露任何内容。现有接口的角色检查与守卫都先于查询参数检查（现状接口错误表 `FORBIDDEN_ROLE` 一行、“代码约定”；`finance.test.mjs`“005 AC10”），因此查询参数检查也挪进处理函数、放在角色之后，财务带了查询参数仍得到 403，与现有接口一致（按计划审查意见修订）。查询参数放在状态之前，与现有办理、预览接口“查询参数先于单子状态”一致。`parseQuery` 与错误体沿用，不另写解析 |
 | D2 | “下载”用不带 `download` 属性的普通链接；下载接口在 `Accept` 含 `text/html` 且不能给文件时转回凭条页（303）或登录页（302） | 带 `download` 属性的链接遇到错误时浏览器只显示“下载失败”，看不到原因，满足不了 FR-028/AC-104；转回凭条页后由凭条页按此刻的状态显示原因，“点下载”“直接打开下载地址”“会话过期后点下载”走同一条路，不必再做一个服务端拼文字的说明页 |
 | D3 | 凭条页用 `h()` 按凭条视图构造凭条，下载文件由服务端按同一凭条视图拼 HTML，两者共用 `public/receipt.css` 与同一结构 | 沿用“页面元素用 `h()` 构造，数据一律以文本写入”的约定；不把服务端拼好的 HTML 塞进页面。内容一致由同一视图与端到端比较两边文字（压空白后整体比较加名称—取值对逐项比较，AC5）保证 |
 | D4 | 详情接口新增顶层字段 `receipt`，不往 `actions` 里加；`receipt` 只按状态取值、不看角色。财务不显示入口由详情页按 `isFinance()` 隐藏，财务拿不到凭条由两个凭条接口在服务端返回 403 保证 | 现有测试对 `actions` 做整形比较，`finance.test.mjs` 第 51～53 行要求财务与主管的详情去掉 `actions` 后完全相同（现状“角色与权限·财务”：财务看到的详情内容与主管相同，只有可办操作不同）。按状态取值既满足 FR-003 的灰掉原因，又保持这条约定，已有测试不用改；FR-004、FR-027 由页面与接口分别满足（按计划审查意见修订） |
@@ -426,7 +427,7 @@ body { margin: 0; background: #fff; }
 | K-2 | 实际打印效果受打印机驱动与浏览器打印对话框设置影响（例如在对话框里把“边距”改成“无”或选了别的纸张） | 页面按 CSS `@page` 指定纸宽与页边距，Chromium 在“默认”设置下照此排版（端到端以 PDF 证明）；实体打印机的输出列为测试缺口（6.7），验收时由人确认 |
 | K-3 | 下载文件离开系统后在没有中文字体的电脑上打开，字形可能不同 | 宽度按毫米固定、长文字 `overflow-wrap: anywhere`，换字体只影响字形，不超出 76 mm；不内嵌字体（体积与授权都不划算） |
 | K-4 | 旧单的单号是自由文字，可能含文件名不允许或非 ASCII 的字符 | `filename*` 用 UTF-8 百分号编码给出原样文件名，`filename` 给 ASCII 替代名（4.3）；路径中的单号沿用现有解码，解码失败为 404 |
-| K-5 | 规格本身的问题 | 未发现与意图矛盾、缺少必须的规则或做不到的地方。两处需要按规格原文解释的：A-3“单号不存在先于以上判断”与现有“角色检查先于读数据”的约定不同，按规格做（D1）；FR-026“按出园还是续寄结束的写”在“续寄单作废、原单按续寄日出园结算”这种单子上，按有出园日写“已出园”（D5），产品负责人已于 2026-12-31 决定按此做（DC-HT-DLV-20261231-9856F9EDB580-0001） |
+| K-5 | 规格本身的问题 | 未发现与意图矛盾、缺少必须的规则或做不到的地方。两处需要按规格原文解释的：A-3“单号不存在先于以上判断”与现有“角色检查在路由层、先于读数据”的做法不同，按规格做，角色仍先于查询参数，与现有约定一致（D1）；FR-026“按出园还是续寄结束的写”在“续寄单作废、原单按续寄日出园结算”这种单子上，按有出园日写“已出园”（D5），产品负责人已于 2026-12-31 决定按此做（DC-HT-DLV-20261231-9856F9EDB580-0001） |
 | K-6 | 拆分建议 | 无需拆分：改动集中在一个领域文件、一个接口文件、一个新页面和详情页一处入口，一次交付可以完成 |
 
 ## 12. 待验证假设与后备做法
@@ -479,6 +480,7 @@ body { margin: 0; background: #fff; }
 | 审查意见：能生成的状态另写一份 | 采纳：放进 `rules.mjs` 的 `ALLOWED`（`receipt: OPEN`），新增 `isAllowed`；`receipt.mjs` 只生成规格文字（第 2 节第 0 步、第 3 节、D10） |
 | 审查意见：AC5 逐字比较要写明空白处理 | 采纳：压连续空白后比较 `innerText`，并逐项比较名称—取值对（8.3） |
 | 审查意见：取凭条内容接口也带版本头 | 采纳：取内容接口 200 响应也带 `X-Receipt-Ver: 1`（4.2、6.5、8.2、8.3、D9） |
+| 审查意见（第二轮）：凭条接口先查查询参数再查角色，与现有接口“角色检查先于查询参数检查”不一致 | 采纳第一种改法：判断顺序改为登录 → 单号是否存在 → 角色 → 查询参数 → 状态（2 第 3 步、4.2、4.4、8.2、D1、K-5）；路由新选项 `queryInHandler` 让处理函数在角色之后调用现有 `parseQuery`。财务带查询参数得到 403；新增集成用例断言这一顺序 |
 | 产品负责人回答 DC-HT-DLV-20261231-9856F9EDB580-0001（续寄单作废后原单的原因文字） | 按推荐：写“这张寄养单已结束（已出园），不能生成交接凭条”（3、D5、K-5），不再是待确认项 |
 
 没有不同意的审查意见。
