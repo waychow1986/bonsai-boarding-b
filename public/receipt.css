@@ -13,8 +13,10 @@
 .rcpt dl { display: grid; grid-template-columns: 17mm 1fr; gap: 0.6mm 1.5mm; margin: 0; }
 .rcpt dt { font-size: 11px; color: #000; }
 .rcpt dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
-.rcpt .pots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3mm 1mm; font-weight: 400; font-size: 11px; font-variant-numeric: tabular-nums; }
-.rcpt .pots span { white-space: nowrap; }
+/* 每行 4 盆（原型 R5）；列宽按 minmax(0, 1fr) 平分，不随内容撑宽。一格放不下“12号 28.5”这类较长的写法时在序号与盆径之间换行，
+   盆径本身再放不下时才在数字中间断开，任何一格都不超出 70 毫米（核验退回 AC-110）。 */
+.rcpt .pots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3mm 1mm; font-weight: 400; font-size: 11px; font-variant-numeric: tabular-nums; }
+.rcpt .pots span { min-width: 0; overflow-wrap: anywhere; }
 .rcpt .foot { border-top: 1px solid #000; margin-top: 2mm; padding-top: 1mm; }
 .rcpt .cut { position: relative; border-top: 1px dashed #000; margin: 4mm 0 2mm; height: 0; }
 .rcpt .cut span { position: absolute; left: 50%; top: -2.2mm; transform: translateX(-50%); background: #fff; padding: 0 1.5mm; font-size: 10px; white-space: nowrap; }

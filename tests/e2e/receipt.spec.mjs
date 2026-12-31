@@ -402,3 +402,42 @@ test('007 AC-110 18 盆与 50 个字的姓名全部印出且不超宽', async ({
   expect(Math.abs((Number(box[1]) * 25.4) / 72 - 76)).toBeLessThan(0.5);
 });
 
+
+// 核验退回（AC-110）：序号两位数、盆径带小数时，每行第 4 格曾超出 70 毫米凭条右边界，打印时被截断。
+// 屏幕、打印媒体与下载文件里，每一格盆径都要完整落在凭条之内。
+async function potCellsOutside(scope) {
+  return scope.locator(RECEIPT).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return [...el.querySelectorAll('.pots span')]
+      .filter((s) => { const b = s.getBoundingClientRect(); return b.right > r.right + 0.5 || b.left < r.left - 0.5 || s.scrollWidth > s.clientWidth + 1; })
+      .map((s) => s.textContent);
+  });
+}
+
+test('007 AC-110 两位数序号与带小数的盆径不超出凭条', async ({ page, context, browser }) => {
+  const c = code('W');
+  const half = [45.5, 42.5, 40.5, 38.5, 36.5, 35.5, 34.5, 33.5, 32.5, 31.5, 30.5, 28.5];
+  const wide = Array.from({ length: 18 }, (_, i) => (i === 17 ? 120.75 : 130.25 - i));
+  for (const diameters of [half, wide]) {
+    const id = await createOrder(c, { pots: diameters.map((d) => ({ diameterCm: d, dailyPrice: 4 })) });
+    await setNow(context, page, at('2026-12-05'), 'front');
+    await page.emulateMedia({ media: 'screen' });
+    await page.goto(`/orders/${id}/receipt`);
+    const [keep, give] = await receiptItems(page);
+    const expected = diameters.map((d, i) => `${i + 1}号 ${d}`).join(' ');
+    expect(squash(keep.pairs[1][1])).toBe(expected);
+    expect(squash(give.pairs.find(([k]) => k === '盆径 （厘米）')[1])).toBe(expected);
+    expect(await potCellsOutside(page)).toEqual([]);
+    await page.emulateMedia({ media: 'print' });
+    expect(await potCellsOutside(page)).toEqual([]);
+    await page.emulateMedia({ media: 'screen' });
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: '下载' }).click()]);
+    const html = await readFile(await download.path(), 'utf8');
+    const file = await browser.newPage();
+    await file.setContent(html);
+    expect(await potCellsOutside(file)).toEqual([]);
+    await file.emulateMedia({ media: 'print' });
+    expect(await potCellsOutside(file)).toEqual([]);
+    await file.close();
+  }
+});
