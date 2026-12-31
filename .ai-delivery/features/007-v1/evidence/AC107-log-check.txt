@@ -1,0 +1,353 @@
+来源：QA_SERVICE_LOGS_DIR/logs.jsonl（平台读取的测试环境 web 日志）；status.json: {"status":"ok","readAt":"2026-12-31T12:01:04.818730360Z","reason":null,"logsReadAt":"2026-12-31T12:01:04.818730360Z","lines":12944,"droppedOldest":0,"pending":false,"refreshSeconds":30,"gaps":[]}
+范围：time >= 2026-12-31T11:55:30Z（本次核验开始后）
+行数: 1607
+含 'JY26QAS' 的行数: 0
+含 'JY26QAH' 的行数: 0
+含 'QA-1107' 的行数: 0
+含 'QA-NOPE' 的行数: 0
+含 '陈雨桐' 的行数: 0
+含 '刘建国' 的行数: 0
+含 '赵敏' 的行数: 0
+含 '孙浩然' 的行数: 0
+含 '上官明月' 的行数: 0
+含 '吴佳怡' 的行数: 0
+含 '钱多多' 的行数: 0
+含 '郑小雨' 的行数: 0
+含 '王丽' 的行数: 0
+含 '何静' 的行数: 0
+含 '甲&乙' 的行数: 0
+含 '后出园' 的行数: 0
+含 '后作废' 的行数: 0
+含 '13812345678' 的行数: 0
+含 '13998765432' 的行数: 0
+含 '15000001111' 的行数: 0
+含 '18611112222' 的行数: 0
+含 '17712349876' 的行数: 0
+含 '13700009999' 的行数: 0
+含 '13511113333' 的行数: 0
+含 '13355557777' 的行数: 0
+含 '13600001234' 的行数: 0
+含 '13600002468' 的行数: 0
+含 '13900001111' 的行数: 0
+含 '13800000104' 的行数: 0
+含 '****' 的行数: 0
+含 '寄养交接单' 的行数: 0
+日志行字段:
+  1607 ('level', 'method', 'ms', 'msg', 'route', 'status', 'time')
+凭条相关路由按状态码:
+  57 ('GET', '/api/orders/:id/receipt', 200)
+  9 ('GET', '/api/orders/:id/receipt', 400)
+  1 ('GET', '/api/orders/:id/receipt', 401)
+  32 ('GET', '/api/orders/:id/receipt', 403)
+  4 ('GET', '/api/orders/:id/receipt', 404)
+  20 ('GET', '/api/orders/:id/receipt', 409)
+  32 ('GET', '/api/orders/:id/receipt/file', 200)
+  1 ('GET', '/api/orders/:id/receipt/file', 302)
+  23 ('GET', '/api/orders/:id/receipt/file', 303)
+  8 ('GET', '/api/orders/:id/receipt/file', 400)
+  1 ('GET', '/api/orders/:id/receipt/file', 401)
+  5 ('GET', '/api/orders/:id/receipt/file', 403)
+  2 ('GET', '/api/orders/:id/receipt/file', 404)
+  4 ('GET', '/api/orders/:id/receipt/file', 409)
+  94 ('GET', '/orders/:id/receipt', 200)
+  1 ('GET', '/orders/:id/receipt', 302)
+样例:
+  {"time":"2026-12-31T11:56:35.965Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:35.991Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:56:36.232Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:56:36.256Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:56:36.514Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:36.537Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:36.747Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:36.771Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:37.282Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:56:37.305Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:37.481Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:37.502Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:37.614Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:37.637Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:37.764Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:37.786Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:38.197Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:56:38.220Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:38.347Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:38.371Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:56:38.498Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:56:38.521Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:56:38.697Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:56:38.721Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":7}
+  {"time":"2026-12-31T11:57:00.386Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:57:00.413Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:57:00.508Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:57:00.532Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":7}
+  {"time":"2026-12-31T11:57:00.620Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:57:00.648Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:57:00.729Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:57:00.752Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:57:00.843Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:57:00.865Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:57:01.019Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:57:01.046Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:57:01.127Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:57:01.150Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:57:27.566Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:57:27.620Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":8}
+  {"time":"2026-12-31T11:57:27.767Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:57:27.792Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:58:03.752Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:03.826Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":8}
+  {"time":"2026-12-31T11:58:03.897Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T11:58:04.024Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:04.054Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:58:04.113Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T11:58:04.228Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:58:04.254Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:58:04.315Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T11:58:04.424Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:58:04.450Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:58:04.513Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T11:58:04.622Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:04.649Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:58:04.697Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T11:58:04.926Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":7}
+  {"time":"2026-12-31T11:58:18.176Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:18.243Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":10}
+  {"time":"2026-12-31T11:58:18.883Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T11:58:34.228Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:34.259Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":6}
+  {"time":"2026-12-31T11:58:34.851Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:58:34.856Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:34.878Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:58:36.019Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:36.041Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:58:36.603Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:58:36.608Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:36.634Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:58:37.734Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:37.756Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:58:38.309Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:58:38.314Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:38.336Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:58:39.429Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:58:39.454Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:58:40.005Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:58:40.010Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:40.031Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:58:41.176Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:58:41.201Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:58:41.785Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":7}
+  {"time":"2026-12-31T11:58:41.790Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:41.814Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:58:42.947Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:58:42.975Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":8}
+  {"time":"2026-12-31T11:58:43.525Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:58:43.529Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:58:43.552Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:17.539Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:59:17.567Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":7}
+  {"time":"2026-12-31T11:59:18.151Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":7}
+  {"time":"2026-12-31T11:59:18.156Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:18.181Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":7}
+  {"time":"2026-12-31T11:59:19.318Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:19.341Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:19.898Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:19.903Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:59:19.929Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":7}
+  {"time":"2026-12-31T11:59:21.023Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:21.052Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:21.603Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:21.608Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:21.632Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:22.725Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:22.749Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:23.303Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:23.307Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:59:23.329Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:24.492Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:24.518Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:25.117Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:25.121Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:59:25.144Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:26.304Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:26.327Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:26.877Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":5}
+  {"time":"2026-12-31T11:59:26.882Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:26.906Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":6}
+  {"time":"2026-12-31T11:59:28.014Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:28.036Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:28.587Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":7}
+  {"time":"2026-12-31T11:59:28.591Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:28.613Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:30.075Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:30.105Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":6}
+  {"time":"2026-12-31T11:59:30.700Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:30.704Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:59:30.728Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":6}
+  {"time":"2026-12-31T11:59:31.980Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:32.008Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:32.599Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:32.604Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:32.628Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":6}
+  {"time":"2026-12-31T11:59:33.809Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:33.839Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:34.433Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:34.437Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:34.461Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:35.648Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:35.671Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:36.249Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:36.254Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:36.278Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:37.426Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:37.452Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:38.004Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:38.009Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:38.032Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:39.058Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:39.079Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":404,"ms":3}
+  {"time":"2026-12-31T11:59:39.664Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":5}
+  {"time":"2026-12-31T11:59:39.668Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:59:39.690Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":404,"ms":4}
+  {"time":"2026-12-31T11:59:41.109Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:59:41.131Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":4}
+  {"time":"2026-12-31T11:59:41.682Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T11:59:41.686Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:59:41.711Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":6}
+  {"time":"2026-12-31T11:59:42.861Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:59:42.889Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:43.483Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":5}
+  {"time":"2026-12-31T11:59:43.487Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T11:59:43.511Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:44.697Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":7}
+  {"time":"2026-12-31T11:59:44.704Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:44.711Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:44.717Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:44.723Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:44.729Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:44.735Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:44.741Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":403,"ms":4}
+  {"time":"2026-12-31T11:59:44.749Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:44.757Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":403,"ms":5}
+  {"time":"2026-12-31T11:59:44.762Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":404,"ms":3}
+  {"time":"2026-12-31T11:59:44.767Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":404,"ms":3}
+  {"time":"2026-12-31T11:59:44.866Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:59:44.872Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T11:59:44.878Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":4}
+  {"time":"2026-12-31T11:59:44.884Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":409,"ms":4}
+  {"time":"2026-12-31T11:59:44.890Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":4}
+  {"time":"2026-12-31T11:59:44.897Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:44.903Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":4}
+  {"time":"2026-12-31T11:59:44.910Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":409,"ms":5}
+  {"time":"2026-12-31T11:59:44.917Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":6}
+  {"time":"2026-12-31T11:59:44.924Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":409,"ms":6}
+  {"time":"2026-12-31T11:59:44.929Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":404,"ms":4}
+  {"time":"2026-12-31T11:59:44.935Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":404,"ms":4}
+  {"time":"2026-12-31T12:00:20.023Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:20.056Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:20.141Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:20.222Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:20.251Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:20.343Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":8}
+  {"time":"2026-12-31T12:00:20.439Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:20.470Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:20.557Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:20.939Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T12:00:20.967Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:21.058Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:21.139Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T12:00:21.172Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T12:00:21.257Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:21.338Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:21.367Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:21.458Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:21.888Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:21.916Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:22.024Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:22.105Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:22.135Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:22.224Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:22.321Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:22.350Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:22.441Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:22.821Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:22.853Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:22.941Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:23.021Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:23.050Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:23.140Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:23.222Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T12:00:23.249Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:23.340Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:23.755Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:23.784Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:23.873Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:23.954Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:23.983Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:24.073Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:24.154Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:24.182Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:24.273Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:24.638Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:24.666Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:24.758Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:24.838Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:24.870Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:24.957Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:25.038Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:25.068Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:25.156Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:51.618Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:51.709Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":7}
+  {"time":"2026-12-31T12:00:51.749Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:51.806Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:51.839Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":9}
+  {"time":"2026-12-31T12:00:51.880Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":7}
+  {"time":"2026-12-31T12:00:52.404Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":2}
+  {"time":"2026-12-31T12:00:52.428Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:52.557Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":5}
+  {"time":"2026-12-31T12:00:52.562Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:52.586Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":5}
+  {"time":"2026-12-31T12:00:54.268Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:54.291Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:54.423Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":303,"ms":6}
+  {"time":"2026-12-31T12:00:54.427Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:54.448Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":409,"ms":4}
+  {"time":"2026-12-31T12:00:55.850Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":6}
+  {"time":"2026-12-31T12:00:55.858Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":5}
+  {"time":"2026-12-31T12:00:55.864Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":4}
+  {"time":"2026-12-31T12:00:55.870Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":4}
+  {"time":"2026-12-31T12:00:55.876Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":4}
+  {"time":"2026-12-31T12:00:55.883Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":5}
+  {"time":"2026-12-31T12:00:55.889Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":5}
+  {"time":"2026-12-31T12:00:55.895Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":4}
+  {"time":"2026-12-31T12:00:55.902Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:55.908Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":4}
+  {"time":"2026-12-31T12:00:55.915Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":5}
+  {"time":"2026-12-31T12:00:56.024Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":403,"ms":5}
+  {"time":"2026-12-31T12:00:56.031Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:56.039Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:56.046Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:56.053Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:56.060Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":6}
+  {"time":"2026-12-31T12:00:56.066Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:00:56.178Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":302,"ms":1}
+  {"time":"2026-12-31T12:00:56.364Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T12:00:56.389Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T12:00:56.519Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":302,"ms":1}
+  {"time":"2026-12-31T12:00:57.078Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":401,"ms":0}
+  {"time":"2026-12-31T12:00:57.080Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":401,"ms":0}
+  {"time":"2026-12-31T12:01:03.040Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":5}
+  {"time":"2026-12-31T12:01:03.048Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":5}
+  {"time":"2026-12-31T12:01:03.055Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":5}
+  {"time":"2026-12-31T12:01:03.061Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":4}
+  {"time":"2026-12-31T12:01:03.068Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":5}
+  {"time":"2026-12-31T12:01:03.075Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":200,"ms":5}
+  {"time":"2026-12-31T12:01:03.081Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":4}
+  {"time":"2026-12-31T12:01:03.088Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":5}
+  {"time":"2026-12-31T12:01:03.095Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":400,"ms":5}
+  {"time":"2026-12-31T12:01:03.101Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt/file","status":400,"ms":4}
+  {"time":"2026-12-31T11:56:35.965Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}
+  {"time":"2026-12-31T11:56:35.991Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:56:36.232Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":4}
+  {"time":"2026-12-31T11:56:36.256Z","level":"info","msg":"request","method":"GET","route":"/api/orders/:id/receipt","status":200,"ms":6}
+  {"time":"2026-12-31T11:56:36.514Z","level":"info","msg":"request","method":"GET","route":"/orders/:id/receipt","status":200,"ms":3}

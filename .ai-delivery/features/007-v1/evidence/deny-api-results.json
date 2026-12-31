@@ -1,0 +1,250 @@
+{
+ "fin-A": {
+  "receipt": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "只有前台和主管能生成交接凭条",
+     "id": "JY26QAS0001"
+    }
+   }
+  },
+  "file": {
+   "status": 403,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"FORBIDDEN_ROLE\",\"message\":\"只有前台和主管能生成交接凭条\",\"id\":\"JY26QAS0001\"}}"
+  }
+ },
+ "fin-F": {
+  "receipt": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "只有前台和主管能生成交接凭条",
+     "id": "JY26QAS0005"
+    }
+   }
+  },
+  "file": {
+   "status": 403,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"FORBIDDEN_ROLE\",\"message\":\"只有前台和主管能生成交接凭条\",\"id\":\"JY26QAS0005\"}}"
+  }
+ },
+ "fin-G": {
+  "receipt": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "只有前台和主管能生成交接凭条",
+     "id": "JY26QAS0006"
+    }
+   }
+  },
+  "file": {
+   "status": 403,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"FORBIDDEN_ROLE\",\"message\":\"只有前台和主管能生成交接凭条\",\"id\":\"JY26QAS0006\"}}"
+  }
+ },
+ "fin-H": {
+  "receipt": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "只有前台和主管能生成交接凭条",
+     "id": "JY26QAH0002"
+    }
+   }
+  },
+  "file": {
+   "status": 403,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"FORBIDDEN_ROLE\",\"message\":\"只有前台和主管能生成交接凭条\",\"id\":\"JY26QAH0002\"}}"
+  }
+ },
+ "fin-I": {
+  "receipt": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "FORBIDDEN_ROLE",
+     "message": "只有前台和主管能生成交接凭条",
+     "id": "JY26QAS0008"
+    }
+   }
+  },
+  "file": {
+   "status": 403,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"FORBIDDEN_ROLE\",\"message\":\"只有前台和主管能生成交接凭条\",\"id\":\"JY26QAS0008\"}}"
+  }
+ },
+ "fin-NOPE": {
+  "receipt": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "ORDER_NOT_FOUND",
+     "message": "找不到该寄养单"
+    }
+   }
+  },
+  "file": {
+   "status": 404,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"ORDER_NOT_FOUND\",\"message\":\"找不到该寄养单\"}}"
+  }
+ },
+ "front-A": {
+  "receipt": {
+   "status": 200,
+   "body": {
+    "id": "JY26QAS0001",
+    "openedByFormerId": null,
+    "status": "boarding",
+    "statusLabel": "在养",
+    "fileName": "JY26QAS0001_hx.html",
+    "downloadUrl": "/api/orders/JY26QAS0001/receipt/file",
+    "receipt": {
+     "id": "JY26QAS0001",
+     "pickupDate": "2027-01-15",
+     "checkIn": "2026-12-20",
+     "nursery": "QAS",
+     "customer": {
+      "name": "陈雨桐",
+      "phone": "138****5678"
+     },
+     "potCount": 3,
+     "pots": [
+      {
+       "position": 1,
+       "diameterCm": "42"
+      },
+      {
+       "position": 2,
+       "diameterCm": "30"
+      },
+      {
+       "position": 3,
+       "diameterCm": "28"
+      }
+     ],
+     "issuedOn": "2026-12-31",
+     "issuedBy": {
+      "name": "核验前台"
+     }
+    }
+   }
+  },
+  "file": {
+   "status": 200,
+   "contentDisposition": "attachment; filename=\"JY26QAS0001_hx.html\"; filename*=UTF-8''JY26QAS0001_hx.html",
+   "xReceiptVer": "1",
+   "body": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n<title>寄养交接单 JY26QAS0001</title>\n<style>\nbody { margin: 0; background: #fff; }\n.wrap { padding: 3mm; width: 76mm; box-sizing: border-b"
+  }
+ },
+ "front-F": {
+  "receipt": {
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "ORDER_STATE_CONFLICT",
+     "message": "这张寄养单已结束（已出园），不能生成交接凭条",
+     "status": "closed",
+     "id": "JY26QAS0005"
+    }
+   }
+  },
+  "file": {
+   "status": 409,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"ORDER_STATE_CONFLICT\",\"message\":\"这张寄养单已结束（已出园），不能生成交接凭条\",\"status\":\"closed\",\"id\":\"JY26QAS0005\"}}"
+  }
+ },
+ "front-G": {
+  "receipt": {
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "ORDER_STATE_CONFLICT",
+     "message": "这张寄养单已结束（已续寄），不能生成交接凭条",
+     "status": "closed",
+     "id": "JY26QAS0006"
+    }
+   }
+  },
+  "file": {
+   "status": 409,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"ORDER_STATE_CONFLICT\",\"message\":\"这张寄养单已结束（已续寄），不能生成交接凭条\",\"status\":\"closed\",\"id\":\"JY26QAS0006\"}}"
+  }
+ },
+ "front-H": {
+  "receipt": {
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "ORDER_STATE_CONFLICT",
+     "message": "这张寄养单已作废，不能生成交接凭条",
+     "status": "voided",
+     "id": "JY26QAH0002"
+    }
+   }
+  },
+  "file": {
+   "status": 409,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"ORDER_STATE_CONFLICT\",\"message\":\"这张寄养单已作废，不能生成交接凭条\",\"status\":\"voided\",\"id\":\"JY26QAH0002\"}}"
+  }
+ },
+ "front-I": {
+  "receipt": {
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "ORDER_STATE_CONFLICT",
+     "message": "这张寄养单已结束（已出园），不能生成交接凭条",
+     "status": "closed",
+     "id": "JY26QAS0008"
+    }
+   }
+  },
+  "file": {
+   "status": 409,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"ORDER_STATE_CONFLICT\",\"message\":\"这张寄养单已结束（已出园），不能生成交接凭条\",\"status\":\"closed\",\"id\":\"JY26QAS0008\"}}"
+  }
+ },
+ "front-NOPE": {
+  "receipt": {
+   "status": 404,
+   "body": {
+    "error": {
+     "code": "ORDER_NOT_FOUND",
+     "message": "找不到该寄养单"
+    }
+   }
+  },
+  "file": {
+   "status": 404,
+   "contentDisposition": null,
+   "xReceiptVer": null,
+   "body": "{\"error\":{\"code\":\"ORDER_NOT_FOUND\",\"message\":\"找不到该寄养单\"}}"
+  }
+ }
+}

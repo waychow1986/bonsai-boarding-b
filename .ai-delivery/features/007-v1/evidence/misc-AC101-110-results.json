@@ -1,0 +1,197 @@
+{
+ "ac101": {
+  "screen": "寄养交接单 客户联 QA-1107 约定取回日 2027年2月10日 苗圃 QAS 客户姓名 未登记 客户电话 未登记 进园日 2026年11月7日 盆数 1 盆 盆径 （厘米） 1号 40 开凭条日期 2026年12月31日 办理人 核验前台",
+  "api": {
+   "id": "QA-1107",
+   "openedByFormerId": null,
+   "status": "boarding",
+   "statusLabel": "在养",
+   "fileName": "QA-1107_hx.html",
+   "downloadUrl": "/api/orders/QA-1107/receipt/file",
+   "receipt": {
+    "id": "QA-1107",
+    "pickupDate": "2027-02-10",
+    "checkIn": "2026-11-07",
+    "nursery": "QAS",
+    "customer": null,
+    "potCount": 1,
+    "pots": [
+     {
+      "position": 1,
+      "diameterCm": "40"
+     }
+    ],
+    "issuedOn": "2026-12-31",
+    "issuedBy": {
+     "name": "核验前台"
+    }
+   }
+  }
+ },
+ "ac102": {
+  "url": "/orders/JY26QAS0010/receipt",
+  "status": [
+   "JY26QAS0010 是转苗圃前的原单号，已停用；凭条按现在的单号 JY26QAH0003 生成，下载的文件名也用现在的单号。"
+  ],
+  "nos": [
+   "JY26QAH0003",
+   "JY26QAH0003"
+  ],
+  "back": "← 返回 JY26QAH0003",
+  "api": {
+   "id": "JY26QAH0003",
+   "openedByFormerId": "JY26QAS0010",
+   "status": "boarding",
+   "statusLabel": "在养",
+   "fileName": "JY26QAH0003_hx.html",
+   "downloadUrl": "/api/orders/JY26QAH0003/receipt/file",
+   "receipt": {
+    "id": "JY26QAH0003",
+    "pickupDate": "2027-01-20",
+    "checkIn": "2026-12-10",
+    "nursery": "QAH",
+    "customer": {
+     "name": "吴佳怡",
+     "phone": "136****2468"
+    },
+    "potCount": 2,
+    "pots": [
+     {
+      "position": 1,
+      "diameterCm": "32"
+     },
+     {
+      "position": 2,
+      "diameterCm": "18"
+     }
+    ],
+    "issuedOn": "2026-12-31",
+    "issuedBy": {
+     "name": "核验前台"
+    }
+   }
+  },
+  "detailEntryHref": "/orders/JY26QAH0003/receipt"
+ },
+ "ac104": {
+  "M1": {
+   "id": "JY26QAS0012",
+   "actStatus": 200,
+   "downloaded": false,
+   "url": "/orders/JY26QAS0012/receipt",
+   "h1": "这张寄养单已结束（已出园），不能生成交接凭条",
+   "rcpt": 0,
+   "back": [
+    "← 返回 JY26QAS0012"
+   ]
+  },
+  "M2": {
+   "id": "JY26QAS0013",
+   "actStatus": 200,
+   "downloaded": false,
+   "url": "/orders/JY26QAS0013/receipt",
+   "h1": "这张寄养单已作废，不能生成交接凭条",
+   "rcpt": 0,
+   "back": [
+    "← 返回 JY26QAS0013"
+   ]
+  }
+ },
+ "ac105": {
+  "receipt?a=1": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": null
+  },
+  "receipt/file?a=1": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": null
+  },
+  "receipt?a=1&a=2": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": null
+  },
+  "receipt/file?a=1&a=2": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": null
+  },
+  "receipt?secret=［已隐藏：疑似凭据］": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 secret 不合要求：不认识的参数\",\"param\":\"secret\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": false
+  },
+  "receipt/file?secret=［已隐藏：疑似凭据］": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 secret 不合要求：不认识的参数\",\"param\":\"secret\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": false
+  },
+  "receipt?download=1": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 download 不合要求：不认识的参数\",\"param\":\"download\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": null
+  },
+  "receipt/file?download=1": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 download 不合要求：不认识的参数\",\"param\":\"download\",\"reason\":\"不认识的参数\"}}",
+   "echoesValue": null
+  },
+  "receipt?": {
+   "status": 200,
+   "body": "{\"id\":\"JY26QAS0001\",\"openedByFormerId\":null,\"status\":\"boarding\",\"statusLabel\":\"在养\",\"fileName\":\"JY26QAS0001_hx.html\",\"downloadUrl\":\"/api/orders/JY26QAS0001/receipt/file\",\"receipt\":{\"id\":\"JY26QAS0001\",\"pickupDate\":\"2027-01-15\",\"checkIn\":\"2026-12-20\",\"nursery\":\"QAS\",\"customer\":{\"name\":\"陈雨桐\",\"phone\":\"13",
+   "echoesValue": null
+  },
+  "receipt/file?": {
+   "status": 200,
+   "body": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n<title>寄养交接单 JY26QAS0001</title>\n<style>\nbody { margin: 0; background: #fff; }\n.wrap { padding: 3mm; width: 76mm; box-sizing: border-b",
+   "echoesValue": null
+  },
+  "closed F receipt?a=1": {
+   "status": 400,
+   "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}"
+  },
+  "finance receipt?a=1": {
+   "status": 403,
+   "body": "{\"error\":{\"code\":\"FORBIDDEN_ROLE\",\"message\":\"只有前台和主管能生成交接凭条\",\"id\":\"JY26QAS0001\"}}"
+  }
+ },
+ "ac106": {
+  "receipt": {
+   "status": 200,
+   "xReceiptVer": "1",
+   "contentType": "application/json; charset=utf-8",
+   "cacheControl": "no-store"
+  },
+  "receipt/file": {
+   "status": 200,
+   "xReceiptVer": "1",
+   "contentType": "text/html; charset=utf-8",
+   "cacheControl": "no-store"
+  },
+  "sup file by former id": {
+   "status": 200,
+   "xReceiptVer": "1",
+   "cd": "attachment; filename=\"JY26QAH0003_hx.html\"; filename*=UTF-8''JY26QAH0003_hx.html"
+  }
+ },
+ "ac108": {
+  "frontTwiceIdentical": true,
+  "supDiffersOnlyIssuer": true
+ },
+ "ac109": {
+  "loginUrl": "/login?next=%2Forders%2FJY26QAS0001%2Freceipt",
+  "afterLogin": "/orders/JY26QAS0001/receipt",
+  "unauthDownloadUrlLanded": "/login?next=%2Forders%2FJY26QAS0001%2Freceipt",
+  "unauthDownloaded": false,
+  "apiFile": {
+   "status": 401,
+   "body": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"请先登录\",\"reason\":\"missing\"}}"
+  },
+  "apiReceipt": {
+   "status": 401,
+   "body": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"请先登录\",\"reason\":\"missing\"}}"
+  }
+ }
+}

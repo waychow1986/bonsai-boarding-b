@@ -1,0 +1,1035 @@
+{
+ "A": {
+  "id": "JY26QAS0001",
+  "identical": true,
+  "listIdentical": true,
+  "customerRecordsBefore": 1,
+  "customerRecordsAfter": 1,
+  "before": {
+   "id": "JY26QAS0001",
+   "nursery": "QAS",
+   "orderedOn": "2026-12-20",
+   "checkIn": "2026-12-20",
+   "pickupDate": "2027-01-15",
+   "status": "boarding",
+   "statusLabel": "在养",
+   "formalId": true,
+   "customer": {
+    "name": "陈雨桐",
+    "phone": "13812345678"
+   },
+   "customerRecords": [
+    {
+     "kind": "created",
+     "date": "2026-12-31",
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "formerIds": [],
+   "openedByFormerId": null,
+   "rules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8
+   },
+   "upcomingRules": {
+    "version": "new",
+    "label": "第 2 版口径（2027年3月1日起）",
+    "shortLabel": "第 2 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "custodyFrom": "2027-01-21",
+    "earliestTransferDate": "2027-02-20"
+   },
+   "upcomingRulesV3": {
+    "version": "v3",
+    "label": "第 3 版口径（2027年9月1日起）",
+    "shortLabel": "第 3 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 4,
+    "switchDate": "2027-09-01",
+    "custodyFrom": "2027-01-19",
+    "custodyShiftDays": 0,
+    "earliestTransferDate": "2027-02-18",
+    "transferShiftDays": 0,
+    "custodyDayOnSwitch": 226
+   },
+   "dates": {
+    "awaitingFrom": "2027-01-15",
+    "custodyFrom": "2027-01-23",
+    "custodyFromPlain": "2027-01-23",
+    "earliestTransferDate": "2027-02-22",
+    "earliestTransferDatePlain": "2027-02-22"
+   },
+   "custodyDay": null,
+   "potRules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8,
+    "basis": "today"
+   },
+   "pots": [
+    {
+     "position": 1,
+     "diameterCm": "42",
+     "dailyPrice": "6",
+     "large": true,
+     "largeFromSwitch": false,
+     "multiplier": "1.5",
+     "dailyBase": "9",
+     "dailySurcharged": "18"
+    },
+    {
+     "position": 2,
+     "diameterCm": "30",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    },
+    {
+     "position": 3,
+     "diameterCm": "28",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    }
+   ],
+   "notices": [],
+   "pauses": [],
+   "activePause": null,
+   "moves": [],
+   "void": null,
+   "transfer": null,
+   "transferCheck": null,
+   "checkOut": null,
+   "renewedFrom": null,
+   "renewal": null,
+   "voidedRenewal": null,
+   "chain": [
+    {
+     "id": "JY26QAS0001",
+     "status": "boarding",
+     "statusLabel": "在养",
+     "checkIn": "2026-12-20",
+     "endDate": null,
+     "endReason": null,
+     "pauseCount": 0,
+     "current": true
+    }
+   ],
+   "settlement": null,
+   "jointCheckout": null,
+   "settledAt": null,
+   "noteFacts": {
+    "checkIn": "2026-12-20",
+    "pickupDate": "2027-01-15",
+    "custodyFrom": "2027-01-23",
+    "custodyFromPlain": "2027-01-23",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": null,
+    "transferredBy": null,
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+   },
+   "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": false,
+    "canTransfer": false,
+    "transferDisabledReason": "只有“代管”的单子才能转待处置",
+    "canPause": true,
+    "pauseDisabledReason": null,
+    "canVoid": true,
+    "voidDisabledReason": null,
+    "canMove": true,
+    "moveDisabledReason": null
+   },
+   "receipt": {
+    "canGenerate": true,
+    "disabledReason": null
+   }
+  },
+  "after": {
+   "id": "JY26QAS0001",
+   "nursery": "QAS",
+   "orderedOn": "2026-12-20",
+   "checkIn": "2026-12-20",
+   "pickupDate": "2027-01-15",
+   "status": "boarding",
+   "statusLabel": "在养",
+   "formalId": true,
+   "customer": {
+    "name": "陈雨桐",
+    "phone": "13812345678"
+   },
+   "customerRecords": [
+    {
+     "kind": "created",
+     "date": "2026-12-31",
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "formerIds": [],
+   "openedByFormerId": null,
+   "rules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8
+   },
+   "upcomingRules": {
+    "version": "new",
+    "label": "第 2 版口径（2027年3月1日起）",
+    "shortLabel": "第 2 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "custodyFrom": "2027-01-21",
+    "earliestTransferDate": "2027-02-20"
+   },
+   "upcomingRulesV3": {
+    "version": "v3",
+    "label": "第 3 版口径（2027年9月1日起）",
+    "shortLabel": "第 3 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 4,
+    "switchDate": "2027-09-01",
+    "custodyFrom": "2027-01-19",
+    "custodyShiftDays": 0,
+    "earliestTransferDate": "2027-02-18",
+    "transferShiftDays": 0,
+    "custodyDayOnSwitch": 226
+   },
+   "dates": {
+    "awaitingFrom": "2027-01-15",
+    "custodyFrom": "2027-01-23",
+    "custodyFromPlain": "2027-01-23",
+    "earliestTransferDate": "2027-02-22",
+    "earliestTransferDatePlain": "2027-02-22"
+   },
+   "custodyDay": null,
+   "potRules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8,
+    "basis": "today"
+   },
+   "pots": [
+    {
+     "position": 1,
+     "diameterCm": "42",
+     "dailyPrice": "6",
+     "large": true,
+     "largeFromSwitch": false,
+     "multiplier": "1.5",
+     "dailyBase": "9",
+     "dailySurcharged": "18"
+    },
+    {
+     "position": 2,
+     "diameterCm": "30",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    },
+    {
+     "position": 3,
+     "diameterCm": "28",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    }
+   ],
+   "notices": [],
+   "pauses": [],
+   "activePause": null,
+   "moves": [],
+   "void": null,
+   "transfer": null,
+   "transferCheck": null,
+   "checkOut": null,
+   "renewedFrom": null,
+   "renewal": null,
+   "voidedRenewal": null,
+   "chain": [
+    {
+     "id": "JY26QAS0001",
+     "status": "boarding",
+     "statusLabel": "在养",
+     "checkIn": "2026-12-20",
+     "endDate": null,
+     "endReason": null,
+     "pauseCount": 0,
+     "current": true
+    }
+   ],
+   "settlement": null,
+   "jointCheckout": null,
+   "settledAt": null,
+   "noteFacts": {
+    "checkIn": "2026-12-20",
+    "pickupDate": "2027-01-15",
+    "custodyFrom": "2027-01-23",
+    "custodyFromPlain": "2027-01-23",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": null,
+    "transferredBy": null,
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+   },
+   "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": false,
+    "canTransfer": false,
+    "transferDisabledReason": "只有“代管”的单子才能转待处置",
+    "canPause": true,
+    "pauseDisabledReason": null,
+    "canVoid": true,
+    "voidDisabledReason": null,
+    "canMove": true,
+    "moveDisabledReason": null
+   },
+   "receipt": {
+    "canGenerate": true,
+    "disabledReason": null
+   }
+  }
+ },
+ "D": {
+  "id": "JY26QAS0003",
+  "identical": true,
+  "listIdentical": true,
+  "customerRecordsBefore": 1,
+  "customerRecordsAfter": 1,
+  "before": {
+   "id": "JY26QAS0003",
+   "nursery": "QAS",
+   "orderedOn": "2026-09-02",
+   "checkIn": "2026-09-02",
+   "pickupDate": "2026-10-01",
+   "status": "pending_disposal",
+   "statusLabel": "待处置",
+   "formalId": true,
+   "customer": {
+    "name": "孙浩然",
+    "phone": "18611112222"
+   },
+   "customerRecords": [
+    {
+     "kind": "created",
+     "date": "2026-12-31",
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "formerIds": [],
+   "openedByFormerId": null,
+   "rules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8
+   },
+   "upcomingRules": null,
+   "upcomingRulesV3": null,
+   "dates": {
+    "awaitingFrom": "2026-10-01",
+    "custodyFrom": "2026-10-09",
+    "custodyFromPlain": "2026-10-09",
+    "earliestTransferDate": "2026-11-08",
+    "earliestTransferDatePlain": "2026-11-08"
+   },
+   "custodyDay": null,
+   "potRules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8,
+    "basis": "today"
+   },
+   "pots": [
+    {
+     "position": 1,
+     "diameterCm": "55",
+     "dailyPrice": "6",
+     "large": true,
+     "largeFromSwitch": false,
+     "multiplier": "1.5",
+     "dailyBase": "9",
+     "dailySurcharged": "18"
+    },
+    {
+     "position": 2,
+     "diameterCm": "48",
+     "dailyPrice": "6",
+     "large": true,
+     "largeFromSwitch": false,
+     "multiplier": "1.5",
+     "dailyBase": "9",
+     "dailySurcharged": "18"
+    },
+    {
+     "position": 3,
+     "diameterCm": "30",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    },
+    {
+     "position": 4,
+     "diameterCm": "22",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    }
+   ],
+   "notices": [
+    {
+     "id": "133",
+     "date": "2026-10-05",
+     "recordedBy": {
+      "name": "核验前台"
+     },
+     "recordedAt": "2026-12-31T11:56:03.614Z",
+     "countsForTransfer": true
+    },
+    {
+     "id": "134",
+     "date": "2026-10-12",
+     "recordedBy": {
+      "name": "核验前台"
+     },
+     "recordedAt": "2026-12-31T11:56:03.627Z",
+     "countsForTransfer": true
+    }
+   ],
+   "pauses": [],
+   "activePause": null,
+   "moves": [],
+   "void": null,
+   "transfer": {
+    "date": "2026-12-31",
+    "by": {
+     "name": "核验主管"
+    }
+   },
+   "transferCheck": null,
+   "checkOut": null,
+   "renewedFrom": null,
+   "renewal": null,
+   "voidedRenewal": null,
+   "chain": [
+    {
+     "id": "JY26QAS0003",
+     "status": "pending_disposal",
+     "statusLabel": "待处置",
+     "checkIn": "2026-09-02",
+     "endDate": null,
+     "endReason": null,
+     "pauseCount": 0,
+     "current": true
+    }
+   ],
+   "settlement": null,
+   "jointCheckout": null,
+   "settledAt": null,
+   "noteFacts": {
+    "checkIn": "2026-09-02",
+    "pickupDate": "2026-10-01",
+    "custodyFrom": "2026-10-09",
+    "custodyFromPlain": "2026-10-09",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": "2026-12-31",
+    "transferredBy": {
+     "name": "核验主管"
+    },
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+   },
+   "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": true,
+    "canTransfer": false,
+    "transferDisabledReason": "只有“代管”的单子才能转待处置",
+    "canPause": false,
+    "pauseDisabledReason": "该单当前状态是“待处置”，不能登记参展暂停（只受理在养、待取、代管的单子）",
+    "canVoid": true,
+    "voidDisabledReason": null,
+    "canMove": true,
+    "moveDisabledReason": null
+   },
+   "receipt": {
+    "canGenerate": true,
+    "disabledReason": null
+   }
+  },
+  "after": {
+   "id": "JY26QAS0003",
+   "nursery": "QAS",
+   "orderedOn": "2026-09-02",
+   "checkIn": "2026-09-02",
+   "pickupDate": "2026-10-01",
+   "status": "pending_disposal",
+   "statusLabel": "待处置",
+   "formalId": true,
+   "customer": {
+    "name": "孙浩然",
+    "phone": "18611112222"
+   },
+   "customerRecords": [
+    {
+     "kind": "created",
+     "date": "2026-12-31",
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "formerIds": [],
+   "openedByFormerId": null,
+   "rules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8
+   },
+   "upcomingRules": null,
+   "upcomingRulesV3": null,
+   "dates": {
+    "awaitingFrom": "2026-10-01",
+    "custodyFrom": "2026-10-09",
+    "custodyFromPlain": "2026-10-09",
+    "earliestTransferDate": "2026-11-08",
+    "earliestTransferDatePlain": "2026-11-08"
+   },
+   "custodyDay": null,
+   "potRules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8,
+    "basis": "today"
+   },
+   "pots": [
+    {
+     "position": 1,
+     "diameterCm": "55",
+     "dailyPrice": "6",
+     "large": true,
+     "largeFromSwitch": false,
+     "multiplier": "1.5",
+     "dailyBase": "9",
+     "dailySurcharged": "18"
+    },
+    {
+     "position": 2,
+     "diameterCm": "48",
+     "dailyPrice": "6",
+     "large": true,
+     "largeFromSwitch": false,
+     "multiplier": "1.5",
+     "dailyBase": "9",
+     "dailySurcharged": "18"
+    },
+    {
+     "position": 3,
+     "diameterCm": "30",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    },
+    {
+     "position": 4,
+     "diameterCm": "22",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    }
+   ],
+   "notices": [
+    {
+     "id": "133",
+     "date": "2026-10-05",
+     "recordedBy": {
+      "name": "核验前台"
+     },
+     "recordedAt": "2026-12-31T11:56:03.614Z",
+     "countsForTransfer": true
+    },
+    {
+     "id": "134",
+     "date": "2026-10-12",
+     "recordedBy": {
+      "name": "核验前台"
+     },
+     "recordedAt": "2026-12-31T11:56:03.627Z",
+     "countsForTransfer": true
+    }
+   ],
+   "pauses": [],
+   "activePause": null,
+   "moves": [],
+   "void": null,
+   "transfer": {
+    "date": "2026-12-31",
+    "by": {
+     "name": "核验主管"
+    }
+   },
+   "transferCheck": null,
+   "checkOut": null,
+   "renewedFrom": null,
+   "renewal": null,
+   "voidedRenewal": null,
+   "chain": [
+    {
+     "id": "JY26QAS0003",
+     "status": "pending_disposal",
+     "statusLabel": "待处置",
+     "checkIn": "2026-09-02",
+     "endDate": null,
+     "endReason": null,
+     "pauseCount": 0,
+     "current": true
+    }
+   ],
+   "settlement": null,
+   "jointCheckout": null,
+   "settledAt": null,
+   "noteFacts": {
+    "checkIn": "2026-09-02",
+    "pickupDate": "2026-10-01",
+    "custodyFrom": "2026-10-09",
+    "custodyFromPlain": "2026-10-09",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": "2026-12-31",
+    "transferredBy": {
+     "name": "核验主管"
+    },
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+   },
+   "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": true,
+    "canTransfer": false,
+    "transferDisabledReason": "只有“代管”的单子才能转待处置",
+    "canPause": false,
+    "pauseDisabledReason": "该单当前状态是“待处置”，不能登记参展暂停（只受理在养、待取、代管的单子）",
+    "canVoid": true,
+    "voidDisabledReason": null,
+    "canMove": true,
+    "moveDisabledReason": null
+   },
+   "receipt": {
+    "canGenerate": true,
+    "disabledReason": null
+   }
+  }
+ },
+ "J": {
+  "id": "JY26QAH0003",
+  "identical": true,
+  "listIdentical": true,
+  "customerRecordsBefore": 1,
+  "customerRecordsAfter": 1,
+  "before": {
+   "id": "JY26QAH0003",
+   "nursery": "QAH",
+   "orderedOn": "2026-12-10",
+   "checkIn": "2026-12-10",
+   "pickupDate": "2027-01-20",
+   "status": "boarding",
+   "statusLabel": "在养",
+   "formalId": true,
+   "customer": {
+    "name": "吴佳怡",
+    "phone": "13600002468"
+   },
+   "customerRecords": [
+    {
+     "kind": "created",
+     "date": "2026-12-31",
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "formerIds": [
+    "JY26QAS0010"
+   ],
+   "openedByFormerId": null,
+   "rules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8
+   },
+   "upcomingRules": {
+    "version": "new",
+    "label": "第 2 版口径（2027年3月1日起）",
+    "shortLabel": "第 2 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "custodyFrom": "2027-01-26",
+    "earliestTransferDate": "2027-02-25"
+   },
+   "upcomingRulesV3": {
+    "version": "v3",
+    "label": "第 3 版口径（2027年9月1日起）",
+    "shortLabel": "第 3 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 4,
+    "switchDate": "2027-09-01",
+    "custodyFrom": "2027-01-24",
+    "custodyShiftDays": 0,
+    "earliestTransferDate": "2027-02-23",
+    "transferShiftDays": 0,
+    "custodyDayOnSwitch": 221
+   },
+   "dates": {
+    "awaitingFrom": "2027-01-20",
+    "custodyFrom": "2027-01-28",
+    "custodyFromPlain": "2027-01-28",
+    "earliestTransferDate": "2027-02-27",
+    "earliestTransferDatePlain": "2027-02-27"
+   },
+   "custodyDay": null,
+   "potRules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8,
+    "basis": "today"
+   },
+   "pots": [
+    {
+     "position": 1,
+     "diameterCm": "32",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    },
+    {
+     "position": 2,
+     "diameterCm": "18",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    }
+   ],
+   "notices": [],
+   "pauses": [],
+   "activePause": null,
+   "moves": [
+    {
+     "date": "2026-12-31",
+     "from": "QAS",
+     "to": "QAH",
+     "oldId": "JY26QAS0010",
+     "newId": "JY26QAH0003",
+     "idChanged": true,
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "void": null,
+   "transfer": null,
+   "transferCheck": null,
+   "checkOut": null,
+   "renewedFrom": null,
+   "renewal": null,
+   "voidedRenewal": null,
+   "chain": [
+    {
+     "id": "JY26QAH0003",
+     "status": "boarding",
+     "statusLabel": "在养",
+     "checkIn": "2026-12-10",
+     "endDate": null,
+     "endReason": null,
+     "pauseCount": 0,
+     "current": true
+    }
+   ],
+   "settlement": null,
+   "jointCheckout": null,
+   "settledAt": null,
+   "noteFacts": {
+    "checkIn": "2026-12-10",
+    "pickupDate": "2027-01-20",
+    "custodyFrom": "2027-01-28",
+    "custodyFromPlain": "2027-01-28",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": null,
+    "transferredBy": null,
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+   },
+   "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": false,
+    "canTransfer": false,
+    "transferDisabledReason": "只有“代管”的单子才能转待处置",
+    "canPause": true,
+    "pauseDisabledReason": null,
+    "canVoid": true,
+    "voidDisabledReason": null,
+    "canMove": true,
+    "moveDisabledReason": null
+   },
+   "receipt": {
+    "canGenerate": true,
+    "disabledReason": null
+   }
+  },
+  "after": {
+   "id": "JY26QAH0003",
+   "nursery": "QAH",
+   "orderedOn": "2026-12-10",
+   "checkIn": "2026-12-10",
+   "pickupDate": "2027-01-20",
+   "status": "boarding",
+   "statusLabel": "在养",
+   "formalId": true,
+   "customer": {
+    "name": "吴佳怡",
+    "phone": "13600002468"
+   },
+   "customerRecords": [
+    {
+     "kind": "created",
+     "date": "2026-12-31",
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "formerIds": [
+    "JY26QAS0010"
+   ],
+   "openedByFormerId": null,
+   "rules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8
+   },
+   "upcomingRules": {
+    "version": "new",
+    "label": "第 2 版口径（2027年3月1日起）",
+    "shortLabel": "第 2 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 6,
+    "custodyFrom": "2027-01-26",
+    "earliestTransferDate": "2027-02-25"
+   },
+   "upcomingRulesV3": {
+    "version": "v3",
+    "label": "第 3 版口径（2027年9月1日起）",
+    "shortLabel": "第 3 版口径",
+    "largePotCm": "35",
+    "custodyNthDay": 4,
+    "switchDate": "2027-09-01",
+    "custodyFrom": "2027-01-24",
+    "custodyShiftDays": 0,
+    "earliestTransferDate": "2027-02-23",
+    "transferShiftDays": 0,
+    "custodyDayOnSwitch": 221
+   },
+   "dates": {
+    "awaitingFrom": "2027-01-20",
+    "custodyFrom": "2027-01-28",
+    "custodyFromPlain": "2027-01-28",
+    "earliestTransferDate": "2027-02-27",
+    "earliestTransferDatePlain": "2027-02-27"
+   },
+   "custodyDay": null,
+   "potRules": {
+    "version": "original",
+    "label": "原口径（2027年3月1日前）",
+    "shortLabel": "原口径",
+    "largePotCm": "40",
+    "custodyNthDay": 8,
+    "basis": "today"
+   },
+   "pots": [
+    {
+     "position": 1,
+     "diameterCm": "32",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    },
+    {
+     "position": 2,
+     "diameterCm": "18",
+     "dailyPrice": "4",
+     "large": false,
+     "largeFromSwitch": false,
+     "multiplier": "1",
+     "dailyBase": "4",
+     "dailySurcharged": "8"
+    }
+   ],
+   "notices": [],
+   "pauses": [],
+   "activePause": null,
+   "moves": [
+    {
+     "date": "2026-12-31",
+     "from": "QAS",
+     "to": "QAH",
+     "oldId": "JY26QAS0010",
+     "newId": "JY26QAH0003",
+     "idChanged": true,
+     "by": {
+      "name": "核验前台"
+     }
+    }
+   ],
+   "void": null,
+   "transfer": null,
+   "transferCheck": null,
+   "checkOut": null,
+   "renewedFrom": null,
+   "renewal": null,
+   "voidedRenewal": null,
+   "chain": [
+    {
+     "id": "JY26QAH0003",
+     "status": "boarding",
+     "statusLabel": "在养",
+     "checkIn": "2026-12-10",
+     "endDate": null,
+     "endReason": null,
+     "pauseCount": 0,
+     "current": true
+    }
+   ],
+   "settlement": null,
+   "jointCheckout": null,
+   "settledAt": null,
+   "noteFacts": {
+    "checkIn": "2026-12-10",
+    "pickupDate": "2027-01-20",
+    "custodyFrom": "2027-01-28",
+    "custodyFromPlain": "2027-01-28",
+    "custodyShifted": false,
+    "custodyDay": null,
+    "custodyPauseNote": false,
+    "transferEligible": false,
+    "transferredOn": null,
+    "transferredBy": null,
+    "checkedOutOn": null,
+    "renewedTo": null,
+    "renewedOn": null,
+    "voidedOn": null,
+    "voidedBy": null
+   },
+   "actions": {
+    "canCheckOut": true,
+    "canNotice": true,
+    "canRenew": false,
+    "canTransfer": false,
+    "transferDisabledReason": "只有“代管”的单子才能转待处置",
+    "canPause": true,
+    "pauseDisabledReason": null,
+    "canVoid": true,
+    "voidDisabledReason": null,
+    "canMove": true,
+    "moveDisabledReason": null
+   },
+   "receipt": {
+    "canGenerate": true,
+    "disabledReason": null
+   }
+  }
+ }
+}

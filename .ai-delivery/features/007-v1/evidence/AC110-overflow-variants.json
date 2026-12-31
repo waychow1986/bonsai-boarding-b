@@ -1,0 +1,80 @@
+{
+ "orders": {
+  "P1": "JY26QAS0016",
+  "P2": "JY26QAS0017",
+  "P3": "JY26QAS0018",
+  "P4": "JY26QAS0019"
+ },
+ "results": {
+  "P1-screen": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": []
+  },
+  "P1-print": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": [],
+   "diameters": [
+    100,
+    60,
+    50,
+    32.5
+   ]
+  },
+  "P2-screen": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": []
+  },
+  "P2-print": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": [],
+   "diameters": [
+    120.75,
+    42,
+    38,
+    32.5
+   ]
+  },
+  "P3-screen": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": []
+  },
+  "P3-print": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": [],
+   "diameters": [
+    100.5,
+    80,
+    60,
+    45.5,
+    30,
+    28
+   ]
+  },
+  "P4-screen": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": []
+  },
+  "P4-print": {
+   "receiptW": 264.5625,
+   "scrollW": 265,
+   "overflowingSpans": [],
+   "diameters": [
+    42,
+    36,
+    32.5,
+    32.5,
+    28.5,
+    26.5,
+    24.5,
+    22.5
+   ]
+  }
+ }
+}
