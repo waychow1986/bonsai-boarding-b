@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按批准的编码计划实现寄养交接凭条：详情页入口、凭条页（打印 76 毫米 / 3 毫米）、下载 {单号}_hx.html、两个凭条接口（财务 403、已结束/已作废 409、浏览器打开下载地址转回凭条页）与 OrderDetail.receipt。在 Agent Pod 中运行了：静态检查与构建通过（约 4 秒）；单元测试 205 条通过（约 1 秒，新增 14 条）；集成测试 171 条通过（约 77 秒，新增 15 条，连 dev 库）；新写的端到端 tests/e2e/receipt.spec.mjs 16 条对着 localhost 服务连续两次通过（约 12 秒/次）；另跑了受详情页改动影响的 6 个已有端到端文件（26 条通过）与冒烟集的过滤条件（15 条通过）。没有运行全量端到端，也没有在测试环境验证（由平台准备测试环境时执行）；实体打印机输出与日志内容（AC-107）按计划 6.7 只由开发者测试证明。",
+  "asks": [],
+  "outputs": [
+    "src/domain/rules.mjs",
+    "src/domain/receipt.mjs",
+    "src/server/receipt-api.mjs",
+    "src/server/app.mjs",
+    "src/server/api.mjs",
+    "public/receipt.css",
+    "public/receipt.html",
+    "public/receipt.js",
+    "public/order.js",
+    "public/app.css",
+    "tests/unit/receipt.test.mjs",
+    "tests/integration/receipt.test.mjs",
+    "tests/e2e/receipt.spec.mjs",
+    "docs/api.md",
+    "README.md",
+    ".ai-delivery/features/007-v1/reports/implementation.md",
+    ".ai-delivery/features/007-v1/reports/screenshots/"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "凭条页页头下写说明“按寄养单现在的数据生成，系统不另存凭条；可以重复打印、下载。”，右侧两张说明卡（“打印”“下载留底”，含文件名）与提示“客户电话在凭条、打印出的纸和下载的文件上都只显示前 3 位和后 4 位。”",
+        "note": "规格 3.8 辅助显示，文字取已批准原型 receipt.js，去掉原型专用链接；打印时不出现"
+      },
+      {
+        "title": "凭条页上凭条外有浅灰纸样外框与“← 76 毫米 →”标尺",
+        "note": "取原型 app.css 的 .paper-frame/.ruler；打印时去掉"
+      },
+      {
+        "title": "不能生成的说明页另写一行说明：财务为“财务账号只能查看寄养单。”，已结束/已作废为“在养、待取、代管、待处置的寄养单才能生成交接凭条。”；单号不存在页写“请核对单号。”",
+        "note": "按编码计划 5.2，文字取原型 receipt.js"
+      },
+      {
+        "title": "凭条与下载文件上“盆径（厘米）”名称在“盆径”后换行",
+        "note": "与原型 receiptHtml 相同；名称列 17 毫米放不下一行"
+      },
+      {
+        "title": "页面标题：凭条页“交接凭条 {单号} · 盆栽寄养”，不能生成时“不能生成交接凭条 · 盆栽寄养”，单号不存在时“没有找到寄养单 · 盆栽寄养”；下载文件标题“寄养交接单 {单号}”",
+        "note": "前两个与下载文件标题按编码计划；单号不存在的标题按原型"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}

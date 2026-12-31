@@ -1,0 +1,22 @@
+{
+  "developerSetupCommands": [
+    "npm ci --no-audit --no-fund"
+  ],
+  "developerValidationCommands": {
+    "staticAnalysis": [
+      "git ls-files -z '*.mjs' '*.js' | xargs -0 -r -n1 node --check"
+    ],
+    "build": [
+      "node --input-type=module -e \"await import('./src/server/app.mjs')\""
+    ],
+    "developerTests": [
+      "node --test tests/orders.test.mjs tests/unit/"
+    ],
+    "integrationTests": [
+      "node --test --test-concurrency=1 tests/integration/"
+    ],
+    "functionalTests": [
+      "npm ci --no-audit --no-fund && npx playwright test -c tests/e2e/playwright.config.mjs"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+ "Q1-1440": {
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "hScroll": false
+ },
+ "R1-1440": {
+  "docScrollW": 1440,
+  "innerW": 1440,
+  "hScroll": false
+ },
+ "Q1-390": {
+  "docScrollW": 390,
+  "innerW": 390,
+  "hScroll": false
+ },
+ "R1-390": {
+  "docScrollW": 390,
+  "innerW": 390,
+  "hScroll": false
+ }
+}

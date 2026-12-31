@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as api from './api.mjs';
 import * as joint from './joint-api.mjs';
 import * as statement from './statement-api.mjs';
+import * as receipt from './receipt-api.mjs';
 import { clearSessionCookie, resolveSession, SESSION_COOKIE } from './auth.mjs';
 import { createClock } from './clock.mjs';
 import { HttpError, parseCookies, parseQuery, readJsonBody, SECURITY_HEADERS, sendError, sendJson } from './http.mjs';
@@ -45,6 +46,15 @@ const API_ROUTES = [
     query: api.EXPORT_QUERY, handler: api.exportOrdersHandler,
   },
   { method: 'GET', path: new RegExp(`^/api/orders/${ID}$`), name: '/api/orders/:id', handler: api.getOrderHandler },
+  // 007 交接凭条（编码计划 4.2～4.4）：角色、查询参数与状态都在处理函数里判断（D1）
+  {
+    method: 'GET', path: new RegExp(`^/api/orders/${ID}/receipt$`), name: '/api/orders/:id/receipt',
+    queryInHandler: true, handler: receipt.getReceiptHandler,
+  },
+  {
+    method: 'GET', path: new RegExp(`^/api/orders/${ID}/receipt/file$`), name: '/api/orders/:id/receipt/file',
+    queryInHandler: true, htmlFallback: 'receipt', handler: receipt.getReceiptFileHandler,
+  },
   op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/customer$`), name: '/api/orders/:id/customer', body: true, handler: api.postCustomerHandler }),
   op({ method: 'POST', path: new RegExp(`^/api/orders/${ID}/notices$`), name: '/api/orders/:id/notices', body: true, handler: api.postNoticeHandler }),
   op({
@@ -104,6 +114,7 @@ const PAGE_ROUTES = [
   { path: new RegExp(`^/orders/${ID}$`), name: '/orders/:id', file: 'order.html' },
   { path: /^\/statements$/, name: '/statements', file: 'statement.html' },
   { path: new RegExp(`^/orders/${ID}/together$`), name: '/orders/:id/together', file: 'together.html' },
+  { path: new RegExp(`^/orders/${ID}/receipt$`), name: '/orders/:id/receipt', file: 'receipt.html' },
 ];
 
 async function health(ctx) {
@@ -157,6 +168,31 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
       ctx.params.id = id;
     }
     if (match[2] !== undefined) ctx.params.pauseId = match[2];
+    if (!route.htmlFallback || !(req.headers.accept || '').includes('text/html')) return runApi(req, res, url, route, ctx, time);
+    // 007 编码计划 4.4：浏览器直接打开凭条下载地址、不能给文件时转回凭条页（单号不存在、财务、已结束、已作废）或登录页
+    try {
+      return await runApi(req, res, url, route, ctx, time);
+    } catch (err) {
+      if (!(err instanceof HttpError) || res.headersSent) throw err;
+      const page = `/orders/${encodeURIComponent(ctx.params.id)}/receipt`;
+      if (['ORDER_NOT_FOUND', 'FORBIDDEN_ROLE', 'ORDER_STATE_CONFLICT'].includes(err.code)) {
+        res.writeHead(303, { ...SECURITY_HEADERS, Location: page });
+        return res.end();
+      }
+      if (err.code === 'UNAUTHENTICATED') {
+        const expired = err.extra.reason === 'expired';
+        res.writeHead(302, {
+          ...SECURITY_HEADERS,
+          Location: `/login?next=${encodeURIComponent(page)}${expired ? '&reason=expired' : ''}`,
+          ...(expired ? { 'Set-Cookie': clearSessionCookie() } : {}),
+        });
+        return res.end();
+      }
+      throw err;
+    }
+  }
+
+  async function runApi(req, res, url, route, ctx, time) {
     const session = await sessionFor(req, time.now);
     ctx.sessionToken = session.token;
     if (route.auth !== false) {
@@ -181,7 +217,9 @@ export function createApp({ pool, timeZone = 'Asia/Shanghai', testClockToken = n
         throw denial;
       }
     }
-    ctx.query = parseQuery(url.searchParams, route.query ?? []);
+    // queryInHandler（007 D1）：路由层不解析查询参数，由处理函数在角色检查之后调用 parseQuery
+    if (route.queryInHandler) ctx.searchParams = url.searchParams;
+    else ctx.query = parseQuery(url.searchParams, route.query ?? []);
     if (route.body) ctx.body = await readJsonBody(req);
     const out = await route.handler(ctx);
     // 原样字节（导出文件）：沿用安全响应头

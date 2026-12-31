@@ -1,0 +1,40 @@
+{
+ "A": {
+  "id": "JY26QAS0001",
+  "printCalls": 1,
+  "pageRules": [
+   "@page { size: 76mm 297mm; margin: 3mm; }"
+  ],
+  "topbarVisible": false,
+  "navVisible": false,
+  "receiptVisible": true,
+  "visibleTextsOutsideReceipt": [],
+  "receiptW": 264.5625,
+  "scrollW": 265,
+  "clientW": 265,
+  "keepTop": 0,
+  "keepBottom": 140.453125,
+  "cutTop": 155.5625,
+  "giveTop": 164.109375,
+  "overflowers": 0
+ },
+ "E": {
+  "id": "JY26QAS0004",
+  "printCalls": 1,
+  "pageRules": [
+   "@page { size: 76mm 297mm; margin: 3mm; }"
+  ],
+  "topbarVisible": false,
+  "navVisible": false,
+  "receiptVisible": true,
+  "visibleTextsOutsideReceipt": [],
+  "receiptW": 264.5625,
+  "scrollW": 265,
+  "clientW": 265,
+  "keepTop": 0,
+  "keepBottom": 192.765625,
+  "cutTop": 207.875,
+  "giveTop": 216.421875,
+  "overflowers": 0
+ }
+}

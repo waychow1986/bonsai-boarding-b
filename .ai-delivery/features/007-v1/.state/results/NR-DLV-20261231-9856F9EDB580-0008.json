@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出寄养交接凭条的规格：详情页入口、单独凭条页、留存联与客户联内容、76 毫米打印、{单号}_hx.html 下载、客户电话脱敏、财务与已结束/已作废单子的拒绝说明，意图 AC1～AC9 逐条对应，原型答案 R1～R8 已写入，没有待人决定的问题。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/007-v1/spec.md"
+  ]
+}

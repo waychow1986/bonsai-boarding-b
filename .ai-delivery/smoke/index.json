@@ -7,7 +7,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-194A8BF0C014"
     },
-    "lastSeconds" : 6
+    "lastSeconds" : 7
   }, {
     "id" : "SMK-002",
     "title" : "转待处置起始日与记录（AC10、AC-111）",
@@ -31,7 +31,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-264F22F05DC8"
     },
-    "lastSeconds" : 3
+    "lastSeconds" : 2
   }, {
     "id" : "SMK-005",
     "title" : "004 AC11 新建时登记客户信息",
@@ -55,7 +55,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-3CAA87C72BC1"
     },
-    "lastSeconds" : 4
+    "lastSeconds" : 5
   }, {
     "id" : "SMK-008",
     "title" : "005 几张单一起结账（joint.spec）",
@@ -63,7 +63,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-3CAA87C72BC1"
     },
-    "lastSeconds" : 6
+    "lastSeconds" : 7
   }, {
     "id" : "SMK-009",
     "title" : "006 AC-4、AC-105",
@@ -71,13 +71,29 @@
     "source" : {
       "deliveryId" : "DLV-20261229-2F9DCA59CB70"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 3
   }, {
     "id" : "SMK-010",
     "title" : "006 AC-1、AC-2、AC-102",
     "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"006 AC-1\"",
     "source" : {
       "deliveryId" : "DLV-20261229-2F9DCA59CB70"
+    },
+    "lastSeconds" : 12
+  }, {
+    "id" : "SMK-011",
+    "title" : "007 AC1 前台或主管在可生成状态下打开交接凭条",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"007 AC1 \"",
+    "source" : {
+      "deliveryId" : "DLV-20261231-9856F9EDB580"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-012",
+    "title" : "007 AC5 下载文件名与内容",
+    "command" : "npx playwright test -c tests/e2e/playwright.config.mjs -g \"007 AC5 \"",
+    "source" : {
+      "deliveryId" : "DLV-20261231-9856F9EDB580"
     },
     "lastSeconds" : null
   } ]

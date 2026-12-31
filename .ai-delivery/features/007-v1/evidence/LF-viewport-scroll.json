@@ -1,0 +1,66 @@
+{
+ "list-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "detail-open-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "detail-closed-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "detail-voided-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "receipt-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "receipt-18-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "receipt-denied-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "receipt-notfound-1440": {
+  "docScrollW": 1440,
+  "vw": 1440
+ },
+ "list-390": {
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "detail-open-390": {
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "detail-closed-390": {
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "detail-voided-390": {
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "receipt-390": {
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "receipt-18-390": {
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "receipt-denied-390": {
+  "docScrollW": 390,
+  "vw": 390
+ },
+ "receipt-notfound-390": {
+  "docScrollW": 390,
+  "vw": 390
+ }
+}

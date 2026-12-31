@@ -75,6 +75,13 @@
     else if (isOpen && isFront) voidButton = h('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'void-note' }, '作废');
     // 005 FR-040：能登记出园的单子在“登记出园”旁多一个“一起结账”（财务没有）
     const togetherLink = a.canCheckOut && !fin ? h('a', { class: 'btn', href: `/orders/${encodeURIComponent(o.id)}/together` }, '一起结账') : null;
+    // 007 FR-001～FR-004：生成交接凭条。可否点击按 o.receipt（只看状态）；财务不显示按钮与说明
+    let receiptEntry = null;
+    if (!fin) {
+      receiptEntry = o.receipt.canGenerate
+        ? h('a', { class: 'btn primary', href: `/orders/${encodeURIComponent(o.id)}/receipt` }, '生成交接凭条')
+        : h('button', { class: 'btn', type: 'button', disabled: true, 'aria-describedby': 'receipt-note' }, '生成交接凭条');
+    }
     append(app, [
       h('div', { class: 'small' }, h('a', { href: listUrl() }, '← 返回列表')),
       h('div', { class: 'page-head mt8' },
@@ -84,12 +91,14 @@
           // 005 FR-050、LF-017：财务只读，写在一级标题下方
           fin ? h('div', { class: 'small muted', role: 'note' }, '财务账号只能查看，不能办理寄养单的操作') : null),
         h('div', { class: 'head-actions' },
+          receiptEntry,
           a.canMove ? h('button', { class: 'btn', type: 'button', onclick: () => moveDialog(o) }, '转苗圃') : null,
           voidButton,
           a.canRenew ? h('button', { class: 'btn', type: 'button', onclick: () => renewDialog(o) }, '续寄') : null,
           togetherLink,
           a.canCheckOut ? h('button', { class: 'btn primary', type: 'button', onclick: () => checkoutDialog(o) }, '登记出园') : null)),
       isOpen && isFront ? h('div', { class: 'small muted head-note', id: 'void-note' }, a.voidDisabledReason) : null,
+      !fin && !o.receipt.canGenerate ? h('div', { class: 'small muted head-note', id: 'receipt-note' }, o.receipt.disabledReason) : null,
     ]);
 
     // 005 FR-048、LF-016：一起结账的单子在页头下方、两栏之上有“一起结账 {编号}”一节

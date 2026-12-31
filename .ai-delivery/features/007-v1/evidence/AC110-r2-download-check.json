@@ -1,0 +1,30 @@
+{
+ "Q1": {
+  "id": "JY26QAS0020",
+  "filename": "JY26QAS0020_hx.html",
+  "rcptW": 264.5625,
+  "maxTextOverRight": -3.77,
+  "cells": 24
+ },
+ "N2": {
+  "id": "JY26QAS0015",
+  "filename": "JY26QAS0015_hx.html",
+  "rcptW": 264.5625,
+  "maxTextOverRight": -3.77,
+  "cells": 36
+ },
+ "R1": {
+  "id": "JY26QAS0023",
+  "filename": "JY26QAS0023_hx.html",
+  "rcptW": 264.5625,
+  "maxTextOverRight": -3.77,
+  "cells": 36
+ },
+ "R3": {
+  "id": "JY26QAS0025",
+  "filename": "JY26QAS0025_hx.html",
+  "rcptW": 264.5625,
+  "maxTextOverRight": -3.77,
+  "cells": 24
+ }
+}

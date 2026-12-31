@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按第二轮计划审查意见修订 plan.md：两个凭条接口的判断顺序改为登录 → 单号是否存在 → 角色 → 查询参数 → 状态（处理函数在角色检查之后调用现有 parseQuery），财务带查询参数仍得 403，与现有接口约定一致，并补了断言这一顺序的集成用例；已有测试仍不改。",
+  "asks": [],
+  "outputs": [".ai-delivery/features/007-v1/plan.md"],
+  "narrowings": []
+}

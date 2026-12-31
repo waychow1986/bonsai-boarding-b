@@ -1,0 +1,94 @@
+{
+ "order": "JY26QAS0001",
+ "fullPhone": "13812345678",
+ "pageResponses": [
+  {
+   "url": "/orders/JY26QAS0001/receipt",
+   "status": 200,
+   "hasFull": false,
+   "hasMasked": false
+  },
+  {
+   "url": "/static/app.css",
+   "status": 200,
+   "hasFull": false,
+   "hasMasked": false
+  },
+  {
+   "url": "/static/app.js",
+   "status": 200,
+   "hasFull": false,
+   "hasMasked": false
+  },
+  {
+   "url": "/static/receipt.css",
+   "status": 200,
+   "hasFull": false,
+   "hasMasked": false
+  },
+  {
+   "url": "/static/receipt.js",
+   "status": 200,
+   "hasFull": false,
+   "hasMasked": false
+  },
+  {
+   "url": "/api/me",
+   "status": 200,
+   "hasFull": false,
+   "hasMasked": false
+  },
+  {
+   "url": "/api/orders/JY26QAS0001/receipt",
+   "status": 200,
+   "hasFull": false,
+   "hasMasked": true
+  }
+ ],
+ "pageHtmlContainsFull": false,
+ "pageHtmlContainsMasked": true,
+ "printMediaTextContainsFull": false,
+ "printMediaTextContainsMasked": true,
+ "receiptApi": {
+  "status": 200,
+  "body": {
+   "id": "JY26QAS0001",
+   "openedByFormerId": null,
+   "status": "boarding",
+   "statusLabel": "在养",
+   "fileName": "JY26QAS0001_hx.html",
+   "downloadUrl": "/api/orders/JY26QAS0001/receipt/file",
+   "receipt": {
+    "id": "JY26QAS0001",
+    "pickupDate": "2027-01-15",
+    "checkIn": "2026-12-20",
+    "nursery": "QAS",
+    "customer": {
+     "name": "陈雨桐",
+     "phone": "138****5678"
+    },
+    "potCount": 3,
+    "pots": [
+     {
+      "position": 1,
+      "diameterCm": "42"
+     },
+     {
+      "position": 2,
+      "diameterCm": "30"
+     },
+     {
+      "position": 3,
+      "diameterCm": "28"
+     }
+    ],
+    "issuedOn": "2026-12-31",
+    "issuedBy": {
+     "name": "核验前台"
+    }
+   }
+  }
+ },
+ "downloadedFileContainsFull": false,
+ "downloadedFileContainsMasked": true
+}

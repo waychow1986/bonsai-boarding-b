@@ -1,0 +1,42 @@
+{
+ "receipt?a": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}"
+ },
+ "receipt/file?a": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}"
+ },
+ "receipt?=x": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数  不合要求：不认识的参数\",\"param\":\"\",\"reason\":\"不认识的参数\"}}"
+ },
+ "receipt/file?=x": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数  不合要求：不认识的参数\",\"param\":\"\",\"reason\":\"不认识的参数\"}}"
+ },
+ "receipt?&": {
+  "status": 200,
+  "body": "{\"id\":\"JY26QAS0001\",\"openedByFormerId\":null,\"status\":\"boarding\",\"statusLabel\":\"在养\",\"fileName\":\"JY26QAS0001_hx.html\",\"downloadUrl\":\"/api/orders/JY26QAS0001/recei"
+ },
+ "receipt/file?&": {
+  "status": 200,
+  "body": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inli"
+ },
+ "receipt?a=": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}"
+ },
+ "receipt/file?a=": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 a 不合要求：不认识的参数\",\"param\":\"a\",\"reason\":\"不认识的参数\"}}"
+ },
+ "receipt?%E5%8D%95%E5%8F%B7=1": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 单号 不合要求：不认识的参数\",\"param\":\"单号\",\"reason\":\"不认识的参数\"}}"
+ },
+ "receipt/file?%E5%8D%95%E5%8F%B7=1": {
+  "status": 400,
+  "body": "{\"error\":{\"code\":\"INVALID_QUERY\",\"message\":\"查询参数 单号 不合要求：不认识的参数\",\"param\":\"单号\",\"reason\":\"不认识的参数\"}}"
+ }
+}

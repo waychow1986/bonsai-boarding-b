@@ -1,0 +1,15 @@
+{
+ "request": "GET /api/orders/JY26QAS0001/receipt/file (前台)",
+ "status": 200,
+ "headers": {
+  "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "same-origin",
+  "cache-control": "no-store",
+  "content-type": "text/html; charset=utf-8",
+  "content-disposition": "attachment; filename=\"JY26QAS0001_hx.html\"; filename*=UTF-8''JY26QAS0001_hx.html",
+  "content-length": "4032",
+  "x-receipt-ver": "1",
+  "date": "Thu, 31 Dec 2026 11:58:04 GMT"
+ }
+}

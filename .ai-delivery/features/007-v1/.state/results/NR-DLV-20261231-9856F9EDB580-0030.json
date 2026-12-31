@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码更新系统现状：补入交接凭条（src/domain/receipt.mjs、src/server/receipt-api.mjs、凭条页 public/receipt.*、详情页入口与 OrderDetail.receipt、两个凭条接口及其判断顺序、错误码、浏览器转向、X-Receipt-Ver 头、脱敏与 76 毫米打印、下载文件名 {单号}_hx.html、角色与业务规则 90～96），并把受代码改动影响的 app.mjs、api.mjs、rules.mjs、order.js、docs/api.md 行号出处逐条校正。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
