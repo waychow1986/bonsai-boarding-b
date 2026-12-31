@@ -4,10 +4,12 @@
 
 系统现状中的模块分层、接口通用约定（错误体、查询参数严格解析、安全响应头、日志）、测试时钟、造数入口、测试身份与代码约定全部沿用，这里只写本次改什么。
 
+本版按计划审查意见与产品负责人的回答修订（第 15 节列出改了什么）。
+
 ## 1. 总体做法
 
 - 凭条不建表、不存数据：每次打开凭条页、每次下载时，在一个只读快照里取这张单与它的盆栽，现算凭条内容（FR-007、BR-2，意图假设 1）。不加迁移、不加依赖、不加配置项或开关。
-- 能否生成凭条只由一个领域函数判断（角色 + 此刻的状态），详情页按钮、凭条接口、下载接口都用它（BR-1、FR-027；现状“代码约定”：前提状态集中一处、页面按钮的可用与否由它推出）。
+- 可以生成凭条的状态放进现有集中管理前提状态的表 `src/domain/rules.mjs` 的 `ALLOWED`（新增一项 `receipt: OPEN`），不另写状态清单（现状“代码约定”：前提状态集中一处、页面按钮的可用与否由它推出）。能否生成凭条只由一个领域函数 `receiptBlock`（角色 + 此刻的状态）判断，两个凭条接口都用它（BR-1、FR-027）；详情页按钮的可用与否与原因只看状态（`receiptEntry`），财务不显示按钮由页面按现有 `isFinance()` 处理（见 D4）。
 - 新增两个接口：取凭条内容（JSON，供凭条页显示）与下载凭条文件（HTML 文件）。两者用同一个领域函数生成同一份凭条数据（下称“凭条视图”），电话在凭条视图里就已脱敏，页面与文件都拿不到完整号码（FR-017、S-2）。
 - 新增页面 `/orders/{单号或原单号}/receipt`（凭条页）。凭条的样式写在一个文件 `public/receipt.css` 里：凭条页用它，下载文件把同一文件的内容内嵌进去，屏幕、打印与下载用同一份排版（FR-023、LF-011）。
 - 详情页页头加“生成交接凭条”入口；可否点击与灰掉时的原因取自详情接口新增的 `receipt` 字段（FR-001～FR-004）。
@@ -19,6 +21,7 @@
 
 | 步 | 文件 | 改什么 | 对应 |
 | --- | --- | --- | --- |
+| 0 | `src/domain/rules.mjs` | `ACTION_NAMES` 加 `receipt: '生成交接凭条'`，`ALLOWED` 加 `receipt: OPEN`；新增导出 `isAllowed(action, status)`（`ALLOWED[action].includes(status)`）。`allowedActions`、`stateConflict` 与已有各项不变（`ALLOWED` 未导出，`allowedActions` 只按名取已有各项，新增一项不改变 `actions` 的字段与取值） | BR-1；现状“代码约定” |
 | 1 | `src/domain/receipt.mjs`（新）、`tests/unit/receipt.test.mjs`（新） | 能否生成的判断 `receiptBlock`、详情页按钮的说明 `receiptEntry`、凭条视图 `receiptView`、文件名 `receiptFileName`（第 3 节）；单元测试（第 8.1 节） | FR-003、FR-015～FR-018、FR-022、FR-026、BR-1、BR-2 |
 | 2 | `src/server/receipt-api.mjs`（新） | 两个接口的处理函数，下载文件的 HTML 生成 `receiptFileHtml`（第 4.2、4.3、5.4 节） | FR-007、FR-022～FR-028、S-4 |
 | 3 | `src/server/app.mjs` | 注册两个接口路由与凭条页路由；下载接口被浏览器直接打开且不能给文件时转回凭条页或登录页（第 4.4 节） | FR-026、FR-028～FR-031 |
@@ -27,13 +30,14 @@
 | 6 | `tests/integration/receipt.test.mjs`（新）、`tests/e2e/receipt.spec.mjs`（新） | 第 8.2、8.3 节 | — |
 | 7 | `docs/api.md`、`README.md` | 接口契约（第 4 节）写入 `docs/api.md`；README 的页面与接口清单加凭条页、两个接口 | 可测性约定 |
 
-不改：迁移、`src/server/repo.mjs`（只调用已有的 `findOrder`、`findPots`）、`src/server/http.mjs`、`src/server/log.mjs`、`src/domain/rules.mjs`（`allowedActions` 与 `OrderDetail.actions` 的字段保持不变，见 D4）、`src/domain/customer.mjs`（复用 `maskPhone`）、`src/domain/dates.mjs`（复用 `formatFull`）、其他页面、`Dockerfile`（已复制整个 `public/`）、`docs/dependencies.json`、`docs/deployment.json`、`.github/`。已有测试一个都不改。
+不改：迁移、`src/server/repo.mjs`（只调用已有的 `findOrder`、`findPots`）、`src/server/http.mjs`、`src/server/log.mjs`、`OrderDetail.actions` 的字段与取值（见 D4）、`src/domain/customer.mjs`（复用 `maskPhone`）、`src/domain/dates.mjs`（复用 `formatFull`）、其他页面、`Dockerfile`（已复制整个 `public/`）、`docs/dependencies.json`、`docs/deployment.json`、`.github/`。已有测试一个都不改：`OrderDetail.receipt` 只按状态取值、与角色无关，财务与主管拿到的同一张单的详情（去掉 `actions` 后）仍完全相同，现有 `tests/integration/finance.test.mjs` 第 41～59 行“财务看到的详情与主管相同”照常通过（D4、8.4）。
 
 ## 3. 领域函数（`src/domain/receipt.mjs`，纯函数，不访问数据库）
 
+可以生成的状态取 `rules.mjs` 的 `isAllowed('receipt', status)`（即 `OPEN`：在养、待取、代管、待处置），本文件不另写状态清单；这里只生成规格定死的文字（与 `stateConflict` 的通用文字不同，FR-003、FR-026）。
+
 ```js
 export const RECEIPT_ROLES = ['frontdesk', 'supervisor'];
-export const RECEIPT_STATUSES = ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal'];
 
 // 不能生成的原因，按顺序取第一条（FR-026、A-3）；可以生成时返回 null。
 // order 只用到 checkedOutOn（是否有出园日）；status 为 currentStatus(order, today) 的结果
@@ -44,12 +48,12 @@ export function receiptBlock(role, status, order)
   // | { kind: 'closed', message: '这张寄养单已结束（已续寄），不能生成交接凭条' }   // 没有出园日（已续寄）
   // | { kind: 'voided', message: '这张寄养单已作废，不能生成交接凭条' }
 
-// 详情页页头的入口（FR-002～FR-004、R1）
-export function receiptEntry(role, status)
-  // → { canGenerate: true,  disabledReason: null }                              前台、主管，四种可生成的状态
-  // | { canGenerate: false, disabledReason: '已结束的寄养单不能生成交接凭条' }   前台、主管，已结束
-  // | { canGenerate: false, disabledReason: '已作废的寄养单不能生成交接凭条' }   前台、主管，已作废
-  // | { canGenerate: false, disabledReason: '只有前台和主管能生成交接凭条' }     财务（页面不显示按钮）
+// 详情页页头的入口（FR-002、FR-003、R1）：只看状态，不看角色（D4）
+export function receiptEntry(status)
+  // → { canGenerate: true,  disabledReason: null }                              四种可生成的状态
+  // | { canGenerate: false, disabledReason: '已结束的寄养单不能生成交接凭条' }   已结束
+  // | { canGenerate: false, disabledReason: '已作废的寄养单不能生成交接凭条' }   已作废
+  // 财务不显示按钮由详情页按 isFinance() 处理（FR-004）；财务拿不到凭条由两个凭条接口的 403 保证（FR-027）
 
 export function receiptFileName(id) // → `${id}_hx.html`
 
@@ -57,7 +61,7 @@ export function receiptFileName(id) // → `${id}_hx.html`
 export function receiptView(order, pots, account, today)
 ```
 
-- “已结束”区分出园与续寄：单子有出园日（`checkedOutOn`）时写“已出园”，否则写“已续寄”。续寄单作废后原单“按续寄日出园结算”的那种单子有出园日与结算，写“已出园”（见 D5）。
+- “已结束”区分出园与续寄：单子有出园日（`checkedOutOn`）时写“已出园”，否则写“已续寄”。续寄单作废后原单“按续寄日出园结算”的那种单子有出园日与结算，写“已出园”（产品负责人决定 DC-HT-DLV-20261231-9856F9EDB580-0001“按推荐”，见 D5）。
 - `receiptView` 的盆栽按 `position` 从小到大排列；`diameterCm` 原样用库里规范化后的十进制文字（A-5，不取整）。
 
 ## 4. 接口契约（字段级）
@@ -66,16 +70,17 @@ export function receiptView(order, pots, account, today)
 
 | 字段 | 类型 | 取值 |
 | --- | --- | --- |
-| `receipt.canGenerate` | boolean | 前台、主管且状态为在养、待取、代管、待处置时 `true`，否则 `false` |
-| `receipt.disabledReason` | string \| null | 见第 3 节 `receiptEntry`；可以生成时 `null` |
+| `receipt.canGenerate` | boolean | 状态为在养、待取、代管、待处置时 `true`，已结束、已作废时 `false`；**与当前账号的角色无关**（财务看到的取值与主管相同） |
+| `receipt.disabledReason` | string \| null | 可以生成时 `null`；已结束“已结束的寄养单不能生成交接凭条”；已作废“已作废的寄养单不能生成交接凭条” |
 
-`actions` 的字段与取值不变。状态按现有 `currentStatus` 与今天判断（BR-1）。
+`actions` 的字段与取值不变。状态按现有 `currentStatus` 与今天判断（BR-1）。这个字段只说明“这张单此刻的状态能否生成凭条”，不代表当前账号有权生成：财务的详情页不显示入口（5.1），凭条接口对财务一律 403（4.2）。
 
 ### 4.2 `GET /api/orders/{id}/receipt`（取凭条内容）
 
 - `{id}` 为当前单号或原单号（现状规则 51）；要求已登录；不接受任何查询参数。
 - 判断顺序：登录（401）→ 查询参数（400）→ 单号是否存在（404）→ 角色（403）→ 此刻的状态（409）→ 200。单号不存在先于角色与状态（A-3），见 D1。
 - 在一个只读快照（现有 `withSnapshot`）里取单与盆栽；不写任何数据（FR-009）。
+- 200 响应同样带响应头 `X-Receipt-Ver: 1`（与下载接口相同，见 D9）；错误响应不带。
 
 200 响应：
 
@@ -173,8 +178,9 @@ export function receiptView(order, pots, account, today)
 
 - 页头 `head-actions` 中，排在现有按钮之前：
   - `o.receipt.canGenerate` 为 `true`：链接（`a.btn.primary`）“生成交接凭条”，`href` 为 `/orders/{encodeURIComponent(o.id)}/receipt`，当前标签页打开（FR-002、LF-001）。
-  - 为 `false` 且不是财务：禁用的按钮（`button.btn`，`disabled`，`aria-describedby="receipt-note"`）“生成交接凭条”；页头下方一行 `div.small.muted.head-note#receipt-note`，文字为 `o.receipt.disabledReason`（FR-003、LF-002）。
-  - 财务（`isFinance()`）：不显示按钮，也不显示说明（FR-004、AF-2）。
+  - 以下两条只对前台、主管（`!isFinance()`）生效。
+  - 为 `false`：禁用的按钮（`button.btn`，`disabled`，`aria-describedby="receipt-note"`）“生成交接凭条”；页头下方一行 `div.small.muted.head-note#receipt-note`，文字为 `o.receipt.disabledReason`（FR-003、LF-002）。
+  - 财务（`isFinance()`）：不论 `o.receipt` 取什么值，都不显示按钮，也不显示说明（FR-004、AF-2）。
 - 用原单号打开详情时，`o.id` 已是现在的单号，入口自然指向现在的单号（FR-005）。
 - 其他按钮、说明与各节不变（AF-1）。
 
@@ -292,10 +298,11 @@ body { margin: 0; background: #fff; }
 
 | 观察点 | 从哪里读 | 取值 |
 | --- | --- | --- |
-| 能否生成（详情页入口） | `GET /api/orders/{id}` 的 `receipt.canGenerate`、`receipt.disabledReason` | `true`/`false`；原因见第 3 节 |
+| 这张单的状态能否生成（详情页入口） | `GET /api/orders/{id}` 的 `receipt.canGenerate`、`receipt.disabledReason` | `true`/`false`；原因见 4.1；只看状态，各角色取值相同（财务是否有权看第二行） |
 | 能否生成（凭条） | `GET /api/orders/{id}/receipt` 的状态码与 `error.code`、`error.message` | 200 / 403 `FORBIDDEN_ROLE` / 409 `ORDER_STATE_CONFLICT` / 404 `ORDER_NOT_FOUND` |
 | 凭条内容 | 同上 200 响应的 `receipt`；凭条页 `aria-label="交接凭条"` 的元素 | 4.2 |
 | 下载文件 | `GET /api/orders/{id}/receipt/file` 的响应头 `Content-Disposition`、`X-Receipt-Ver`、正文 | 4.3 |
+| 凭条版本 | 两个凭条接口 200 响应的响应头 `X-Receipt-Ver` | `1` |
 | 寄养单没有变化（AC9） | `GET /api/orders/{id}` 的全部字段（含 `customerRecords`、`notices`、`settlement`） | 生成、下载前后相同 |
 | 打印排版 | 凭条页在打印媒体下的样式；`page.pdf({ preferCSSPageSize: true })` 的页面尺寸 | 宽 76 mm；`@page` 页边距 3 mm |
 
@@ -332,8 +339,9 @@ body { margin: 0; background: #fff; }
 
 ### 8.1 单元测试（`tests/unit/receipt.test.mjs`，新）
 
+- `rules.mjs`：`isAllowed('receipt', s)` 对在养、待取、代管、待处置为 `true`，对已结束、已作废为 `false`；`allowedActions` 对三种角色 × 六种状态的结果与改动前逐字相同（已有 `rules` 单元测试照常通过即证明，另在新文件中断言 `actions` 不含任何凭条字段）。
 - `receiptBlock`：前台、主管 × 四种可生成状态 → `null`；财务 × 任何状态（含已结束、已作废）→ 角色原因（财务先于状态，FR-026 第 1 条）；已结束且有出园日 →“（已出园）”；已结束、没有出园日、有续寄 →“（已续寄）”；续寄单作废后原单（有出园日、有续寄）→“（已出园）”；已作废 → 作废原因。
-- `receiptEntry`：四种组合的 `canGenerate` 与 `disabledReason` 文字逐字。
+- `receiptEntry`：六种状态各自的 `canGenerate` 与 `disabledReason` 文字逐字（四种可生成 → `true`/`null`；已结束、已作废 → 各自原因）；函数只接受状态，不接受角色。
 - `receiptFileName`：`JY26QS0001` → `JY26QS0001_hx.html`。
 - `receiptView`：电话脱敏为 `138****5678`，视图中任何字段都不含完整号码（`JSON.stringify` 后查找）；没有客户信息时 `customer: null`；盆栽按 `position` 升序，盆径原样（`58.5`）；`issuedOn`、`issuedBy.name` 取传入的今天与账号。
 - `receiptFileHtml`（从 `src/server/receipt-api.mjs` 导出，纯函数）：含两次“寄养交接单”、“留存联 · 苗圃留存”、“客户联”、撕开虚线文字、加框的约定取回日、“开凭条日期”“办理人”，日期为“2026年12月2日”格式；18 盆全部列出“1号 …”～“18号 …”；没有客户信息时两项“未登记”；姓名为 `<script>alert(1)</script>&"'` 时原样转义、文件中没有 `<script`；内嵌样式含 `@page`、`76mm`、`margin: 3mm`；不含完整号码；不含 `src=`、`href=` 等外部引用。
@@ -343,9 +351,10 @@ body { margin: 0; background: #fff; }
 | 用例 | 断言 | 对应 |
 | --- | --- | --- |
 | 前台、主管、带所属苗圃（`QS`）的主管对其他苗圃的单子，四种可生成状态 | `GET …/receipt` 200，字段逐项与 4.2 一致（单号、约定取回日、进园日、苗圃、脱敏电话、盆数、盆径、`issuedOn` 为测试时钟的今天、`issuedBy.name` 为账号姓名）；与同一时刻 `GET /api/orders/{id}` 的对应字段相同 | AC1、AC2、P-1、P-2、BR-4 |
-| 财务 | 两个接口 403 `FORBIDDEN_ROLE`“只有前台和主管能生成交接凭条”，附 `id`；`OrderDetail.receipt` 为 `{ canGenerate: false, disabledReason: '只有前台和主管能生成交接凭条' }` | AC6、FR-027 |
+| 财务 | 在养、已结束、已作废的单子：两个接口都 403 `FORBIDDEN_ROLE`“只有前台和主管能生成交接凭条”，附 `id`（财务先于状态）；`OrderDetail.receipt` 与主管对同一张单拿到的相同（在养单为 `{ canGenerate: true, disabledReason: null }`），即财务能否拿到凭条只由接口的 403 决定，不由这个字段决定 | AC6、FR-027、D4 |
 | 已出园、已续寄、续寄单作废后的原单、已作废 | 两个接口 409 `ORDER_STATE_CONFLICT`，`message` 逐字，`status`、`id`；`OrderDetail.receipt.disabledReason` 逐字 | AC8、FR-003、FR-026 |
 | 不存在的单号 | 前台与财务都是 404 `ORDER_NOT_FOUND`（先于角色） | FR-029、A-3 |
+| 取内容 200 | 响应头 `X-Receipt-Ver: 1`；错误响应没有这个头 | D9 |
 | 下载 200 | `Content-Type`、`Content-Disposition`（`filename` 与 `filename*` 都是 `{单号}_hx.html`）、`X-Receipt-Ver: 1`、`Cache-Control: no-store`、`Content-Length` 与正文长度一致；正文含脱敏电话、不含完整号码 | AC5、AC7、AC-106、FR-024 |
 | 用原单号请求 | 200，`id` 为现在的单号，`openedByFormerId` 为原单号；下载文件名用现在的单号 | AC-102、AC5（细化） |
 | 查询参数 | `?a=1`、`?a=1&a=2` 两个接口都 400 `INVALID_QUERY`，`param: "a"`，错误体中没有参数原值 | AC-105、FR-031 |
@@ -355,7 +364,7 @@ body { margin: 0; background: #fff; }
 | 生成、下载不改数据 | 生成、下载各 3 次前后，`GET /api/orders/{id}` 的完整响应 `deepEqual`（含 `customerRecords`、`notices`、`pauses`、`settlement`、`status`）；`orders`、`customer_records`、`notices` 表的行数不变 | AC9、AC-108、FR-009 |
 | 没有客户信息的旧单 | 200，`receipt.customer` 为 `null`；文件中客户姓名、电话为“未登记” | AC-101、FR-018 |
 | 日志 | 以上各种结果的请求日志：路由名为 4.7 的三个模板，不含单号、客户姓名、电话（`setLogSink` 收集） | AC-107、FR-032 |
-| 现有页面与接口不受影响 | `/orders/{id}/together`、`/orders/{id}` 照常返回页面；`GET /api/orders/{id}` 的 `actions` 与改动前同形（只多了顶层 `receipt`） | AF-1、AF-5 |
+| 现有页面与接口不受影响 | `/orders/{id}/together`、`/orders/{id}` 照常返回页面；`GET /api/orders/{id}` 的 `actions` 与改动前同形（只多了顶层 `receipt`）；同一张单财务与主管的详情去掉 `actions` 后 `deepEqual`（与现有 `finance.test.mjs` 同一断言，覆盖已结束、已作废的单子） | AF-1、AF-5、现状“角色与权限·财务” |
 
 ### 8.3 端到端用例（`tests/e2e/receipt.spec.mjs`，新；Playwright，经页面操作，用例码前缀 `RC`）
 
@@ -365,8 +374,8 @@ body { margin: 0; background: #fff; }
 | `007 AC2 客户联的内容与详情页一致` | 客户联依次为单号、约定取回日（加框）、苗圃、客户姓名、客户电话、进园日、盆数、盆径（厘米）、开凭条日期、办理人；与详情页显示的单号、日期、苗圃、姓名、盆数、盆径逐项相同；开凭条日期为测试时钟的今天（“2026年12月31日”格式），办理人为“核验前台” |
 | `007 AC3 上半部分为留存联、中间有撕开虚线` | 留存联只有单号、盆数、盆径；`role=separator` 的文字；留存联在客户联之上（`boundingBox` 的 `y`）；两部分盆径列法相同、每行 4 盆 |
 | `007 AC4 打印只有凭条，纸宽 76 毫米、页边距 3 毫米` | `page.emulateMedia({ media: 'print' })` 后顶部栏、导航、返回链接、按钮、说明都不可见，凭条可见；`page.pdf({ preferCSSPageSize: true })` 的页面宽度为 76 mm（±0.5 mm）；从 CSSOM 读出 `@page` 规则的 `margin` 为 3mm；点“打印”调用了 `window.print`（打桩计数） |
-| `007 AC5 下载的文件名与内容与屏幕上的凭条一致` | 点“下载”得到下载事件，`suggestedFilename()` 为 `{单号}_hx.html`，页面仍在凭条页；把文件内容载入新页面，`aria-label="交接凭条"` 的文字与凭条页上的完全相同 |
-| `007 AC6 财务看不到入口，直接打开凭条与下载地址拿不到凭条` | 财务打开详情：没有“生成交接凭条”（链接与按钮都没有）；打开凭条地址：一级标题“只有前台和主管能生成交接凭条”、链接“← 返回 {单号}”，没有凭条；打开下载地址：没有下载事件，落在凭条页并显示同样的原因 |
+| `007 AC5 下载的文件名与内容与屏幕上的凭条一致` | 点“下载”得到下载事件，`suggestedFilename()` 为 `{单号}_hx.html`，页面仍在凭条页；把文件内容载入新页面（`page.setContent`），比较两边 `aria-label="交接凭条"` 元素的内容：(1) 取各自的 `innerText`，把连续空白（含换行）压成一个空格、去掉首尾空白后相等；(2) 按顺序取两边留存联、客户联中全部 `dt`/`dd` 名称—取值对（同样压空白）逐项相等，并比较两边的标题行（“寄养交接单”、联名、单号）与撕开虚线文字。页面用 `h()` 构造、文件由服务端拼字符串，两边换行与缩进不同，因此不比较 `textContent` 原文 |
+| `007 AC6 财务看不到入口，直接打开凭条与下载地址拿不到凭条` | 财务打开在养单与已结束单的详情：没有“生成交接凭条”（链接与按钮都没有）、没有 `#receipt-note`；打开凭条地址：一级标题“只有前台和主管能生成交接凭条”、链接“← 返回 {单号}”，没有凭条；打开下载地址：没有下载事件，落在凭条页并显示同样的原因 |
 | `007 AC7 屏幕、打印与下载文件中都只有脱敏电话` | 凭条页 `page.content()`、凭条接口响应、打印媒体下的凭条文字、下载文件都含 `138****xxxx` 形式、都不含完整号码；详情页照常显示 3-4-4 完整号码（AF-3） |
 | `007 AC8 已结束和已作废的单子不能生成` | 已出园、已续寄、已作废三张单：详情页禁用的按钮“生成交接凭条”与说明文字逐字；凭条地址与下载地址显示原因（已出园/已续寄/已作废三种文字）与“← 返回 {单号}”，没有下载事件 |
 | `007 AC9 生成、打印、下载后寄养单没有变化` | 生成、打印（打桩）、下载前后 `GET /api/orders/{id}` 的响应完全相同；详情页客户信息记录条数不变 |
@@ -374,7 +383,7 @@ body { margin: 0; background: #fff; }
 | `007 AC-102 用原单号打开凭条页印现在的单号` | 转苗圃后用原单号打开凭条地址：`role=status` 提示文字；凭条印现在的单号；下载文件名用现在的单号 |
 | `007 AC-103 单号不存在` | 凭条地址与下载地址：一级标题“没有找到寄养单 {单号}”与“← 返回列表”，没有下载事件 |
 | `007 AC-104 打开凭条页后单子出园，再点下载` | 前台打开凭条页；主管经接口登记出园；前台点“下载”：没有下载事件，页面显示“这张寄养单已结束（已出园），不能生成交接凭条” |
-| `007 AC-105 AC-106 接口的查询参数与版本头` | 经 `request` 调两个接口：带查询参数 400 指明参数；下载响应头 `X-Receipt-Ver: 1` |
+| `007 AC-105 AC-106 接口的查询参数与版本头` | 经 `request` 调两个接口：带查询参数 400 指明参数；下载与取内容的 200 响应头都有 `X-Receipt-Ver: 1` |
 | `007 AC-108 AC-109 未登录转登录页，可重复生成与下载` | 未登录打开凭条地址转到 `/login?next=…`，登录后回到凭条页；同一张单连续下载两次都成功、内容相同（开凭条日期、办理人相同） |
 | `007 AC-110 18 盆与 50 个字的姓名全部印出且不超宽` | 18 盆全部列出（“1号”～“18号”），姓名完整；打印媒体下凭条元素 `scrollWidth <= clientWidth`；PDF 页面宽仍为 76 mm |
 
@@ -382,11 +391,17 @@ body { margin: 0; background: #fff; }
 
 ### 8.4 现有测试
 
-全部照常通过，不修改（D4 保证 `actions` 不变）；本次不删除任何测试。
+全部照常通过，不修改；本次不删除任何测试。逐项说明为什么不受影响：
+
+- `tests/integration/finance.test.mjs` 第 41～59 行（财务与主管的详情去掉 `actions` 后 `deepEqual`）：`receipt` 只按状态取值，两者相同（D4）。
+- 对 `actions` 整形比较的测试（`finance.test.mjs` 第 118 行、`operations.test.mjs` 第 281 行、`void.test.mjs` 第 22、30 行、`moves.test.mjs` 第 83 行）：`actions` 的字段与取值不变；`rules.mjs` 只新增 `ALLOWED.receipt`、`ACTION_NAMES.receipt` 与 `isAllowed`，`allowedActions` 不读新增项。
+- 生成前后比较同一账号详情的测试：同一账号前后 `receipt` 相同。
+
+实现第 0、4 步后各跑一次全部单元与集成测试确认。
 
 ## 9. 要修改的已有测试
 
-无。
+无（理由见 8.4）。
 
 ## 10. 自行决定的技术做法与理由
 
@@ -394,12 +409,14 @@ body { margin: 0; background: #fff; }
 | --- | --- | --- |
 | D1 | 角色与状态在处理函数里判断（先查单号是否存在，再角色，再状态），不用路由级 `roles` | 规格 A-3 要求“单号不存在先于以上判断”，而路由级角色检查在读单子之前；财务本来就能查看全部寄养单，先查单号不泄露任何内容。查询参数检查因此先于角色，财务带了查询参数时得到 400 而不是 403，两者都拿不到凭条 |
 | D2 | “下载”用不带 `download` 属性的普通链接；下载接口在 `Accept` 含 `text/html` 且不能给文件时转回凭条页（303）或登录页（302） | 带 `download` 属性的链接遇到错误时浏览器只显示“下载失败”，看不到原因，满足不了 FR-028/AC-104；转回凭条页后由凭条页按此刻的状态显示原因，“点下载”“直接打开下载地址”“会话过期后点下载”走同一条路，不必再做一个服务端拼文字的说明页 |
-| D3 | 凭条页用 `h()` 按凭条视图构造凭条，下载文件由服务端按同一凭条视图拼 HTML，两者共用 `public/receipt.css` 与同一结构 | 沿用“页面元素用 `h()` 构造，数据一律以文本写入”的约定；不把服务端拼好的 HTML 塞进页面。内容一致由同一视图与端到端逐字比较两边文字（AC5）保证 |
-| D4 | 详情接口新增顶层字段 `receipt`，不往 `actions` 里加 | 现有四个测试对 `actions` 做整形比较；加在顶层不改变已有契约，也就不需要改已有测试 |
-| D5 | 已结束的单子有出园日写“已出园”，否则写“已续寄” | 规格 FR-026 要求“按这张单是出园还是续寄结束的写”；续寄单作废后原单是“按续寄日出园结算”，有出园日与结算，详情页也写“出园结算”，归为“已出园” |
+| D3 | 凭条页用 `h()` 按凭条视图构造凭条，下载文件由服务端按同一凭条视图拼 HTML，两者共用 `public/receipt.css` 与同一结构 | 沿用“页面元素用 `h()` 构造，数据一律以文本写入”的约定；不把服务端拼好的 HTML 塞进页面。内容一致由同一视图与端到端比较两边文字（压空白后整体比较加名称—取值对逐项比较，AC5）保证 |
+| D4 | 详情接口新增顶层字段 `receipt`，不往 `actions` 里加；`receipt` 只按状态取值、不看角色。财务不显示入口由详情页按 `isFinance()` 隐藏，财务拿不到凭条由两个凭条接口在服务端返回 403 保证 | 现有测试对 `actions` 做整形比较，`finance.test.mjs` 第 51～53 行要求财务与主管的详情去掉 `actions` 后完全相同（现状“角色与权限·财务”：财务看到的详情内容与主管相同，只有可办操作不同）。按状态取值既满足 FR-003 的灰掉原因，又保持这条约定，已有测试不用改；FR-004、FR-027 由页面与接口分别满足（按计划审查意见修订） |
+| D5 | 已结束的单子有出园日写“已出园”，否则写“已续寄” | 规格 FR-026 要求“按这张单是出园还是续寄结束的写”；续寄单作废后原单是“按续寄日出园结算”，有出园日与结算，详情页也写“出园结算”，归为“已出园”。这一种单子的写法已由产品负责人决定按此推荐做（DC-HT-DLV-20261231-9856F9EDB580-0001，2026-12-31） |
 | D6 | 取单与盆栽在一个只读快照里进行 | 与列表、导出的做法一致，避免凭条上的盆数与盆径取自不同时刻 |
 | D7 | 下载文件加 `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">`，不含脚本与外部引用 | 文件离开系统后在本地打开，没有服务端的安全响应头；即使转义有疏漏也不会执行脚本或外连（S-4） |
 | D8 | `@page` 沿用原型 `size: 76mm 297mm; margin: 3mm` | 已批准原型的写法；CSS 不支持只定宽度、高度随内容，297 mm 足够常见单子（18 盆的凭条约 150 mm），更长时按 `.part` 不断开的规则分页（风险 K-1） |
+| D9 | 取凭条内容接口的 200 响应也带 `X-Receipt-Ver: 1` | 前台实际打印走凭条页与取凭条内容接口；组织经验加这个头是为了“前台反映打印结果不对时，便于排查打印的是哪一版凭条”。规格 FR-025、AC-106 只要求文件接口带，多带一个响应头不改变任何产品行为（按计划审查意见采纳） |
+| D10 | 可以生成的状态放进 `rules.mjs` 的 `ALLOWED`（`receipt: OPEN`），`receipt.mjs` 经新导出的 `isAllowed` 读取，只负责规格定死的文字 | 现状“代码约定”要求各操作的前提状态集中在这张表；避免两份状态清单日后不一致（按计划审查意见采纳）。不用 `stateConflict` 生成文字，因为规格的文字（FR-003、FR-026）与它的通用写法不同 |
 
 ## 11. 风险
 
@@ -409,7 +426,7 @@ body { margin: 0; background: #fff; }
 | K-2 | 实际打印效果受打印机驱动与浏览器打印对话框设置影响（例如在对话框里把“边距”改成“无”或选了别的纸张） | 页面按 CSS `@page` 指定纸宽与页边距，Chromium 在“默认”设置下照此排版（端到端以 PDF 证明）；实体打印机的输出列为测试缺口（6.7），验收时由人确认 |
 | K-3 | 下载文件离开系统后在没有中文字体的电脑上打开，字形可能不同 | 宽度按毫米固定、长文字 `overflow-wrap: anywhere`，换字体只影响字形，不超出 76 mm；不内嵌字体（体积与授权都不划算） |
 | K-4 | 旧单的单号是自由文字，可能含文件名不允许或非 ASCII 的字符 | `filename*` 用 UTF-8 百分号编码给出原样文件名，`filename` 给 ASCII 替代名（4.3）；路径中的单号沿用现有解码，解码失败为 404 |
-| K-5 | 规格本身的问题 | 未发现与意图矛盾、缺少必须的规则或做不到的地方。两处需要按规格原文解释的：A-3“单号不存在先于以上判断”与现有“角色检查先于读数据”的约定不同，按规格做（D1）；FR-026“按出园还是续寄结束的写”在“续寄单作废、原单按续寄日出园结算”这种单子上，按有出园日写“已出园”（D5）。如技术负责人认为 D5 需要产品负责人确认，可在批准时提出 |
+| K-5 | 规格本身的问题 | 未发现与意图矛盾、缺少必须的规则或做不到的地方。两处需要按规格原文解释的：A-3“单号不存在先于以上判断”与现有“角色检查先于读数据”的约定不同，按规格做（D1）；FR-026“按出园还是续寄结束的写”在“续寄单作废、原单按续寄日出园结算”这种单子上，按有出园日写“已出园”（D5），产品负责人已于 2026-12-31 决定按此做（DC-HT-DLV-20261231-9856F9EDB580-0001） |
 | K-6 | 拆分建议 | 无需拆分：改动集中在一个领域文件、一个接口文件、一个新页面和详情页一处入口，一次交付可以完成 |
 
 ## 12. 待验证假设与后备做法
@@ -438,7 +455,7 @@ body { margin: 0; background: #fff; }
 | AC3（含细化） | `receiptFileHtml` | — | `007 AC3` |
 | AC4 | `receiptFileHtml`（样式） | — | `007 AC4`；实体打印为测试缺口 |
 | AC5（含细化） | `receiptFileName` | 下载响应头、原单号 | `007 AC5`、`007 AC-102` |
-| AC6（含细化） | `receiptBlock` | 财务 403、HTML 转向 | `007 AC6` |
+| AC6（含细化） | `receiptBlock` | 财务 403、HTML 转向；财务详情与主管相同 | `007 AC6` |
 | AC7 | `receiptView`、`receiptFileHtml` | 正文不含完整号码 | `007 AC7` |
 | AC8（含细化） | `receiptBlock`、`receiptEntry` | 409、HTML 转向 | `007 AC8` |
 | AC9 | — | 前后 `deepEqual`、表行数 | `007 AC9` |
@@ -447,9 +464,21 @@ body { margin: 0; background: #fff; }
 | AC-103 | — | 404 先于角色、转向 | `007 AC-103` |
 | AC-104 | — | 打开后才结束 | `007 AC-104` |
 | AC-105 | — | 查询参数 400 | `007 AC-105 AC-106` |
-| AC-106 | — | 版本头 | `007 AC-105 AC-106` |
+| AC-106 | — | 版本头（下载；取内容见 D9） | `007 AC-105 AC-106` |
 | AC-107 | — | 日志（测试缺口，6.7） | — |
 | AC-108 | — | 重复 3 次 | `007 AC-108 AC-109` |
 | AC-109 | — | 未登录、过期转向 | `007 AC-108 AC-109` |
 | AC-110 | `receiptFileHtml`（18 盆） | — | `007 AC-110` |
 | AF-1～AF-8 | — | `actions` 同形、其他页面照常、日志 | `007 AC7`（AF-3）；现有用例全部照常通过 |
+
+## 15. 本版修订（对计划审查意见与人的回答）
+
+| 来源 | 处理 |
+| --- | --- |
+| 审查意见（要紧）：`receipt` 随角色取值会让 `finance.test.mjs` 第 51～53 行失败 | 采纳推荐改法：`receipt` 只按状态取值（3、4.1、6.5、8.2、8.4、D4）；财务不显示入口仍由页面 `isFinance()` 隐藏（5.1），财务拿不到凭条仍由接口 403 保证（4.2）。已有测试仍一个不改，8.4 逐项写明理由 |
+| 审查意见：能生成的状态另写一份 | 采纳：放进 `rules.mjs` 的 `ALLOWED`（`receipt: OPEN`），新增 `isAllowed`；`receipt.mjs` 只生成规格文字（第 2 节第 0 步、第 3 节、D10） |
+| 审查意见：AC5 逐字比较要写明空白处理 | 采纳：压连续空白后比较 `innerText`，并逐项比较名称—取值对（8.3） |
+| 审查意见：取凭条内容接口也带版本头 | 采纳：取内容接口 200 响应也带 `X-Receipt-Ver: 1`（4.2、6.5、8.2、8.3、D9） |
+| 产品负责人回答 DC-HT-DLV-20261231-9856F9EDB580-0001（续寄单作废后原单的原因文字） | 按推荐：写“这张寄养单已结束（已出园），不能生成交接凭条”（3、D5、K-5），不再是待确认项 |
+
+没有不同意的审查意见。

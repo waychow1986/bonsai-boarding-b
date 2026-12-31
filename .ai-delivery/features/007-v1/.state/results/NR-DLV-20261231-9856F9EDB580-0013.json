@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见与产品负责人的回答修订 plan.md：详情接口的 receipt 只按状态取值（已有财务详情测试不受影响、仍不改已有测试），可生成状态并入 rules.mjs 的 ALLOWED，AC5 比较写明空白处理，取凭条内容接口也带 X-Receipt-Ver: 1，续寄单作废后的原单按决定写“已出园”。",
+  "asks": [],
+  "outputs": [".ai-delivery/features/007-v1/plan.md"],
+  "narrowings": []
+}
