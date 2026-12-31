@@ -253,6 +253,11 @@ test('007 AC8 已结束和已作废的单子不能生成', async ({ page, contex
   expect(downloads).toBe(0);
 });
 
+const ownState = (body) => {
+  const { moveTargets, ...actions } = body.actions;
+  return { ...body, actions };
+};
+
 test('007 AC9 生成、打印、下载后寄养单没有变化', async ({ page, context }) => {
   const c = code('9');
   const id = await createOrder(c);
@@ -267,7 +272,9 @@ test('007 AC9 生成、打印、下载后寄养单没有变化', async ({ page, 
   await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: '下载' }).click()]);
   const after = await getJson('front', '2026-12-12', `/api/orders/${id}`);
   expect(after.status).toBe(200);
-  expect(after.body).toEqual(before.body);
+  // actions.moveTargets 列的是环境里全部其他苗圃（可转入的去处），同一环境上并行的用例会新增苗圃，
+  // 不属于这张单的数据：比较前去掉，其余字段（状态、日期、盆栽、金额、结算、客户信息、通知、可办理的操作）逐项相等
+  expect(ownState(after.body)).toEqual(ownState(before.body));
   await page.goto(`/orders/${id}`);
   await expect(page.getByRole('region', { name: '客户信息' }).locator('li')).toHaveCount(records);
 });
