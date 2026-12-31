@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出寄养交接凭条的编码计划：新增领域判断与凭条视图、取凭条内容与下载凭条文件两个接口（下载带 X-Receipt-Ver: 1，文件名 {单号}_hx.html，电话脱敏）、凭条页与详情页入口、共用的 76 毫米/3 毫米凭条样式；不建表、不加依赖与配置，依赖与部署声明不变，已有测试不改。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/007-v1/plan.md",
+    ".ai-delivery/features/007-v1/runtime/deployment.json"
+  ],
+  "narrowings": []
+}
